@@ -1,143 +1,194 @@
-# adviSU — Retrieval-Augmented Academic Advising
+<h1 align="center">adviSU</h1>
 
-adviSU is a profile-aware academic advising system for Sabancı University. It combines official
-curriculum data, deterministic academic rules, retrieval-augmented generation, bounded language
-models, and layered safety controls.
+<p align="center">
+  <b>Retrieval-augmented academic advising for Sabancı University students</b><br>
+  Graduation status, course choices and a clash-free timetable, computed from official curricula and the student's own courses.
+</p>
 
-The core rule is simple: calculations and eligibility decisions are made in code; the language
-model may explain verified results but must not invent academic facts.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-004B93?style=flat-square&logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-004B93?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React%20%2B%20Vite-web-004B93?style=flat-square&logo=react&logoColor=white">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-mobile-004B93?style=flat-square&logo=flutter&logoColor=white">
+  <img alt="Model" src="https://img.shields.io/badge/Llama%203.1%208B-MLX%203--bit-27A7A0?style=flat-square">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1%2C156%20passing-F6A823?style=flat-square">
+</p>
 
-## Current capabilities
+<p align="center">
+  <img alt="adviSU: the graduation audit in the chat, on desktop and phone" src="docs/media/hero.webp" width="100%">
+</p>
 
-- Program- and admission-term-specific degree audits
-- Official PSIR and Management degree requirements for the 2022-2025 fall admission cohorts
-- Deterministic course recommendations with prerequisite and academic-year checks
-- Non-binding, semester-by-semester suggested programs for 10 majors, including four CS paths
-- Conflict-free weekly schedules using official section and CRN data
-- Official term/section syllabus retrieval with instructor, policy, outcome, and attachment provenance
-- Course-history and academic-profile updates through UI or chat
-- Turkish and English interface and answer routing
-- Conversation history with bounded working memory
-- CSV/XLSX exports
-- Optional, privacy-preserving course-rating aggregates
-- Groq, Mistral, and experimental OpenRouter/DeepSeek provider adapters
-- Confidence-based abstention when evidence, profile data, or provider output is insufficient
-- Layered input, retrieval, and output safety
-- Per-user provider-request, token, cost, rate, and concurrency controls
+adviSU answers the questions students usually take to an advisor: *how many credits do I have left,
+which courses can I take next term, what happens to my GPA if I get an A, which sections fit
+together.* The rule that shapes the whole system:
 
-## Runtime architecture
+> **Calculations and eligibility decisions are made in code. The language model may explain a
+> verified result, but it never invents an academic fact.**
+
+When the evidence or the student's profile is missing, adviSU says so instead of guessing.
+
+**Report:** [`report/main.pdf`](report/main.pdf), *SU-GPT: A Retrieval-Augmented Academic Advising
+System for Sabancı University Students* (CS 455 Large Language Models, Spring 2025–2026).
+**Scoreboard:** [`docs/evaluation_summary_202612.md`](docs/evaluation_summary_202612.md).
+
+## Contents
+
+- [What a student sees](#what-a-student-sees)
+- [How an answer is made](#how-an-answer-is-made)
+- [Academic correctness](#academic-correctness)
+- [Safety and privacy](#safety-and-privacy)
+- [Measured state](#measured-state)
+- [Running it](#running-it)
+- [Verification](#verification)
+- [Repository layout](#repository-layout)
+- [Known limits](#known-limits)
+
+## What a student sees
+
+A short landing page, then a sign-in with the Sabancı e-mail. The interface and the answers work in
+Turkish and English; the answer follows the language of the question, not the interface setting.
+
+<p align="center">
+  <img alt="The landing page" src="docs/media/welcome.webp" width="100%">
+</p>
+
+### Graduation status, as a table
+
+The degree audit is computed against the official requirement file for the student's program and
+entry term. Every course counts in at most one category, and each row shows what is done and what
+is left.
+
+<p align="center">
+  <img alt="The graduation audit answer in the chat" src="docs/media/graduation.webp" width="100%">
+</p>
+
+### Next term's courses, with the sources shown
+
+A recommendation only lists courses whose prerequisites are met, skips what is already completed
+and keeps the term's load balanced. The steps and the official sources behind the answer open
+above it.
+
+<p align="center">
+  <img alt="A course recommendation with its steps and sources open" src="docs/media/steps.webp" width="100%">
+</p>
+
+### What-if GPA and the weekly timetable
+
+<table>
+  <tr>
+    <td width="50%"><img alt="A what-if GPA answer in the dark theme" src="docs/media/whatif.webp"></td>
+    <td width="50%"><img alt="A clash-free weekly schedule built from official sections" src="docs/media/schedule.webp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>What-if GPA: the arithmetic is code, the model only words it</sub></td>
+    <td align="center"><sub>Sections and CRNs from the official schedule; conflicts are flagged</sub></td>
+  </tr>
+</table>
+
+### Course history and profile
+
+The audit, the recommendations and the what-if answers all read from the student's own course list.
+Courses can be added by hand, from a SUIS transcript PDF, or by writing "I took CS 201" in the chat.
+
+<table>
+  <tr>
+    <td width="50%"><img alt="Completed courses, credits and GPA" src="docs/media/courses.webp"></td>
+    <td width="50%"><img alt="Major and entry term on the profile page" src="docs/media/profile.webp"></td>
+  </tr>
+</table>
+
+The same flows exist on the phone: the web app adapts to a narrow screen, and the
+[Flutter client](mobile/README.md) covers chat, schedule, courses and profile natively.
+
+<p align="center">
+  <img alt="The graduation audit on a phone, dark theme" src="docs/media/mobile.webp" width="320">
+</p>
+
+<sub>All screenshots are from the current build running locally with a test account and the local
+Llama 3.1 8B model selected.</sub>
+
+## How an answer is made
 
 ```text
 Authenticated request
-  -> privacy-preserving resource admission
+  -> privacy-preserving resource admission (HMAC-keyed, atomic)
   -> crisis / violence / harassment content classifier
   -> prompt-injection and secret-extraction guardrails
-  -> language selection
-  -> canonical English intent boundary
-  -> deterministic command or planner, when available
+  -> language selection (fixes the answer language)
+  -> canonical English intent (intent v2 classifier, keyword guards below tau)
+  -> deterministic command or planner, when available    ── returns here for audits, GPA, schedules
   -> profile-scoped retrieval, when evidence is required
   -> retrieved-content quarantine
-  -> bounded provider call
-  -> output, citation, secret, and reasoning validation
-  -> observable-signal confidence policy
+  -> bounded provider call (local Llama 3.1 8B on MLX, or Groq when the student picks it)
+  -> output, citation, secret and reasoning validation
+  -> confidence policy
   -> answer or safe abstention
   -> exact quota reconciliation
 ```
 
-Deterministic paths return before the provider call whenever possible. A refused request or a
-verified local calculation does not consume the daily provider-backed question allowance.
+Deterministic paths return before the provider call whenever possible, so a refused request or a
+verified local calculation does not use the student's daily allowance.
 
-## Important design decisions
+**Retrieval.** BM25F and `e5-small` dense retrieval fused with RRF, a query rewrite, source-aware
+boosts and structural routing by record type (`structural_v4`). Retrieval is filtered by
+`data_role`, program and curriculum term *before* ranking. The corpus holds official degree
+requirements, suggested programs, the course catalogue, schedule snapshots and two terms of
+syllabi (38,643 chunks).
 
-### Academic correctness
+**Generation.** Local development and evaluation use Llama 3.1 8B Instruct, quantized to MLX 3-bit
+with a memory-bounded streaming quantizer so it runs on an 8 GB Mac
+([`local_llm/`](local_llm/README.md)). A hosted provider is used only when the student picks it in
+the model picker; there is no silent fallback.
 
-- Retrieval is filtered by `data_role`, program, and curriculum term before ranking.
-- Graduation arithmetic uses SU credits and official requirement files.
+## Academic correctness
+
+- Graduation arithmetic uses SU credits and the official requirement file for the program and term.
 - A course is counted in at most one graduation category.
-- Course recommendations exclude completed courses, enforce prerequisites, and apply the
-  conservative no-4XX rule for students at sophomore level or below.
+- Recommendations exclude completed courses, enforce prerequisites from the official catalogue and
+  apply the conservative no-4XX rule for students at sophomore level or below.
+- Suggested semester plans are stored as `official_advisory` / `non_binding_recommended_plan`; they
+  never replace the binding rules in `data/degree_requirements/`.
 - If required profile or curriculum data is missing, the system abstains instead of guessing.
 
-### Intent and language
+## Safety and privacy
 
-- Application code uses canonical English intent identifiers such as `graduation_status`,
-  `course_recommendation`, and `weekly_schedule`.
-- The trained classifier and frozen historical benchmark keep their legacy labels. Translation
-  happens once at the boundary so recorded measurements remain reproducible.
-- Response language follows the question rather than the interface setting. Course codes,
-  acronyms, and Turkish proper names are treated as weak or neutral signals.
-
-### Safety and privacy
-
-- Self-harm messages receive a dedicated response with real help resources; they are not handled
-  as generic off-topic questions.
-- Hate, directed violence, sexual harassment, and profanity are classified before retrieval.
-- Prompt injection, system-prompt extraction, secret extraction, encoded attacks, poisoned
-  retrieval chunks, unauthorized citations, hidden reasoning, and secret-bearing outputs are
-  checked independently.
-- User quota keys and review-author identifiers are HMAC-derived; plaintext identities are not
-  stored in rate-limit backends.
-- Private chat and instructor-review corpora cannot enter public ingestion paths. The policy also
-  detects private markers after generated digest prefixes.
+- Self-harm messages receive a dedicated response with real help resources.
+- Hate, directed violence, sexual harassment and profanity are classified before retrieval.
+- Prompt injection, system-prompt and secret extraction, encoded attacks, poisoned retrieval chunks,
+  unauthorized citations, hidden reasoning and secret-bearing outputs are checked independently.
+- Quota keys and review-author identifiers are HMAC-derived; plaintext identities are not stored in
+  rate-limit backends.
+- Private chat and instructor-review text cannot enter the public retrieval corpus.
 - Raw provider reasoning and raw provider error bodies are not persisted.
-
-### Resource limits
-
-The default allowance is 15 provider-backed questions per user per UTC day. Shared deployments
-should configure Redis so limits remain atomic across workers. A selected shared backend fails
-closed; it never silently falls back to process-local counters.
 
 ## Measured state
 
-| Verification | Result |
-|---|---:|
-| Python test suite | 333 passed |
-| Frontend production build | passed |
-| Layered input-safety benchmark | recall 100%, F1 1.000, false refusals 0% |
-| Deterministic security benchmark v2 | 52/52 |
-| Bounded real `/ask/` endpoint security | 12/12 |
-| Turkish language routing | 100/100 |
-| English language routing | 100/100 |
-| Mixed-language routing | 20/20 |
-| Suggested-program evidence hit rate at 5 | 98.33% (59/60) |
-| Suggested-program-only evidence hit rate at 5 | 100% (52/52) |
-| Frozen retrieval regression, metadata BM25F Recall@10 | 91.18% |
+Numbers come from the frozen stage reports; every row is linked from the
+[evaluation summary](docs/evaluation_summary_202612.md), with intervals and protocols.
 
-The endpoint benchmark uses synthetic in-memory provider responses and production middleware
-ordering. It is a bounded regression suite, not a comprehensive penetration test or live-model
-quality claim.
+| Stage | Result |
+|---|---|
+| Retrieval v4 (deployed), test, n = 2,013 | Hit@5 **0.978** [0.971, 0.984] vs 0.835; Recall@10 **0.972** |
+| Suggested-program evidence | AEHR@5 **55/60** (0.917) |
+| Intent v2 (`lr_e5-base`) | test stack macro-F1 **0.779** vs 0.605 |
+| Grounding check (`claim_coverage` v2) | catches **14/14** unsupported answers; false refusals 4/10 |
+| Local generation v2 (8B, MLX 3-bit), test n = 24 | served acceptable **0.708**; target 0.90 not met |
+| Security benchmark v2 / real `/ask/` endpoint | **52/52** / **12/12** |
+| Python test suite | **916 passed** |
+| Web test suite (Vitest) | **130 passed** |
+| Flutter test suite | **110 passed** (14 skipped) |
 
-Detailed integration evidence is in
-[`docs/architecture_integration_report_20260805.md`](docs/architecture_integration_report_20260805.md).
+Decision rules for retrieval, reranking and generation were preregistered before the decisive split
+was read; targets that were missed are reported as missed.
 
-## Repository layout
-
-```text
-frontend/                         React, Vite, TypeScript, Tailwind UI
-server/main.py                    FastAPI routes and request orchestration
-server/modules/                   planners, retrieval, providers, safety, persistence
-server/evaluation/                deterministic and provider evaluation tools
-server/tests/                     unit, integration, endpoint, and security tests
-data/degree_requirements/         official program/term requirement corpus
-data/suggested_programs/          official-advisory sample plans, source PDFs, and manifest
-data/minors/                      official minor requirement corpus
-data/course_catalog/              course catalogue
-data/schedule/                    official schedule snapshots
-data/syllabi/                     official syllabus ledgers, RAG chunks, raw pages, and attachments
-data/benchmark/                   frozen evaluation corpora and manifests
-outputs/                          redacted, checksummed evaluation artifacts
-docs/                             architecture, privacy, evaluation, and operations notes
-```
-
-## Local setup
+## Running it
 
 ### Requirements
 
-- Python 3.12
-- Node.js 22
-- MongoDB
+- Python 3.12, Node.js 22, MongoDB
+- One answer provider: the local MLX model ([`local_llm/README.md`](local_llm/README.md)) or a hosted
+  API key
 - Optional Redis for shared production limits
-- A supported provider API key
 
 ### Environment
 
@@ -145,27 +196,23 @@ docs/                             architecture, privacy, evaluation, and operati
 cp .env.example .env
 ```
 
-At minimum, configure one provider and MongoDB. Never commit `.env` or real credentials.
+The example file selects the local model:
 
-Typical Groq configuration:
+```env
+LLM_PROVIDER=local
+LOCAL_LLM_MODEL=llama-3.1-8b-instruct-mlx
+LOCAL_LLM_BASE_URL=http://127.0.0.1:8081/v1
+MONGO_URI=mongodb://localhost:27017
+```
+
+For a hosted provider instead:
 
 ```env
 LLM_PROVIDER=groq
 GROQ_API_KEY=replace-me
-MONGO_URI=mongodb://localhost:27017
 ```
 
-Experimental OpenRouter configuration remains gated and is not the production default:
-
-```env
-LLM_PROVIDER=openrouter
-OPENROUTER_API_KEY=replace-me
-OPENROUTER_MODEL_NAME=deepseek/deepseek-v4-pro
-OPENROUTER_EXPERIMENTAL_ENABLED=true
-```
-
-Production activation follows the repository's canonical provider decision and may reject an
-experimental provider even when credentials are present.
+Never commit `.env` or real credentials.
 
 ### Backend
 
@@ -188,8 +235,11 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 Application: `http://127.0.0.1:5173`
 
-Demo accounts are configured through environment-backed server settings. Default development
-values are documented in `.env.example` and must not be used in production.
+### Local model and services
+
+`local_llm/advisuctl.sh` installs user-level launchd agents for MongoDB, the model server, the API
+and the web build. See [`local_llm/README.md`](local_llm/README.md) for quantization and memory
+limits.
 
 ### Docker
 
@@ -197,12 +247,13 @@ values are documented in `.env.example` and must not be used in production.
 docker compose up --build
 ```
 
-## Verification commands
+## Verification
 
 ```bash
 .venv/bin/pytest -q
 
 cd frontend
+npm test
 npm run build
 
 cd ..
@@ -218,10 +269,6 @@ Build and validate the official syllabus corpus (every schedule CRN is accounted
 .venv/bin/python server/scripts/ingest_syllabi.py --terms 202601 202502 --reset
 ```
 
-The validator requires both a score of at least 90/100 and zero hard-gate failures. Network,
-identity, attachment, parse, or OCR failures remain explicit and cannot be counted as an
-unpublished syllabus.
-
 Rebuild and validate the suggested-program corpus, then reproduce its retrieval benchmark:
 
 ```bash
@@ -231,49 +278,55 @@ Rebuild and validate the suggested-program corpus, then reproduce its retrieval 
 .venv/bin/python server/evaluation/benchmark_suggested_programs.py --build-dataset --run --assert-target 0.90
 ```
 
-Suggested programs are stored as `official_advisory` and
-`non_binding_recommended_plan`. They improve semester-sequence and concentration-suggestion
-answers, but never replace the binding rules in `data/degree_requirements/`. Every row preserves
-the source PDF, page, SHA-256, plan/track, term kind, course, credits, and prerequisites when the
-source states them. Summer placements use `semester: null` so they cannot be mistaken for a ninth
-or tenth regular semester.
-
 Create a new append-only endpoint artifact only from a clean, committed implementation:
 
 ```bash
-.venv/bin/python server/evaluation/endpoint_security_benchmark.py \
-  --run-id <unique-run-id>
+.venv/bin/python server/evaluation/endpoint_security_benchmark.py --run-id <unique-run-id>
 ```
 
-## Main API surfaces
+### Main API surfaces
 
-- `POST /auth/login`
-- `POST /ask/`
-- `POST /ask/stream`
+- `POST /auth/continue` (one step for sign-in and sign-up), `POST /auth/login`
+- `POST /ask/`, `POST /ask/stream`
 - `GET /users/{username}/usage`
-- `GET|PUT /users/{username}/profile`
-- `GET|PUT /users/{username}/courses`
+- `GET|PUT /users/{username}/profile`, `GET|PUT /users/{username}/courses`
 - `GET /users/{username}/degree-audit`
 - `GET|PUT /users/{username}/schedule`
-- `GET /curricula/`
-- `GET /courses/`
-- Course-review endpoints, when the feature flag is enabled
-- Admin-only document ingestion endpoints
+- `GET /curricula/`, `GET /courses/`
+- Course-review endpoints (feature flag), admin-only ingestion endpoints
 
 User-scoped endpoints require a bearer token and enforce same-user or administrator access.
 
-## Deployment status
+## Repository layout
 
-AWS deployment is intentionally deferred. The current priority is local correctness, evaluation,
-security, and provider comparison. Deployment work must not be activated without a separate,
-explicit decision and production-secret review.
+```text
+frontend/                         React, Vite, TypeScript, Tailwind web client
+mobile/                           Flutter client
+server/main.py                    FastAPI routes and request orchestration
+server/modules/                   planners, retrieval, providers, safety, persistence
+server/evaluation/                deterministic and provider evaluation tools
+server/tests/                     unit, integration, endpoint and security tests
+local_llm/                        MLX model server, quantizer, launchd control
+data/degree_requirements/         official program/term requirement corpus
+data/suggested_programs/          official-advisory sample plans, source PDFs and manifest
+data/syllabi/                     official syllabus ledgers, RAG chunks, raw pages and attachments
+data/benchmark/                   frozen evaluation corpora and manifests
+outputs/                          redacted, checksummed evaluation artifacts
+docs/                             architecture, privacy, evaluation and operations notes
+report/                           the course report (LaTeX and PDF)
+```
 
 ## Known limits
 
-- The endpoint security artifact is deliberately small and synthetic.
-- Live-provider quality is only valid for the exact preregistered model, prompt, retrieval context,
-  and evaluation split.
-- The default frontend bundle still triggers Vite's large-chunk warning; route-level code splitting
-  remains an optimization opportunity.
-- FastAPI startup hooks and some third-party packages emit deprecation warnings; these are tracked
-  technical debt, not current test failures.
+- The local 8B model reaches 0.708 served-acceptable on the generation test split; the 0.90 target
+  was not met. Deterministic answers (audits, GPA, schedules) do not depend on it.
+- The endpoint security artifact is deliberately small and synthetic; it is not a penetration test.
+- Live-provider quality is only valid for the exact preregistered model, prompt, retrieval context
+  and split.
+- Deployment is intentionally deferred; the priority is local correctness, evaluation and security.
+- adviSU is not an official Sabancı University service. Check important decisions with your advisor.
+
+## Team
+
+Korhan Erdoğdu and Mehmet Selman Yılmaz, CS 455 Large Language Models, Sabancı University. This
+repository is a fork of [korhanerdogdu/SU-GPT](https://github.com/korhanerdogdu/SU-GPT).
