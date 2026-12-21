@@ -72,4 +72,4 @@ for repo in ["BILGEM-AI/Bilge-9B-base", "BILGEM-AI/Bilge-embedding-1B",
 |---|---|---|
 | 2026-12-21 | Folder layout defined (task S0-04) | Claude |
 | 2026-12-21 | Selman signed in to Google Drive for desktop on the Windows laptop | Selman |
-| 2026-12-21 | Copied into `G:\My Drive\adviSU-bilge\`: `models/BILGEM-AI` (56 files, 70.3 GB), `handbook/` (3,599 files, 1.33 GB, without `tools/`), `docs/` (v1.0.1 snapshot); 0 failures. Cloud upload ran at ~4.6 MB/s (about 4–5 hours) | Claude |
+| 2026-12-21 | Copied into `G:\My Drive\adviSU-bilge\`: `models/BILGEM-AI` (56 files, 70.3 GB), `handbook/` (3,599 files, 1.33 GB, without `tools/`), `docs/` (v1.0.1 snapshot); 0 failures. Uploaded to the cloud 15:12–15:31 local time at 50–85 MB/s; the Drive client log shows no quota or upload errors | Claude |

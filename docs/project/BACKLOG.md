@@ -53,7 +53,7 @@ Points: 1 ≈ half a day, 2 ≈ a day, 3 ≈ two days, 5 ≈ most of a sprint, 8
 | S0-01 | E0 Setup | Branch model: main, llama, dev, selman, korhan, claude; tags v1.0.0, v1.0.1 | Claude | iteration | 1 | - | Branches and tags exist on GitHub; BRANCHING.md explains them | done |
 | S0-02 | E0 Setup | Project docs: CLAUDE.md section 0, DEVELOPERS.md, roadmap, backlog, sprints, decisions, Colab and Drive guides | Claude | iteration | 2 | - | A new agent can continue from CLAUDE.md alone | done |
 | S0-03 | E0 Setup | Course handbook notes (LLM, NLP, ML, DB, DL, NetSci, SE) under docs/handbook | Claude | iteration | 1 | - | All 7 courses present with figures; index README | done |
-| S0-04 | E0 Setup | Upload Bilge weights + handbook + plan docs to Drive folder adviSU-bilge/ | Claude + Selman | iteration | 2 | Selman signs in to Google Drive for desktop | Drive folder matches DRIVE.md layout; sizes verified | done: copied 21 Dec (70.3 GB models + 1.33 GB handbook, 0 failures); cloud upload ~4-5 h |
+| S0-04 | E0 Setup | Upload Bilge weights + handbook + plan docs to Drive folder adviSU-bilge/ | Claude + Selman | iteration | 2 | Selman signs in to Google Drive for desktop | Drive folder matches DRIVE.md layout; sizes verified | done: copied 21 Dec (70.3 GB models + 1.33 GB handbook, 0 failures); uploaded 15:12-15:31 at 50-85 MB/s, no errors in the client log |
 
 Load (points, shared tasks counted for each owner): Claude 6, Selman 2
 
