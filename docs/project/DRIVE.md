@@ -5,6 +5,16 @@ Large files never go into Git. They live in one Drive folder owned by Selman's G
 Korhan (Editor) from the Drive web UI; agents get access only through a developer's signed-in
 browser or a developer-configured `rclone` remote.
 
+## How files get there
+
+Selman's Windows laptop runs **Google Drive for desktop**; the folder is
+`G:\My Drive\adviSU-bilge\` there. Anything copied into it uploads in the background (check the
+Drive for desktop tray icon until it says everything is synced). On the Mac or another machine use
+drive.google.com, Drive for desktop, or `rclone`.
+
+**Only adviSU / Bilge project files go into this folder.** Nothing else from the laptop is copied
+to Drive; in particular no employer or client files.
+
 ## Layout
 
 ```text
@@ -22,8 +32,9 @@ My Drive/adviSU-bilge/
 │   ├── inputs/                       original course notes and slides (private, not in Git)
 │   ├── papers/                       cited papers (PDF, not in Git)
 │   ├── src/                          text and images extracted from inputs/
-│   └── scripts/, TASK.md             how the handbook is built
-├── docs/                             snapshot of docs/project at v1.0.1
+│   └── scripts/, TASK.md             how the handbook is built (tools/ = pandoc + venv, not copied;
+│                                     rebuild it with scripts/setup.sh)
+├── docs/                             snapshot of docs/project, CLAUDE.md, DEVELOPERS.md at v1.0.1
 ├── datasets/                         raft_v0/, general_tr/ ... (E1)
 ├── checkpoints/                      <run-name>/ LoRA checkpoints (E2)
 ├── runs/                             <run-name>/run.json, logs (E2)
@@ -59,4 +70,6 @@ for repo in ["BILGEM-AI/Bilge-9B-base", "BILGEM-AI/Bilge-embedding-1B",
 
 | Date | What | Done by |
 |---|---|---|
-| 2026-12-21 | Folder layout defined; upload pending Google sign-in and enough storage (task S0-04) | Claude |
+| 2026-12-21 | Folder layout defined (task S0-04) | Claude |
+| 2026-12-21 | Selman signed in to Google Drive for desktop on the Windows laptop | Selman |
+| 2026-12-21 | Copied into `G:\My Drive\adviSU-bilge\`: `models/BILGEM-AI` (56 files, 70.3 GB), `handbook/` (3,599 files, 1.33 GB, without `tools/`), `docs/` (v1.0.1 snapshot); 0 failures. Cloud upload ran at ~4.6 MB/s (about 4–5 hours) | Claude |

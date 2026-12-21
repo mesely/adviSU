@@ -15,6 +15,7 @@ Planning release for v1.1 "Bilge". No application code changed.
 - Colab and Google Drive guides (`COLAB.md`, `DRIVE.md`).
 - `CLAUDE.md` section 0 and `DEVELOPERS.md` for the hand-off.
 - Course handbook notes (LLM, NLP, ML, DB, DL, NetSci, SE) in `docs/handbook/`.
+- Google Drive `adviSU-bilge/`: Bilge weights (70.3 GB), full handbook sources, docs snapshot.
 
 ## v1.0.0 — 18 Dec 2026 (`main`, `llama`)
 

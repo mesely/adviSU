@@ -43,7 +43,8 @@ released before February at the latest. The team is Selman and Korhan (design de
 ## State on 21 Dec 2026
 
 - Done (Sprint 0, v1.0.1): plan, branches, backlog, sprint calendar, decision log, notes in the repo.
-- Blocked: S0-04, the Drive upload, waits for Selman's Google sign-in and enough Drive storage.
+- S0-04: everything is copied into Drive (`adviSU-bilge/`, see [DRIVE.md](DRIVE.md)); check the Drive
+  for desktop tray icon or drive.google.com that the upload has finished before relying on it.
 - No code has changed since v1.0.0. The `training/` folder does not exist yet; task C-101 creates it.
 
 ## Next steps (Sprint 1, Fri 25 Dec → Fri 1 Jan)
