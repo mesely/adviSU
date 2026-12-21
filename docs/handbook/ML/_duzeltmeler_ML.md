@@ -1,0 +1,67 @@
+# ML — düzeltmeler
+
+- [Week 1 / Curse of Dimensionality] Notta: "the distance between points grows exponentially" → Doğrusu: "uzayın hacmi (ve gereken veri miktarı) boyutla üstel büyür; noktalar seyrekleşir ve mesafeler birbirine benzeşir" (ESL §2.5)
+- [Week 1 / Popular methods] Notta: "Random Forests and XGBoost ... reduce variance" → Doğrusu: "Random Forest (bagging) esas olarak variance'ı, boosting (XGBoost) esas olarak bias'ı azaltır" (ESL Bölüm 10, 15)
+- [Week 1 / Cosine] Notta: "ratheAr" → "rather" (yazım)
+- [Week 1 / SAX] Notta: "if the curve is going upwards, the symbol 'c' ... going down 'a'" → Doğrusu: "sembol, PAA segment ortalamasının hangi breakpoint aralığına düştüğüne göre atanır (yüksek → c, düşük → a); eğimle ilgili değil" (Lin et al., 2003)
+- [Week 1 / SAX binarization] Figürde "cbaabcb" altında "1000011" yazıyor; son "b" için 1 kodlaması yazılan kuralla (c→1, a/b→0) tutarlı değil — emin olunamadı, figür olduğu gibi bırakıldı.
+- [Week 2 / Density] Notta: "Lmax = N(N−1)/2" (koşulsuz) → Doğrusu: "undirected için N(N−1)/2, directed için N(N−1)" (Barabási, Network Science, Bölüm 2)
+- [Week 2 / Transformers] Notta: "Transformers (BERT, ELMo, GPT-3, T5) ... look both forward and backward" → Doğrusu: "ELMo Transformer değil, bidirectional LSTM; GPT soldan sağa (unidirectional); BERT bidirectional" (Peters et al. 2018; Devlin et al. 2019)
+- [Week 2 / Isolates] Notta: "F and G become isolates" → Doğrusu: "isolate kesin tanımıyla degree'si 0 olan node'dur; F–G küçük bir connected component'tir" (NetworkX `isolates` tanımı)
+- [Week 2 / Katz] Notta: "gives more weight to immediate neighbors and direct connections" → netleştirildi: "tüm walk'ları α^k ile azaltarak sayar ve her node'a β baseline verir"
+- [Week 2 / Precision] Notta: "Precision (Specificity)" → Doğrusu: "Precision = positive predictive value = TP/(TP+FP); specificity = TN/(TN+FP)"
+- [Week 2 / Misclassification] Figürde: "(1/n) Σ_{i=0}^{N}" → Doğrusu: "(1/n) Σ_{i=1}^{n}"
+- [Week 2 / F1] Notta: "F1 is not symmetric, may weigh precision and recall differently" → Doğrusu: "F1 precision ve recall'a göre simetriktir (eşit ağırlık); simetrik olmadığı şey sınıf seçimidir — hangi sınıfın pozitif olduğuna bağlı, TN'yi yok sayar"
+- [Week 2 / ROC threshold figürü] Figürde: "TPR = 3/10 = 0.5" → Doğrusu: "3/10 = 0.3"
+- [Week 2 / AUC] Notta: "AUC=76% means the model correctly distinguishes ... 76% of the time" → netleştirildi: "rastgele bir pozitifin skoru rastgele bir negatifinkinden %76 olasılıkla yüksektir" (Fawcett 2006)
+- [Week 2 / Stratified K-Fold] Notta: "negatifleri ayrı pozitifleri ayrı bölmek, k'i training olarak sabit tutup diğer k−1'i sırasıyla val fold olarak kullanmak (computationally big)" → Doğrusu: "her fold sınıf oranını korur; prosedür ve maliyet normal K-fold ile aynı (K eğitim)" (scikit-learn StratifiedKFold)
+- [Week 2 / LASSO cons] Notta: "Computationally intensive, especially for large datasets" → yumuşatıldı: L1-logistic genelde ucuzdur; asıl maliyet λ'nın CV ile ayarlanması
+- [Week 3 / Huffman] Notta: "Characters A and B: 00 and 01 (2 bits each), Character C: 10 (2 bits)" → Doğrusu: "A = 000, B = 001 (3 bit), C = 01 (2 bit), D = 1 (1 bit)" — notun kendi E[X] hesabı (3·0.125+3·0.125+2·0.25+1·0.5 = 1.75) ve Huffman ağacı figürü bunu gösteriyor
+- [Week 3 / Best attribute] Notta: "we should choose Humidity as the first attribute" → Doğrusu: "Humidity vs Wind karşılaştırmasında Humidity daha iyi; ancak tüm attribute'lar arasında Gain(Outlook)=0.246 en yüksek olduğundan root Outlook'tur" (Mitchell 1997, §3.4.2)
+- [Week 3 / Regression tree] El yazısı notta: "x̄1: avg for left, x̄2: avg for right" → Doğrusu: "ȳ1, ȳ2 — hedef değerlerin (y) ortalamaları"
+- [Week 3 / Ensembles] Notta: "If a model underfits ... combine it with low-variance models (Boosting); if overfits ... combine it with low-bias models (Bagging)" → Doğrusu: "Underfit eden (high-bias) zayıf modeller boosting ile birleştirilir (bias azalır); overfit eden (high-variance, low-bias) modeller bagging ile birleştirilir (variance azalır)" (ESL Bölüm 10, 15)
+- [Week 3 / Bagging] Notta: "Introduced by Leo Breiman in 1994" → netleştirildi: "1994 teknik rapor, 1996 Machine Learning dergisi" (Breiman 1996)
+- [Week 3 / Averaging] Eklendi: Var(X̄)=Var(X)/N sadece bağımsız modeller için; korelasyonlu durumda ρσ² + (1−ρ)σ²/N (ESL §15.2)
+- [Week 4 / Error rates] Notta: "Training Error generally decreases as the value of K increases" → Doğrusu: "training error K=1'de 0'dır ve K arttıkça artar" (figür image73 ve ESL §2.3)
+- [Week 4 / Optimal K] Notta: "optimal K value lies where the training error is low and the test error is minimized" → Doğrusu: "optimal K validation/test error'ın minimum olduğu yerdir; training error orada düşük değildir"
+- [Week 4 / Metric] Notta: "d(x,y) > 0 (non-negativity)" → Doğrusu: "d(x,y) ≥ 0" (x = y iken 0 olabilmeli)
+- [Week 4 / Normalizer] Notta: "normalizes data points to unit norm" → netleştirildi: "satır (örnek) bazında çalışır, feature bazında değil" (scikit-learn Normalizer)
+- [Week 5 / Logistic Regression] Notta: "y = z / 1+z" → Doğrusu: "y = 1/(1+e^{-z}) (sigmoid)" (Bishop §4.3.2)
+- [Week 5 / Multiple Linear Regression] Notta: "features x1,x2,…,wn" → Doğrusu: "x1, x2, …, xn" (yazım)
+- [Week 5 / Polynomial Regression] Notta: "w_nx^ny" → Doğrusu: "w_M x^M" (yazım)
+- [Week 5 / Regularization, too small λ] Notta: "When λ, the regularization term has no effect" → Doğrusu: "λ → 0 (ln λ = −∞) olduğunda" (Bishop Fig. 1.7)
+- [Week 5 / Moderate λ] Notta: "(λ = −18)" → Doğrusu: "ln λ = −18" (λ negatif olamaz; Bishop Fig. 1.7)
+- [Week 5 / Bias-variance tradeoff] Notta: "Minimum value of bias^2 + variance is around 0.31" → Doğrusu: "ln λ ≈ −0.31 civarında" (figür image89, Bishop Fig. 3.6)
+- [Week 5 / Bias] Notta: "how far off the model's predictions are from the actual values on average" → netleştirildi: "tüm training set'ler üzerinden ortalama tahminin gerçek fonksiyondan uzaklığı" (Bishop §3.2)
+- [Week 5 / Overfitting] Notta: "optimal MMM" → "optimal M (polinom derecesi)" (bozuk kopya)
+- [Week 5 / R²] Notta: "R², 0 ile 1 arasında bir değere sahiptir" → netleştirildi: "intercept'li OLS'te training verisinde; test verisinde negatif olabilir" (scikit-learn r2_score)
+- [Week 5 / Correlation] Notta: "r = 0 ... hiçbir doğrusal ilişki yok" doğru; netleştirildi: non-linear ilişki olabilir
+- [Week 6 / Bayes Classifier] Notta: "P(Ci | X) = P(X | Ci) * P(Ci)" → Doğrusu: "P(Ci | X) = P(X | Ci) P(Ci) / P(X) (karşılaştırmada ∝)" (payda eksikti; Bishop §1.5)
+- [Week 6 / Kanser testi figürü] Figürde: "NO (kanser yok) → Positive Test: True Positive" → Doğrusu: "False Positive" (hesap 0.397 doğru)
+- [Week 6 / Bayes Error] Notta: "integral ... over all possible values of x for each class" → Doğrusu: "her sınıfın decision region'ı R_k üzerinden; toplam doğru sınıflama olasılığıdır" (Bishop §1.5.1)
+- [Week 6 / Text NB] Notta: "Continuous features (Multinomial document model)" → Doğrusu: "count (frekans) features — kesikli sayımlar" (McCallum & Nigam 1998)
+- [Week 6 / Bernoulli örneği] Notta: "P(Sport | X_new) = 3/6 * (1 - 1/6) * ... = 5.6 * 10^-3" → Doğrusu: "çarpıma prior 6/11 de girer ve sonuç normalize edilmemiş (∝) değerdir; prior olmadan 1.03e-2 çıkar" (kendi hesabım, image105 matrisinden)
+- [Week 6 / PlayTennis] Notta: "Example from Mitchell Chp 3" → netleştirildi: "tablo Mitchell Table 3.2, Naive Bayes örneği §6.9.1"; posteriorlar 0.0053 / 0.0206 (Mitchell), notta yuvarlanmış prior ile 0.0052 / 0.0205
+- [Week 6 / MAP] Notta: "Maximum A Posteriori (MAP) estimation" → netleştirildi: "MAP decision rule" (MAP estimation genelde parametre tahmini için kullanılır)
+- [Week 7 / Support vectors] Notta: "b / ||w|| denotes the distance from the origin to the decision boundary" → Doğrusu: "|b| / ||w||" (mesafe negatif olamaz)
+- [Week 7 / Support vectors] Notta: "Support vectors are the data points closest to the decision boundary" → netleştirildi: "soft margin'de α_i > 0 olan tüm noktalar (margin'i ihlal edenler dahil)" (Bishop §7.1.1)
+- [Week 7 / Primal vs dual] Notta: "If N << d solving the dual form is more efficient" → Doğrusu: "N ≪ D (feature space boyutu) ise"; yarım kalan cümle tamamlandı: "primal w ∈ R^D, dual α ∈ R^N için çözülür"
+- [Week 7 / Kernel trick] Notta: "Complexity of learning depends on N (usually O(N³))" → netleştirildi: "genel QP için en kötü O(N³); libsvm pratikte O(d·N²)–O(d·N³)" (scikit-learn SVM Complexity)
+- [Week 7 / Noisy data] Notta: "Solution 1: Use very powerful kernels ... A solution with a larger margin is often preferable" → sıra düzeltildi: güçlü kernel = overfitting riski; daha geniş margin + ihlal = soft margin (ikinci çözüm). Üç kez kopyalanmış "trade-off" paragrafı teke indirildi
+- [Week 7 / RBF C] Notta: "(as noted in your description)" → kaldırıldı (kopyalanmış sohbet artığı)
+- [Week 8 / (NOT x1) AND (NOT x2)] Notta: "x₁ = 0, x₂ = 0 → (1 × -20) + (1 × -20) + 10 = -30 → 1" → Doğrusu: "ağırlıklar ham girişlerle çarpılır: (0)(-20) + (0)(-20) + 10 = 10 → 1" (−30 sonucu 0 verirdi)
+- [Week 8 / XNOR tablosu, image151] Figürde (0,1) ve (1,0) için çıkış "-10-1*20-1*20 < 0" → Doğrusu: "-10 + 20·0 + 20·0 = -10 < 0" (gizli birimler 0 iken); sonuç (0) aynı
+- [Week 8 / Perceptron yakınsama] Notta: "[Minicksy & Papert, 1969]" → Doğrusu: "yakınsama teoremi Rosenblatt (1962) / Novikoff (1962); Minsky & Papert (1969) tek katmanlı perceptron'un sınırlarını (XOR) gösterdi"
+- [Week 8 / Forward pass örneği] Notta: "z_h = W^T x" → Doğrusu: "z_h = W x" (yapılan hesap Wx; W^T x = [1.9, 2.1] olurdu)
+- [Week 8 / Forward pass örneği] Notta: "L = ½(2.34)² = 2.7356" → Doğrusu: "≈ 2.7378" (2.34² = 5.4756)
+- [Week 8 / Backprop δ] Figürde: "δ2(2) = Θ12(2) δ1(3) + Θ22(2) δ2(3)" → Doğrusu (formal): "(Θ12 δ1 + Θ22 δ2) · g'(z2(2))" (Ng'nin sezgisel slaytı g' çarpanını atlar; Bishop §5.3.1)
+- [Week 8 / Log loss] Figürde: "cost(x) = y log h(x) + (1−y) log(1−h(x))" → Doğrusu: "cost = −[y log h + (1−y) log(1−h)]" (eksi işareti eksikti)
+- [Week 8 / Gradient descent] Notta: "gradient = Σ xi (yi − f(xi))" ve "w ← w + η·gradient" → netleştirildi: bu ifade negatif gradyan yönüdür; standart yazım θ ← θ − η ∂E/∂θ ile aynı
+- [Week 8 / Conv örneği, image187] Notta: "28x28x3 giriş ... aktivasyon haritası 28x28x5 olacaktır" ve aynı sayfada 24x24 hesaplanıyor → Doğrusu: "28x28 giriş → 24x24x5; 28x28x5 çıktısı 32x32x3 girişten gelir" (O = (N−F+2P)/S + 1)
+- [Week 8 / LeNet-5] Notta: "1998'de önerilen ilk CNN mimarilerinden biri" → netleştirildi: "LeNet-5 1998'de yayımlandı; daha önce Neocognitron (Fukushima, 1980) ve LeCun et al. (1989) CNN'leri vardı"
+- [Week 8 / AlexNet parametre] Notta: "11x11x3 (filtre boyutu) + 1 (bias) = 363 parametre" ve "(11×11×3)×96 = 35,000" → Doğrusu: "11·11·3 + 1 = 364; 364 × 96 = 34,944 ≈ 35K" (Krizhevsky et al., 2012)
+- [Week 8 / AlexNet ensemble] Notta: "7 CNN Ensemble: Doğruluk %18.2'den %15.4'e düşürülmüş" → Doğrusu: "top-5 hata oranı %18.2'den %15.4'e düştü" (Krizhevsky et al., 2012, Tablo 2)
+- [Week 8 / AlexNet ReLU] Notta: "ReLU: İlk kullanımı" → netleştirildi: "ReLU'yu büyük CNN'de başarıyla kullanan ilk önemli çalışma; ReLU daha önce Nair & Hinton (2010)"
+- [Week 8 / VGG-16] Notta: "İlk Katman: conv3-64" → Doğrusu: "2 adet conv3-64" (Simonyan & Zisserman 2014, Tablo 1, konfigürasyon D)
+- [Week 8 / ViT vs ResNet] Notta: "Daha büyük veri setleriyle ViT modelleri ResNet'leri önemli ölçüde geride bırakıyor"; "BiT doğruluğu sabit kalıyor" → netleştirildi: "küçük veride ViT geride; JFT-300M'de eşit veya biraz üstün; BiT bandı da veriyle yükseliyor" (Dosovitskiy et al. 2020, Fig. 3)
+- [Week 8 / Feed forward örneği] Notta: başıboş satır "= 2 × 8 + 1 × 9 = 16 + 9 = 25" → bağlamına yerleştirildi: a3 = 8, a4 = 9, a5 = 2·8 + 1·9 = 25 (g = identity varsayımıyla)

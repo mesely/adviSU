@@ -1,0 +1,10 @@
+- [Lecture 9 — GPT-2] Notta: "GPT-2 – Radford et al (OpenAI), 2018" → Doğrusu: "GPT-2, 2019" (Radford et al., 2019, *Language Models are Unsupervised Multitask Learners*, OpenAI)
+- [Lecture 9 — T5] Notta: "Raffel et al. (Google, 2018)" → Doğrusu: "Raffel et al., 2019" (arXiv:1910.10683, Ekim 2019; JMLR 2020)
+- [Lecture 9 — Scaling] Notta: "12 × 96 × 12822²" → Doğrusu: "12 × 96 × 12288² ≈ 1.74 × 10^11" (GPT-3'te d_model = 12288; Brown et al., 2020, Tablo 2.1)
+- [Lecture 9 — Evaluation] Notta: "GSMK8K" → Doğrusu: "GSM8K" (Cobbe et al., 2021)
+- [Lecture 9 — Adapters] Notta: "80.4% vs 80%" sırası belirsiz → Doğrusu: full fine-tuning 80.4, adapters 80.0 (Houlsby et al., 2019, Tablo 1: adapter'lar full fine-tuning'in 0.4 puan gerisinde)
+- [Lecture 9 — BERT] Notta: "BERT was pretrained with 64 TPU chips for a total of 4 days" → Açıklama eklendi: bu BERT-large için (16 Cloud TPU = 64 chip); BERT-base 4 Cloud TPU ile eğitildi (Devlin et al., 2018, Bölüm A.2)
+- [Lecture 9 — Benchmark skorları] Slayttaki MMLU/HumanEval/SWE-bench/GSM8K skorları olduğu gibi bırakıldı; doğrulanamadı (emin olunamadı), değerlendirme ayarına göre değişen ve hızla eskiyen rakamlar olduğu notu eklendi.
+- [Lecture 10 — CPC] Notta: "...and the predicted second half the negative sample" → Doğrusu: "negatifler başka dizilerden/örneklerden rastgele alınan code'lardır; tahmin (c_t'den W_k ile yapılan projeksiyon) skor fonksiyonunun parçasıdır, negatif değildir" (Oord et al., 2018, arXiv:1807.03748, Bölüm 2.3; slayttaki figürde negatifler farklı rakam görüntüleri)
+- [Lecture 10 — Hinton alıntısı] Notta üsler bozuk kopyalanmış ("about [] synapses ... about [] seconds") → Doğrusu: "10^14 synapses ... 10^9 seconds ... 10^5 dimensions of constraint per second" (Hinton, Reddit AMA 2014)
+- [Lecture 10 — Deep AE] Notta: "25x25 – 2000 – 1000 – 500 – 30" → Açıklama: ilk katman 625 (= 25×25) boyutlu input; anlam aynı, notasyon netleştirildi (Hinton & Salakhutdinov, 2006)

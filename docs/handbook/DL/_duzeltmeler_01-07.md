@@ -1,0 +1,23 @@
+## Düzeltmeler — DL Lecture 1–7
+
+- [L1 McCulloch&Pitts] Slaytta: "Up until the ~1930s the brain was thought to consist of a single block" → Doğrusu: beynin ayrı nöronlardan oluştuğu (neuron doctrine) 19. yy sonunda Ramón y Cajal ile kabul gördü (1906 Nobel); metinde tarih verilmeden yazıldı. (nöroloji tarihi)
+- [L1 Expert systems] Slaytta: "1971, DENRAL" → Doğrusu: "DENDRAL", proje 1965'te Stanford'da başladı. (Russell & Norvig, AIMA Bölüm 1)
+- [L1 Expert systems] Slaytta: "saved DEC 40$ M" → Doğrusu: R1/XCON DEC'e yılda yaklaşık 40 milyon dolar tasarruf sağladı (1986 tahmini). (AIMA Bölüm 1)
+- [L1 Neocognitron] Slaytta: "No training algorithm" → Doğrusu: backprop gibi gradient tabanlı supervised bir algoritma yoktu; ağırlıklar unsupervised self-organizing kuralla öğreniliyordu. (Fukushima 1980)
+- [L1 Revival] Slaytta: "Long short-term memory networks (Schmidhuber, 1997)" → Doğrusu: "Hochreiter & Schmidhuber, 1997". (Neural Computation 9(8))
+- [L1 LeNet] Slaytta: "commercially deployed by NEC for processing handwritten checks" → Doğrusu: NCR (çek okuma sistemi). (LeCun et al. 1998, Proc. IEEE)
+- [L1 ImageNet] Slaytta: "In the early 2000s ... Fei-Fei Li (Stanford)" → Doğrusu: proje 2006-2007 civarında Princeton'da başladı, sonra Stanford'a taşındı. (Deng et al. 2009)
+- [L1 AlexNet tablo] Slaytta: ISI 26.1, VGG 26.9, XRCE 27.0 → Doğrusu (yuvarlanmış ILSVRC2012 sonuçları): ISI 26.2, VGG 27.0, XRCE 27.1. (ILSVRC2012 resmi sonuç tablosu: 0.26172, 0.26979, 0.27058)
+- [L1 Hardware] Slaytta: "9+ GHz in 2024" → Doğrusu: 9+ GHz sadece sıvı azotla overclock rekoru; stok CPU'lar ~6 GHz civarında. Metne ikisi birlikte yazıldı.
+- [L1 Kütüphaneler] Slaytta: "Caffe2 (University of California, merged with Pytorch in 2018)" → Doğrusu: Caffe UC Berkeley'den; Caffe2 Facebook'un geliştirdiği halefi, 2018'de PyTorch'a katıldı.
+- [L1 LLM] Slaytta: "Gemini has 1.6 trillion parameters" → emin olunamadı: Google Gemini parametre sayısını resmi olarak açıklamadı; metinde kesin sayı verilmedi.
+- [L2 Hessian] Slaytta: "Hessian ... it is evidently always symmetric" → Doğrusu: ikinci kısmi türevler sürekli ise ($C^2$, Schwarz teoremi) simetrik. (Calculus; MML book 5.7)
+- [L2 Secant] Slaytta: "two initial approximations p0 and p1 = f(p0)" ve paydadaki "f(pnn−1)" → Doğrusu: $p_0$ ve $p_1$ iki ayrı başlangıç tahmini; formül $p_n = p_{n-1} - f(p_{n-1})(p_{n-1}-p_{n-2})/(f(p_{n-1})-f(p_{n-2}))$. (Burden & Faires, Numerical Analysis, secant method)
+- [L2 Convexity] Slaytta: "e.g. x^p, for p ≥ 1" → Doğrusu: $x \ge 0$ için $x^p$ (ya da $|x|^p$); ör. $x^3$ tüm $\mathbb{R}$'de convex değil.
+- [L2 Jacobian] Slaytta Jacobian $m\times n$ (denominator layout) tanımlanmış, identity'ler ise numerator layout'ta → hata değil, convention farkı; metinde iki convention açıkça belirtildi.
+- [L3 VC dimension] Slaytta: "Vapnik-Chernovenkis" → Doğrusu: "Vapnik–Chervonenkis".
+- [L3 Multi-class] Slayt başlığı: "From binary to multi-label classification" → Doğrusu: "multi-class" (her örnek tek label alıyor; multi-label her örneğe birden çok label demek).
+- [L3 Perceptron örneği, s.38] Slaytta: "1 × 1 + 0 × 1 = −1" → Doğrusu: skor $= 1$ (pozitif tahmin; label negatif olduğu için yanlış). (aritmetik)
+- [L3 Perceptron örneği, s.44-45] Slaytta: son güncelleme "w2 = 0 + 1 × 1 = 1", sonuç $w=[-1.5, 1]$ → Doğrusu: örnek $(0.5,-1)$ olduğundan $w_2 = 0 + (-1)\times 1 = -1$, sonuç $\mathbf{w}=[-1.5,-1]$; slayttaki $[-1.5,1]$ $(0.5,-1)$'i yanlış sınıflar (skor $-1.75$). Python ile doğrulandı.
+- [L3 Perceptron algoritması] Slaytta: "prediction = σ(b + Σ w x); if prediction × label ≤ 0" → Netleştirme: kontrol score ya da sign ile yapılmalı; sigmoid gibi hep pozitif bir σ ile çalışmaz.
+- [L3 Beyin] Slaytta: "some 10^11 neurons" → mertebe olarak doğru; güncel tahmin ~86 milyar (Azevedo et al., 2009). Metinde ikisi birlikte verildi.
