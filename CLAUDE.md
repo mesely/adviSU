@@ -4,6 +4,10 @@ This file is the operational source of truth for coding agents working in this r
 describes the current architecture and its invariants. Historical roadmap text is intentionally
 excluded; use Git history and dated reports only when archaeology is required.
 
+> **Active development is on the `dev` branch.** `main` is the working v1.0.0 release (local Llama
+> 3.1 8B + Groq) and `llama` is its frozen copy. To continue the project (v1.1 "Bilge"), run
+> `git checkout dev` and read section 0 of `CLAUDE.md` there, then `docs/project/README.md`.
+
 ## 1. Product contract
 
 adviSU is an academic-advising system built from official curriculum data and student-owned
