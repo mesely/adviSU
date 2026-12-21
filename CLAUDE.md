@@ -4,6 +4,32 @@ This file is the operational source of truth for coding agents working in this r
 describes the current architecture and its invariants. Historical roadmap text is intentionally
 excluded; use Git history and dated reports only when archaeology is required.
 
+## 0. Start here: current project (v1.1 "Bilge", branch `dev`)
+
+Read `docs/project/README.md` next; it is the hand-off for this phase and links everything else.
+
+- **Goal:** train TÜBİTAK BİLGEM's open Bilge-9B-base into a grounded Turkish answer model,
+  `adviSU-Bilge-9B-TR`, and serve it as a new `local-bilge` provider. MVP architecture **C
+  (Bilge-RAFT)**; **A (classic Bilge-SFT)** is the fast fallback chosen at gate G-1
+  (`docs/project/ROADMAP_v1.1.md`).
+- **Dates:** one-week sprints, Friday to Friday, from Fri 25 Dec 2026. MVP target 15 Jan 2027,
+  hard deadline 31 Jan 2027 (`docs/project/SPRINTS.md`).
+- **Team:** Selman and Korhan research and take design decisions; Claude takes `iteration` tasks
+  from `docs/project/BACKLOG.md`, one task per PR into `dev`, and waits for approval before the
+  next one. Claude never closes a `decision` task (`docs/project/DECISIONS.md`).
+- **Branches:** `main` = working release (v1.0.0, Llama + Groq), `llama` = frozen v1.0.0, `dev` =
+  integration, `selman` / `korhan` / `claude` = personal. Claude pushes only to `claude`
+  (`docs/project/BRANCHING.md`). Version: `VERSION` file.
+- **Outside Git:** weights, datasets and checkpoints on Selman's Google Drive `adviSU-bilge/`
+  (`docs/project/DRIVE.md`); training on Selman's Colab, A100 (`docs/project/COLAB.md`). Only a
+  developer signs in or types tokens; notebooks read `HF_TOKEN` from Colab Secrets.
+- **License:** derived model name starts with `adviSU`; "Built with Bilge —
+  https://bilge.gov.tr/license" in the about page and docs once the product uses Bilge; no
+  Llama-licensed teacher model for training data.
+- **Background reading:** course notes in `docs/handbook/` (LLM notes 07 RAG, 10 quantization,
+  11 SFT/LoRA/DPO, 12 evaluation shaped this plan).
+- Everything below (sections 1–11) describes v1.0.0 and still holds.
+
 ## 1. Product contract
 
 adviSU is an academic-advising system built from official curriculum data and student-owned
