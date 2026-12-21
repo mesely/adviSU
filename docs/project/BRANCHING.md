@@ -83,6 +83,12 @@ Rules:
 - Suggested GitHub settings (Settings → Branches → rulesets): require a PR and one approval for
   `main` and `dev`; block force pushes and deletion for `main`, `llama` and `dev`.
 
+## Note on `main` vs `llama`
+
+They hold the same code. `main` has one extra commit: a three-line note at the top of `CLAUDE.md`
+that sends developers and agents to `dev`, because GitHub shows `main` by default. That commit was
+made during setup (21 Dec 2026); from now on `main` changes only through release PRs.
+
 ## Removed branches
 
 `feat/redesign-mobile-devguide` was fully merged into `main` and deleted on 21 Dec 2026. Its tip is
