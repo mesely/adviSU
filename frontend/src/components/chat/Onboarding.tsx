@@ -10,6 +10,7 @@ import {
   IconListCheck,
   IconPaperclip,
   IconSpinner,
+  IconTrend,
 } from "@/components/icons";
 import { useLocale } from "@/contexts/LocaleContext";
 import { TranscriptCancelled, useTranscriptImport } from "@/contexts/TranscriptImportContext";
@@ -31,12 +32,12 @@ import { cn } from "@/lib/utils";
  *   1. program      GET /curricula/            -> chips
  *   2. entry term   (rows of that program)     -> PUT /users/{u}/profile
  *   3. transcript   POST /users/{u}/transcript -> or "skip for now"
- *   then three starter questions.
+ *   then the four main questions.
  */
 
 type Step = "program" | "term" | "transcript" | "ready";
 const STEPS: Step[] = ["program", "term", "transcript"];
-const STARTER_ICONS = [IconAudit, IconCalendar, IconListCheck];
+const STARTER_ICONS = [IconAudit, IconCalendar, IconListCheck, IconTrend];
 const UNLISTED = "__unlisted__";
 
 interface Props {
@@ -148,7 +149,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
     [rows, program],
   );
 
-  const starters = localizedContent.starters(locale).slice(0, 3);
+  const starters = localizedContent.starters(locale);
   const name = greetingName(locale, username);
   const stepIndex = step === "ready" ? STEPS.length : STEPS.indexOf(step);
 
@@ -418,13 +419,13 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
       {transcript.state === "skipped" && <UserTurn>{t("onboarding.skip")}</UserTurn>}
       {!startedWithFile && transcriptTurns}
 
-      {/* Ready: three starters, one equal row. */}
+      {/* Ready: the four main questions of the tree. */}
       {step === "ready" && (
         <>
           <AssistantTurn>
             <p className="font-semibold">{t("onboarding.ready")}</p>
           </AssistantTurn>
-          <Choices className="sm:grid-cols-3">
+          <Choices className="sm:grid-cols-2">
             {starters.map(([label, prompt], index) => {
               const Icon = STARTER_ICONS[index];
               return (

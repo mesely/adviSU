@@ -117,7 +117,7 @@
     "\\bhangi\\w* (simdi|su an|bu donem|hemen) al(abil|in\\w*bil)",
     "\\b(which|what) (ones?|courses?)? ?(can i|could i) take\\b.*\\b(now|this term|this semester)",
     "\\b(bunlar|onlar|bu ders|o ders|zorunlu)\\w*.*\\b(hangi|kac)\\w*.*(su an|simdi|bu donem|hemen)?.*\\b(al(abil|ayim|aca|in\\w*bil)|uygun)",
-    "\\b(simdi|su an|bu donem|hemen) (hangi|kac)\\w* .*(al|uygun)",
+    "\\b(simdi|su an|bu donem|hemen) (?!hangi dersleri al(?!abil))(hangi|kac)\\w* .*(al|uygun)",
     "\\b(simdi|su an|bu donem) (hangi|bunlar)\\w*.*\\balabil",
     "\\b(which|what|any|can i take)\\b.*\\b(these|them|those)\\b.*\\b(take|now|this term|this semester|available)\\b",
     "\\bcan i take (any|these|them)\\b",
@@ -520,7 +520,7 @@
     "\\b(toplam|hepsi|bunlar|program)\\w*( \\w+){0,2} kac (kredi|su|ects|akts)",
     "\\bkac (kredi|su|ects|akts)\\w* (al\\w* )?(ed|ol|tut|yap)",
     "\\bkac (kredi|su|ects|akts)\\w* al(iyor|mis)",
-    "\\bhow many (su )?credits\\b",
+    "\\bhow many (su )?credits\\b(?!.*\\bgraduat)",
     "\\btotal\\b.*\\bcredits?\\b",
     "\\btoplam (kredi|su)\\w* kac"
    ],
@@ -572,7 +572,7 @@
    "id": "gpa",
    "parent": null,
    "question": {
-    "tr": "Bu dönem GPA'mi ne kadar yükseltebilirim?",
+    "tr": "Bu dönem GPA'mı ne kadar yükseltebilirim?",
     "en": "How much can I raise my GPA this term?"
    },
    "patterns": [
@@ -669,10 +669,10 @@
    },
    "patterns": [
     "\\b(olmuyor|olmazsa|yetmiyor|yetmez|yetmezse)\\w*( \\w+)? kac donem",
-    "\\bkac donem\\w*.*(ulas|cik|gelir|olur|yap|sur)",
+    "^(?!.*\\bmezun).*\\bkac donem\\w*.*(ulas|cik|gelir|olur|yap|sur)",
     "\\b(yetmez|yetismez|olmazsa|yetmiyor)\\w*.*(ne zaman|kac)",
     "\\bne zaman (ulas|cik|gelir)",
-    "\\bhow (many (terms|semesters)|long)\\b",
+    "^(?!.*\\bgraduat).*\\bhow (many (terms|semesters)|long)\\b",
     "\\b(yetmez|yetismez)\\w* ne kadar"
    ],
    "sources": [

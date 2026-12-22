@@ -52,10 +52,14 @@ export interface AnswerTraceData {
 }
 
 /** One question of the question tree (`GET /question-tree`, developer accounts only). */
-export interface QuestionNode {
+/** One question of the tree; the chat suggests the next ones from it. */
+export interface TreeQuestion {
   id: string;
   parent: string | null;
   question: { tr: string; en: string };
+}
+
+export interface QuestionNode extends TreeQuestion {
   engine: { file: string; function: string; line: number };
   sources: string[];
   model_role: "lead" | "none";
@@ -91,6 +95,8 @@ export interface AskResponse {
   model_used?: boolean;
   /** Developer accounts only: the code, data and model behind this answer. */
   trace?: AnswerTraceData;
+  /** The question-tree node this answer belongs to; null for any other question. */
+  tree_node?: string | null;
   /** Official page for each cited source the server could resolve (sabanciuniv.edu only). */
   source_links?: SourceLink[];
   /** The request ended in an error; `retryable` means asking again may work. */
@@ -815,6 +821,11 @@ export async function fetchGpa(username: string): Promise<GpaResult> {
 export async function fetchQuestionTree(): Promise<QuestionNode[]> {
   const res = await fetch(`${API_URL}/question-tree`, { headers: authHeaders() });
   return (await parseJsonOrThrow<{ nodes: QuestionNode[] }>(res)).nodes;
+}
+
+export async function fetchTreeQuestions(): Promise<TreeQuestion[]> {
+  const res = await fetch(`${API_URL}/question-tree/questions`, { headers: authHeaders() });
+  return (await parseJsonOrThrow<{ nodes?: TreeQuestion[] }>(res)).nodes ?? [];
 }
 
 export async function healthCheck(): Promise<{ message: string }> {

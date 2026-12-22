@@ -199,3 +199,35 @@ def test_times_are_sent_with_their_zone():
     assert conversation_memory._utc_iso(datetime(2026, 12, 22, 9, 0)) == "2026-12-22T09:00:00+00:00"
     assert conversation_memory._utc_iso(None) is None
 
+
+
+_TOPIC = {"graduation": "graduation_planning", "roadmap": "graduation_roadmap", "term": "weekly_schedule", "gpa": "gpa_planning"}
+
+
+def test_a_suggested_question_reaches_its_own_node_from_anywhere_it_is_offered():
+    for item in question_tree.tree()["nodes"]:
+        root = item["id"].split(".")[0]
+        topics = [_TOPIC[root]] if item.get("needs_topic") else [None, *_TOPIC.values(), "category_courses"]
+        if root == "graduation":  # still offered after the elective list, which has its own topic
+            topics.append("category_courses")
+        for topic in topics:
+            for text in item["question"].values():
+                assert question_tree.match(text, {"active_topic": topic}).id == item["id"], (text, topic)
+
+
+@pytest.mark.parametrize(("question", "topic", "node"), [
+    ("bu donem hangi dersleri almaliyim", "graduation_planning", "term"),
+    ("How many semesters do I need to graduate?", "gpa_planning", "graduation.terms"),
+    ("How many credits do I still need to graduate?", "weekly_schedule", "graduation"),
+])
+def test_a_new_main_question_is_not_taken_for_a_follow_up(question, topic, node):
+    assert question_tree.match(question, {"active_topic": topic}).id == node
+
+
+def test_students_may_read_the_questions_but_not_the_code_behind_them():
+    client = TestClient(main_module.app)
+    assert client.get("/question-tree/questions").status_code == 401
+    response = client.get("/question-tree/questions", headers=_headers("some.student"))
+    assert response.status_code == 200
+    assert len(response.json()["nodes"]) == 28
+    assert all(set(node) == {"id", "parent", "question"} for node in response.json()["nodes"])

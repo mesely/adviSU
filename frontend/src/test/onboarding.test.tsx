@@ -113,7 +113,7 @@ describe("chat onboarding", () => {
     localStorage.setItem("advisu-locale", "tr");
   });
 
-  it("asks program, entry term and transcript as chat turns, then offers three starters", async () => {
+  it("asks program, entry term and transcript as chat turns, then offers the four main questions", async () => {
     const calls = mockFetch((url) => {
       if (url.includes("/curricula")) return { body: { programs: ["CS", "ECON"], majors, minors: [] } };
       if (url.includes("/profile")) return { body: { profile: { major: "CS", curriculum_term: "202401" } } };
@@ -142,10 +142,10 @@ describe("chat onboarding", () => {
     expect(screen.getByText("Transkriptini ekle")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Şimdilik geç" }));
-    const starters = screen.getAllByRole("button", { name: /kaldı|alayım|almalıyım/ });
-    expect(starters).toHaveLength(3);
+    const starters = screen.getAllByRole("button", { name: /kaldı|alayım|almalıyım|yükseltebilirim/ });
+    expect(starters).toHaveLength(4);
     fireEvent.click(starters[0]);
-    expect(onSend).toHaveBeenCalledWith("Mezuniyete ne kaldı?");
+    expect(onSend).toHaveBeenCalledWith("Mezuniyete ne kadar kaldı?");
     // Deterministic UI only: no question was sent to the answer endpoints.
     expect(calls.some((call) => call.url.includes("/ask"))).toBe(false);
   });

@@ -26,6 +26,7 @@ import {
   getConversation,
   getDegreeAudit,
   getProfile,
+  fetchTreeQuestions,
   getUsage,
   listConversations,
   saveUserSchedule,
@@ -33,6 +34,7 @@ import {
   updateConversation,
   useSession,
   type ConversationSummary,
+  type TreeQuestion,
   type UsageStatus,
 } from "@/lib/api";
 import {
@@ -100,6 +102,12 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
+  }, [user?.username]);
+
+  // Suggestions under the answers; without the tree the chat works as before.
+  const [tree, setTree] = useState<TreeQuestion[]>([]);
+  useEffect(() => {
+    if (user?.username) fetchTreeQuestions().then(setTree, () => {});
   }, [user?.username]);
 
   // Leaving the chat mid-answer stops the work, exactly like Stop.
@@ -186,6 +194,7 @@ export default function ChatPage() {
                 needsCourseHistory: Boolean(res.course_history_required),
                 modelLabel: res.model_choice && res.model_used !== false ? shortModelLabel(res.model_choice.label) : undefined,
                 trace: res.trace,
+                treeNode: res.tree_node,
                 retryable: Boolean(res.error && res.retryable),
                 pending: false,
               }
@@ -295,7 +304,7 @@ export default function ChatPage() {
       if (confirm) body += t("chat.transcriptConfirmTerm");
       else if (result.entry_term?.saved) body += t("chat.transcriptProfileReady");
       if (result.entry_term?.saved) setProfileReady(true);
-      setMessages((m) => [...m, { id: makeId(), role: "assistant", content: body, needsProfile: Boolean(confirm), entryTerm: confirm }]);
+      setMessages((m) => [...m, { id: makeId(), role: "assistant", content: body, needsProfile: Boolean(confirm), entryTerm: confirm, offerMain: true }]);
     } catch (err) {
       const message = err instanceof Error ? err.message : t("chat.requestFailed");
       const content = err instanceof TranscriptCancelled ? message : t("chat.transcriptChatFailed", { message });
@@ -467,6 +476,7 @@ export default function ChatPage() {
                   onExportAudit={user?.username ? handleExportAudit : undefined}
                   username={user?.username}
                   onAskAgain={(question) => void handleSend(question)}
+                  tree={tree}
                   onProfileSaved={() => setProfileReady(true)}
                 />
               </div>

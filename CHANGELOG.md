@@ -4,6 +4,8 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- The chat suggests the next questions of the tree as buttons, so all 28 can be reached by clicking.
+- Fixed: "Bu dönem hangi dersleri alayım?" asked after a graduation question got the answer about required courses.
 - Question tree: four main questions and 24 follow-ups answered by code, with a page at `/dev/questions` and a
   "how was this answer made" section under answers for developer accounts (`docs/question_tree.md`).
 - Term-by-term plan until graduation, checked by the degree audit before it is shown.

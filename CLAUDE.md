@@ -260,6 +260,8 @@ production, so no server components with data, route handlers or middleware.
 - `frontend/src/screens/LandingPage.tsx`: public landing page at `/welcome`; signed-out visitors land here
 - `frontend/src/screens/LoginPage.tsx`: the one "continue" screen (e-mail + password) for sign-in
   and sign-up; `/signup` redirects here
+- `frontend/src/lib/question-tree.ts`: the next questions suggested under the last answer, from the tree. The four
+  starters (`localizedContent.starters`) are its main questions, word for word; a test checks it
 - `frontend/src/screens/QuestionTreePage.tsx`: `/dev/questions`; `components/chat/AnswerTrace.tsx`: how an answer was
   made. Both for developer accounts only
 - `frontend/src/screens/DevPage.tsx`: `/dev` developer guide — pipeline schema and technique audit,
@@ -447,8 +449,8 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 1,029 Python tests passing (2026-12-23)
-- Frontend: 159 Vitest tests, the type check and the Next.js production build passing
+- 1,034 Python tests passing (2026-12-23)
+- Frontend: 168 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases
 - 42-case layered input benchmark: recall 1.0, F1 1.0, false-refusal rate 0.0

@@ -272,7 +272,7 @@ describe("HCI pass: shell, chat, profile, schedule", () => {
     expect(container.querySelector(".eyebrow")).toBeNull();
     expect(screen.queryByText(/danışmanın hazır/i)).toBeNull();
     const starters = within(screen.getByRole("group", { name: "Buradan başlayabilirsin" })).getAllByRole("button");
-    expect(starters[0]).toHaveTextContent("Mezuniyete ne kaldı?");
+    expect(starters[0]).toHaveTextContent("Mezuniyete ne kadar kaldı?");
   });
 
   it("chat history starts closed, opens from a labelled toggle and remembers it", async () => {

@@ -1,7 +1,7 @@
 /**
  * Puts the files that read a pictured transcript in the browser under `public/ocr` (git-ignored, 20 MB).
  * They are served by us, not by a CDN: no other site learns that a transcript is being read.
- * Runs before `npm run dev` and `npm run build`; a phone downloads about 8 MB, only when it is needed.
+ * Runs before `npm run dev` and `npm run build`; a phone downloads about 5 MB, only when it is needed.
  */
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";

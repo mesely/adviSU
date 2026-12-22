@@ -66,10 +66,21 @@ def item(node_id: str) -> dict:
     return next(i for i in tree()["nodes"] if i["id"] == node_id)
 
 
+@lru_cache(maxsize=None)
+def _wordings(node_id: str) -> frozenset[str]:
+    return frozenset(fold(text) for text in item(node_id)["question"].values())
+
+
 def match(question: str, working_context: dict | None = None) -> Node | None:
     """The tree node a question means, or None. Nodes of the current main question win."""
     text = fold(question)
     current = current_root(working_context)
+    # The tree's own wording is what a suggestion sends, so it always means its own node. After the elective
+    # list (its own topic, "category_courses") the graduation follow-ups are still suggested.
+    here = "graduation" if (working_context or {}).get("active_topic") == "category_courses" else current
+    exact = [n for n in nodes() if text in _wordings(n.id) and (not n.needs_topic or n.root == here)]
+    if exact:
+        return next((n for n in exact if n.root == here), exact[0])
     has_code = bool(_CODE.search(text))
     found = [
         node for node in nodes()
@@ -79,7 +90,6 @@ def match(question: str, working_context: dict | None = None) -> Node | None:
     ]
     chosen = next((n for n in found if n.root == current), found[0] if found else None)
     return chosen
-
 
 
 def current_root(working_context: dict | None) -> str | None:

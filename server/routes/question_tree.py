@@ -1,6 +1,6 @@
-"""What: the question tree with the code behind every node (`/dev/questions` in the web app).
-Used by: frontend/src/screens/QuestionTreePage.tsx.
-Notes: developer accounts only. File, function and line are read from the running code, so they cannot
+"""What: the question tree: its questions for the chat, and the code behind every node for `/dev/questions`.
+Used by: frontend/src/lib/question-tree.ts (suggestions) and frontend/src/screens/QuestionTreePage.tsx.
+Notes: the code view is for developer accounts only. File, function and line are read from the running code, so they cannot
 drift from it; the questions and ideal answers come from data/question_tree/tree.json.
 """
 
@@ -12,7 +12,7 @@ from fastapi import APIRouter, Request
 
 from modules import advising_answers, answer_trace, question_tree
 from modules.config import LEAD_WRITER_CHOICES
-from routes.deps import authorize_developer
+from routes.deps import authorize_developer, principal
 
 router = APIRouter(prefix="/question-tree", tags=["question-tree"])
 
@@ -50,3 +50,10 @@ def payload() -> dict:
 async def read_tree(request: Request):
     authorize_developer(request)
     return payload()
+
+
+@router.get("/questions")
+async def read_questions(request: Request):
+    """The questions alone, for the suggestions under an answer. Any signed-in student."""
+    principal(request)
+    return {"nodes": [{key: item[key] for key in ("id", "parent", "question")} for item in question_tree.tree()["nodes"]]}

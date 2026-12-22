@@ -516,6 +516,8 @@ const tr = {
   "shell.preferences": "Dil ve tema",
   "chat.disclaimer": "adviSU hata yapabilir. Önemli kararlardan önce akademik danışmanınla teyit et.",
   "chat.startersLabel": "Buradan başlayabilirsin",
+  "chat.nextLabel": "Sırada bunları sorabilirsin",
+  "chat.nextTopicLabel": "Başka bir konuya geçebilirsin",
   "usage.short": "soru kaldı",
   "login.demoHint": "Bir hesaba dokunursan bilgileri alanlara yazılır. Yalnızca geliştirme sürümünde görünür.",
   "profile.curriculumHint": "Mezuniyet şartların buna göre belirlenir",
@@ -1008,6 +1010,8 @@ const en: Record<keyof typeof tr, string> = {
   "shell.preferences": "Language and theme",
   "chat.disclaimer": "adviSU can make mistakes. Check important decisions with your academic advisor.",
   "chat.startersLabel": "Start from here",
+  "chat.nextLabel": "You can ask these next",
+  "chat.nextTopicLabel": "You can move on to another topic",
   "usage.short": "left today",
   "login.demoHint": "Tap an account and its details are filled in. Shown in development builds only.",
   "profile.curriculumHint": "Your graduation requirements follow this",
@@ -1132,15 +1136,15 @@ export const localizedContent = {
     "Summarise my graduation requirements based on my profile",
   ],
   starters: (locale: Locale) => locale === "tr" ? [
-    ["Mezuniyete ne kaldı?", "Mezuniyete ne kaldı?"],
+    ["Mezuniyete ne kadar kaldı?", "Mezuniyete ne kadar kaldı?"],
     ["Bu dönem hangi dersleri alayım?", "Bu dönem hangi dersleri alayım?"],
     ["Mezun olana kadar hangi dersleri almalıyım?", "Mezun olana kadar hangi dersleri almalıyım?"],
     ["Bu dönem GPA'mı ne kadar yükseltebilirim?", "Bu dönem GPA'mı ne kadar yükseltebilirim?"],
   ] : [
-    ["What's left until I graduate?", "What's left until I graduate?"],
+    ["How much is left until I graduate?", "How much is left until I graduate?"],
     ["Which courses should I take this term?", "Which courses should I take this term?"],
-    ["What should I take until graduation?", "What should I take until graduation?"],
-    ["How much could I raise my GPA this term?", "How much could I raise my GPA this term?"],
+    ["Which courses should I take until I graduate?", "Which courses should I take until I graduate?"],
+    ["How much can I raise my GPA this term?", "How much can I raise my GPA this term?"],
   ],
 } as const;
 

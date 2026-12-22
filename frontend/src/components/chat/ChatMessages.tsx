@@ -17,7 +17,8 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
-import { type StructuredContent } from "@/lib/api";
+import { type StructuredContent, type TreeQuestion } from "@/lib/api";
+import { nextQuestions, type NextQuestions } from "@/lib/question-tree";
 import { useLocale } from "@/contexts/LocaleContext";
 import { endedUnanswered, stepLabelKey, type ProgressStep } from "@/lib/progress";
 import { describeSourceLinks, type DescribedSource } from "@/lib/sources";
@@ -57,6 +58,10 @@ export interface Message {
   modelLabel?: string;
   /** Developer accounts only: what produced this answer. */
   trace?: AnswerTraceData;
+  /** Question-tree node of the answer; its next questions are suggested below it. */
+  treeNode?: string | null;
+  /** Offer the main questions here (after a transcript was added). */
+  offerMain?: boolean;
   /** The chosen model could not answer; asking again may work. */
   retryable?: boolean;
 }
@@ -71,9 +76,13 @@ interface ChatMessagesProps {
   onAskAgain?: (question: string) => void;
   /** The program and entry term were saved from inside an answer. */
   onProfileSaved?: () => void;
+  /** The question tree; empty while it loads, and then nothing is suggested. */
+  tree?: TreeQuestion[];
 }
 
-export default function ChatMessages({ messages, onExportAudit, username, onAskAgain, onProfileSaved }: ChatMessagesProps) {
+export default function ChatMessages({ messages, onExportAudit, username, onAskAgain, onProfileSaved, tree = [] }: ChatMessagesProps) {
+  const { locale } = useLocale();
+  const next = nextQuestions(tree, messages, locale);
   const endRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const countRef = useRef(messages.length);
@@ -102,10 +111,11 @@ export default function ChatMessages({ messages, onExportAudit, username, onAskA
   // this component only renders once there is at least one message.
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-7 px-4 py-6 md:px-8 md:py-10">
-      {messages.map((message) => (
+      {messages.map((message, index) => (
         <MessageBubble
           key={message.id}
           message={message}
+          next={index === messages.length - 1 ? next : null}
           onExportAudit={onExportAudit}
           username={username}
           onAskAgain={onAskAgain}
@@ -154,8 +164,10 @@ function MessageBubble({
   username,
   onAskAgain,
   onProfileSaved,
+  next,
 }: {
   message: Message;
+  next: NextQuestions | null;
   onExportAudit?: () => void;
   username?: string;
   onAskAgain?: (question: string) => void;
@@ -191,6 +203,7 @@ function MessageBubble({
     message.intent === "graduation_status" &&
     message.structuredContent?.kind === "degree_audit";
   return (
+    <>
     <div className={`flex animate-rise-in items-start gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
       {/* The assistant speaks with the mark; while it works, the mark turns its pages. The
           student's own bubbles are anchored right, so they need no mirrored avatar. */}
@@ -324,6 +337,33 @@ function MessageBubble({
         )}
 
       </article>
+    </div>
+    {next && onAskAgain && !thinking && !message.pending && !unanswered && <NextQuestionChips next={next} onAsk={onAskAgain} />}
+    </>
+  );
+}
+
+/** The next questions of the tree, so the whole conversation can be walked by clicking. */
+function NextQuestionChips({ next, onAsk }: { next: NextQuestions; onAsk: (question: string) => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="-mt-3 animate-rise-in pl-12 max-[419px]:pl-0">
+      <p id="next-questions" className="mb-2 text-body-sm font-medium text-muted-foreground">
+        {t(next.label)}
+      </p>
+      <div role="group" aria-labelledby="next-questions" className="flex flex-wrap gap-2">
+        {next.questions.map((question) => (
+          <button
+            key={question}
+            type="button"
+            onClick={() => onAsk(question)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-left text-body-sm font-medium leading-snug text-foreground shadow-xs transition-[border-color,background-color] duration-fast hover:border-primary/50 hover:bg-primary-subtle"
+          >
+            {question}
+            <IconArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

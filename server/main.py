@@ -3067,6 +3067,8 @@ async def ask_question(
         """Every /ask response reports the configuration that produced it (needed by Section 5)."""
         if _is_developer(username):
             payload.setdefault("trace", _answer_trace_payload(tree_node, payload, provider_attempted, chosen_model))
+        # Where the conversation is in the question tree; the chat suggests the next questions from it.
+        payload.setdefault("tree_node", tree_node.id if tree_node is not None else None)
         payload.setdefault("mode", retrieval_mode)
         payload.setdefault("top_k", context_top_k)
         payload.setdefault("prompt_strategy", prompt_strategy)
