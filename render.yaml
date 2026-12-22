@@ -17,7 +17,6 @@ services:
     dockerfilePath: ./server/Dockerfile
     dockerContext: .
     healthCheckPath: /test
-    maxShutdownDelaySeconds: 30
     buildFilter:
       paths:
         - server/**
