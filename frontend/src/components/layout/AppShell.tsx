@@ -34,6 +34,8 @@ interface NavItem {
   icon: IconComponent;
   label: TranslationKey;
   adminOnly?: boolean;
+  /** Admins and the development site's test accounts. */
+  developerOnly?: boolean;
 }
 
 export const NAV: NavItem[] = [
@@ -42,7 +44,7 @@ export const NAV: NavItem[] = [
   { to: "/courses", icon: IconBook, label: "nav.courses" },
   { to: "/profile", icon: IconCap, label: "nav.profile" },
   { to: "/scrum", icon: IconListCheck, label: "nav.scrum", adminOnly: true },
-  { to: "/dev", icon: IconPipeline, label: "nav.dev", adminOnly: true },
+  { to: "/dev", icon: IconPipeline, label: "nav.dev", developerOnly: true },
 ];
 
 /** A destination link that knows whether it is the current page (`end`: exact match only). */
@@ -83,7 +85,9 @@ interface AppShellProps {
 export default function AppShell({ title, subtitle, leading, actions, banner, fill = false, children }: AppShellProps) {
   const { user, signOut } = useAuth();
   const { t } = useLocale();
-  const items = NAV.filter((item) => !item.adminOnly || user?.role === "admin");
+  const items = NAV.filter(
+    (item) => (!item.adminOnly || user?.role === "admin") && (!item.developerOnly || user?.role === "admin" || user?.developer),
+  );
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">

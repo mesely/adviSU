@@ -289,7 +289,11 @@ export default function ChatPage() {
       if (result.unmatched_course_codes.length > 0) {
         body += t("chat.transcriptProcessedUnmatched", { codes: result.unmatched_course_codes.join(", ") });
       }
-      setMessages((m) => [...m, { id: makeId(), role: "assistant", content: body }]);
+      const confirm = result.entry_term && !result.entry_term.saved ? result.entry_term : null;
+      if (confirm) body += t("chat.transcriptConfirmTerm");
+      else if (result.entry_term?.saved) body += t("chat.transcriptProfileReady");
+      if (result.entry_term?.saved) setProfileReady(true);
+      setMessages((m) => [...m, { id: makeId(), role: "assistant", content: body, needsProfile: Boolean(confirm), entryTerm: confirm }]);
     } catch (err) {
       const message = err instanceof Error ? err.message : t("chat.requestFailed");
       setMessages((m) => [...m, { id: makeId(), role: "assistant", content: t("chat.transcriptChatFailed", { message }) }]);

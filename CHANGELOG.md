@@ -4,6 +4,12 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- Transcripts downloaded from e-Devlet (YÖK "Not Döküm Belgesi") are read, not only the SUIS record. One
+  upload fills program, courses, grades and, when the document leaves no doubt, the entry term; after a
+  preparatory year or a transfer the student confirms the term with one tap. Phones that send a PDF as
+  `octet-stream` are accepted.
+- Temporary test accounts `admin1`..`admin16` on the development site (`DEV_TEST_ACCOUNTS`): student
+  rights, daily quota, refused in production.
 - Web app moved from Vite and react-router to Next.js 16 (App Router, static export). Same addresses,
   same design. npm is the only package manager.
 - `/scrum` (also `/backlog`): sprint board for the team with sprints, dates, owners, dependencies and

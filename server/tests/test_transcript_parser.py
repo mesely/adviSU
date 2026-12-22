@@ -187,3 +187,73 @@ def test_program_hint_is_the_last_program_line_not_the_first():
 def test_program_hint_is_none_when_no_term_block_is_present():
     assert _latest_program_hint(_pages("Just some unrelated preamble text.\n")) is None
 
+
+
+# --- e-Devlet / YÖK "Not Döküm Belgesi" (synthetic text in the layout pypdf produces) ---------
+
+_YOK_PAGE = """SABANCI ÜNİVERSİTESİ
+NOT DÖKÜM BELGESİ
+(TRANSCRIPT)
+Program/ABD/ASD :Bilgisayar Bilimi Ve Mühendisliği Pr. (Program/Department) (Computer Sciences And Engineering Pr.)
+{prep}2023-2024 Güz Dönemi
+(2023-2024 Fall Term)
+CS 201 Bilgisayarlara Giriş
+(Introduction to Computing)
+Z İng. 3 2 3 6 9.9B+  G
+MATH 101 Diferansiyel ve İntegral Hesap I
+(Calculus I)
+Z İng. 3 2 3 6 3D  G
+HIST 191 Atatürk İlkeleri ve İnkılap Tarihi I
+(Principles of Atatürk and the History of the Turkish Revolution I)
+Z Tr 2 0 2 3 6B  G
+DNO:
+(GPA)
+2.36 GNO:
+(CGPA)
+2.36 8 15TUK:
+2023-2024 Bahar Dönemi
+(2023-2024 Spring Term)
+MATH 101 Diferansiyel ve İntegral Hesap I
+(Calculus I)
+Z İng. 3 2 3 6 12A TKR G
+* CS 419 Sayısal Görüntü ve Video Çözümleme
+(Digital Image and Video Analysis)
+S İng. 3 0 3 6 0W  DÇ
+CS 412 Makine Öğrenmesi
+(Machine Learning)
+2.36 GNO:
+(CGPA)
+3.49 8 15TUK:
+"""
+_YOK_PREP = """2022-2023 Güz Dönemi
+(2022-2023 Fall Term)
+* ENG 0004 İngilizce Rota 4
+(English Route 4)
+Z İng. 0 0 0 24 0S EŞD G
+"""
+
+
+def test_e_devlet_transcript_is_read_with_repeats_withdrawals_and_its_own_average():
+    parsed = parse_transcript_text([_YOK_PAGE.format(prep="")])
+    grades = {c.course_code: (c.grade, c.su_credits, c.ects) for c in parsed.courses}
+    # The repeated course keeps its latest grade, the withdrawn one and the one without a grade
+    # line are not completed.
+    assert grades == {
+        "CS 201": ("B+", 3.0, 6.0), "HIST 191": ("B", 2.0, 3.0), "MATH 101": ("A", 3.0, 6.0),
+    }
+    assert parsed.gpa == 3.49
+    assert parsed.warnings == []
+    assert parsed.program_hint == "Computer Sciences And Engineering Pr."
+    assert (parsed.first_term, parsed.first_term_certain) == ("202301", True)
+
+
+def test_a_preparatory_year_leaves_the_entry_term_to_the_student():
+    parsed = parse_transcript_text([_YOK_PAGE.format(prep=_YOK_PREP)])
+    assert (parsed.first_term, parsed.first_term_certain) == ("202301", False)
+
+
+def test_e_devlet_program_name_resolves_to_the_program_code():
+    from modules.curriculum_registry import resolve_program_code
+
+    assert resolve_program_code("Computer Sciences And Engineering Pr.") == "CS"
+    assert resolve_program_code("Computer Science and Engineering (FENS)") == "CS"

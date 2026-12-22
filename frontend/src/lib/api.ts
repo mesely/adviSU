@@ -222,6 +222,8 @@ export interface AuthResponse {
   access_token: string;
   token_type: "bearer";
   expires_at: number;
+  /** Admin or a test account of the development site. */
+  developer?: boolean;
 }
 
 export interface ContinueResponse extends AuthResponse {
@@ -287,6 +289,9 @@ export interface TranscriptUploadResult {
   unmatched_course_codes: string[];
   courses: Course[];
   profile_major_update: { from: string | null; to: string } | null;
+  /** The first undergraduate term found when the profile had none. `saved: false` means the
+   *  document leaves it open (preparatory year, transfer) and the student has to confirm it. */
+  entry_term?: { major: string; degree_code: string; curriculum_term: string; label: string; saved: boolean } | null;
 }
 
 export interface GpaResult {

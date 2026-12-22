@@ -86,7 +86,9 @@ def _normalize_program_name(name: str) -> str:
     e.g. Management)."""
     cleaned = _TRAILING_FACULTY_CODE_RE.sub("", name or "")
     cleaned = _LEADING_PROGRAMS_OF_RE.sub("", cleaned)
-    cleaned = re.sub(r"\s+Undergraduate Program\s*$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+(?:Undergraduate Program|Pr\.?)\s*$", "", cleaned, flags=re.IGNORECASE)
+    # e-Devlet writes "Computer Sciences And Engineering Pr." for the same program.
+    cleaned = re.sub(r"\bSciences\b", "Science", cleaned, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", cleaned).strip().lower()
 
 

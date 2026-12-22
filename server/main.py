@@ -72,6 +72,7 @@ from modules.config import (
     ADMIN_PASSWORD,
     ADMIN_USERNAME,
     APP_ENV,
+    DEV_ACCOUNTS,
     AUTO_INGEST_SOURCES,
     AUTO_SEED_COURSES,
     CATALOG_DATA_DIR,
@@ -2253,10 +2254,14 @@ async def continue_with_email(payload: ContinuePayload, request: Request):
             accounts={
                 ADMIN_USERNAME: (ADMIN_PASSWORD, "admin"),
                 STUDENT_USERNAME: (STUDENT_PASSWORD, "student"),
+                **DEV_ACCOUNTS,
             },
         )
         if role is not None:
-            username = ADMIN_USERNAME if role == "admin" else STUDENT_USERNAME
+            dev_name = payload.identifier.strip().casefold()
+            username = dev_name if dev_name in DEV_ACCOUNTS else (
+                ADMIN_USERNAME if role == "admin" else STUDENT_USERNAME
+            )
             created = False
             try:
                 await ensure_user(username, role=role)
@@ -2283,6 +2288,8 @@ async def continue_with_email(payload: ContinuePayload, request: Request):
         "token_type": "bearer",
         "expires_at": expires_at,
         "created": created,
+        # The interface shows its developer pages and "what produced this answer" to these accounts.
+        "developer": role == "admin" or username in DEV_ACCOUNTS,
     }
 
 
@@ -2546,9 +2553,10 @@ async def upload_transcript(username: str, request: Request, file: UploadFile = 
     parse summary are stored for provenance; the courses are the source of truth from then on.
     """
     _authorize_user(request, username)
-    if (file.content_type or "").lower() not in ("application/pdf", "application/x-pdf", "binary/octet-stream"):
-        raise HTTPException(status_code=400, detail="Only PDF transcripts are supported")
     pdf_bytes = await file.read()
+    # The browser's content type is not reliable (phones often send octet-stream): look at the file.
+    if b"%PDF-" not in pdf_bytes[:1024]:
+        raise HTTPException(status_code=400, detail="Only PDF transcripts are supported")
     max_bytes = 15 * 1024 * 1024
     if len(pdf_bytes) > max_bytes:
         raise HTTPException(status_code=400, detail="Transcript file is too large")
@@ -2575,8 +2583,8 @@ async def upload_transcript(username: str, request: Request, file: UploadFile = 
     # hint or an already-matching major leaves the stored profile untouched.
     profile_major_update: dict[str, str] | None = None
     resolved_major = curriculum_registry.resolve_program_code(parsed.program_hint)
+    current_profile = await get_academic_profile(username) if resolved_major or parsed.first_term else {}
     if resolved_major:
-        current_profile = await get_academic_profile(username)
         if (current_profile.get("major") or "").strip().upper() != resolved_major:
             await set_academic_profile(username, {"major": resolved_major})
             profile_major_update = {
@@ -2584,8 +2592,30 @@ async def upload_transcript(username: str, request: Request, file: UploadFile = 
                 "to": resolved_major,
             }
 
+    # The entry term is taken from the transcript only when the profile has none and the document
+    # leaves no doubt. With a preparatory year or transferred courses the student confirms it.
+    entry_term: dict[str, Any] | None = None
+    major = resolved_major or (current_profile.get("major") or "").strip().upper()
+    if not current_profile.get("curriculum_term") and major and parsed.first_term:
+        curriculum = curriculum_registry.get_major_curriculum(major, parsed.first_term)
+        if curriculum:
+            entry_term = {
+                "major": major,
+                "degree_code": curriculum.get("degree_code"),
+                "curriculum_term": parsed.first_term,
+                "label": curriculum.get("admit_term_label") or parsed.first_term,
+                "saved": parsed.first_term_certain,
+            }
+            if parsed.first_term_certain:
+                await set_academic_profile(username, {
+                    "major": major,
+                    "degree_code": curriculum.get("degree_code"),
+                    "curriculum_term": parsed.first_term,
+                })
+
     return {
         "summary": summary,
+        "entry_term": entry_term,
         "matched_course_codes": applied["matched"],
         "unmatched_course_codes": applied["unmatched"],
         "courses": applied["courses"],

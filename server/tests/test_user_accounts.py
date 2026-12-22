@@ -275,3 +275,24 @@ def test_legacy_login_route_is_unchanged(client):
     )
     assert response.status_code == 200
     assert "created" not in response.json()
+
+
+def test_development_accounts_have_student_rights_and_are_off_by_default(client, monkeypatch):
+    import main as main_module
+
+    assert _continue(client, "admin7", "admin7").status_code == 400  # not configured: too short
+    monkeypatch.setattr(main_module, "DEV_ACCOUNTS", {"admin7": ("admin7", "student")})
+    response = _continue(client, "Admin7", "admin7")
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["username"], body["role"], body["developer"]) == ("admin7", "student", True)
+    assert _continue(client, "admin7", "wrong-password").status_code == 401
+
+
+def test_production_refuses_development_accounts(monkeypatch):
+    from modules import config
+
+    monkeypatch.setattr(config, "APP_ENV", "production")
+    monkeypatch.setattr(config, "DEV_TEST_ACCOUNTS", 16)
+    with pytest.raises(RuntimeError, match="DEV_TEST_ACCOUNTS"):
+        config.validate_production_security()

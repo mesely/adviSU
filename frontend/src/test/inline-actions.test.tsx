@@ -64,4 +64,30 @@ describe("inline actions inside an answer", () => {
     expect(puts[0]).toMatchObject({ major: "CS", curriculum_term: "202301" });
     await waitFor(() => expect(onAskAgain).toHaveBeenCalledWith("Mezuniyete ne kaldı?"), { timeout: 2000 });
   });
+
+  it("fills program and courses from the transcript and asks only for an uncertain entry term", async () => {
+    const puts: unknown[] = [];
+    const major = (term: string, label: string) => ({ program: "CS", degree_code: "BSCS", program_name: "Computer Science and Engineering", program_type: "major", curriculum_term: term, admit_term_label: label });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/curricula")) return json({ programs: ["CS"], minors: [], majors: [major("202201", "Fall 2022-2023"), major("202301", "Fall 2023-2024")] });
+        if (url.includes("/transcript")) {
+          return json({ matched_course_codes: ["CS 201"], unmatched_course_codes: [], entry_term: { major: "CS", degree_code: "BSCS", curriculum_term: "202201", label: "Fall 2022-2023", saved: false } });
+        }
+        if (init?.method === "PUT") puts.push(JSON.parse(String(init.body)));
+        return json({ profile: { major: "CS", curriculum_term: null } });
+      }),
+    );
+    const onAskAgain = vi.fn();
+    renderApp(<ChatMessages messages={[{ ...base, needsProfile: true }]} username="student" onAskAgain={onAskAgain} />, { role: "student" });
+    const input = await screen.findByLabelText("Transkriptimden doldur (PDF)");
+    fireEvent.change(input, { target: { files: [new File(["%PDF"], "t.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByText(/Transkriptinden giriş dönemini işaretledim/)).toBeInTheDocument();
+    expect(puts).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: /2022/ }));
+    await waitFor(() => expect(puts).toEqual([{ major: "CS", degree_code: "BSCS", curriculum_term: "202201" }]));
+    await waitFor(() => expect(onAskAgain).toHaveBeenCalledWith("Mezuniyete ne kaldı?"), { timeout: 2000 });
+  });
 });

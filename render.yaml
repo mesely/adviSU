@@ -58,6 +58,9 @@ services:
         value: student
       - key: STUDENT_PASSWORD
         generateValue: true
+      # Temporary: admin1..admin16 for testing, password = username, student rights only.
+      - key: DEV_TEST_ACCOUNTS
+        value: "16"
       - key: CATALOG_DATA_DIR
         value: /app/data
       - key: DEGREE_DATA_DIR

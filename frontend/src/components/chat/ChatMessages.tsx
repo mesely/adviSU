@@ -47,6 +47,8 @@ export interface Message {
   askedQuestion?: string;
   /** The server needs the program and entry term first: show the inline picker. */
   needsProfile?: boolean;
+  /** Entry term read from an uploaded transcript that the student still has to confirm. */
+  entryTerm?: { major: string; curriculum_term: string } | null;
   /** The server needs the course history first: show the transcript card. */
   needsCourseHistory?: boolean;
   /** Short name of the model that answered (shown under the answer). */
@@ -273,6 +275,7 @@ function MessageBubble({
             {!message.pending && username && message.needsProfile && (
               <ProfileSetupCard
                 username={username}
+                entryTerm={message.entryTerm}
                 onDone={() => {
                   onProfileSaved?.();
                   askAgainSoon(message, onAskAgain);

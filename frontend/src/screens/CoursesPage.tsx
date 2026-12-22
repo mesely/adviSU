@@ -22,6 +22,7 @@ import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import AppShell, { PageIntro } from "@/components/layout/AppShell";
 import { useLocale } from "@/contexts/LocaleContext";
+import { termDisplayLabel } from "@/localization/resources";
 import {
   ALL_GRADES,
   fetchCourses,
@@ -61,7 +62,7 @@ async function exportCourses(courses: Course[], username: string) {
  */
 export default function CoursesPage() {
   const { user } = useAuth();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [search, setSearch] = useState("");
   const [pool, setPool] = useState<Course[]>([]);
   const [saved, setSaved] = useState<Course[]>([]);
@@ -255,6 +256,11 @@ export default function CoursesPage() {
       }
       if (result.profile_major_update) {
         toast.success(t("courses.transcriptProgramUpdated", { program: result.profile_major_update.to }));
+      }
+      if (result.entry_term) {
+        const term = termDisplayLabel(locale, result.entry_term.label);
+        if (result.entry_term.saved) toast.success(t("courses.transcriptTermSaved", { term }));
+        else toast.warning(t("courses.transcriptTermConfirm", { term }));
       }
       void refreshGpa();
     } catch (err) {

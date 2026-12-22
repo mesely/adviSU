@@ -10,6 +10,11 @@ LEVEL/GRADE/CREDIT/ECTS/STATUS tail appears. Both are handled by accumulating ea
 table into one flattened string and matching whole rows with a single regex, rather than parsing
 line by line.
 
+The same record can also be downloaded from e-Devlet (YÖK's "Not Döküm Belgesi"). It has another
+layout: a Turkish title, the English title in parentheses, then one tail with status, language,
+hours, national credit, ECTS and the points glued to the grade ("... 3 6 11.1A-  G"). It is
+recognised by its heading and read by ``_yok_attempts``; everything after that is shared.
+
 Everything here is deterministic text extraction + arithmetic -- no model call, no invented
 courses or grades. `parse_transcript` is the single entry point.
 """
@@ -105,6 +110,75 @@ class ParsedTranscript:
     # major first; the transcript's own chronological order makes "last seen" the right pick),
     # not a validated program code -- resolving it to one of our known codes is the caller's job.
     program_hint: str | None = None
+    # Term code ("202201") of the first undergraduate semester. ``certain`` is False when the
+    # document leaves the entry term open: a preparatory year before it, or transferred courses.
+    first_term: str | None = None
+    first_term_certain: bool = False
+
+
+# ---- the e-Devlet / YÖK layout -----------------------------------------------------------------
+
+_YOK_HEADING_RE = re.compile(r"NOT DÖKÜM BELGESİ|YOKTR", re.IGNORECASE)
+_YOK_TERM_RE = re.compile(r"^(?P<start>\d{4})-(?P<end>\d{4})\s+(?P<season>Güz|Bahar|Yaz)\s+(?:Dönemi|Okulu)$")
+_YOK_SEASONS = {"Güz": "Fall", "Bahar": "Spring", "Yaz": "Summer"}
+_YOK_CODE_RE = re.compile(r"^(?:\*\s*)?(?P<code>[A-Z]{2,6} \d{3,5}[A-Z]{0,2})\s+(?P<title>\S.*)$")
+_YOK_TAIL_RE = re.compile(
+    r"^[A-ZÇĞİÖŞÜ]{1,3}\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\.?\s+\d+\s+\d+\s+"
+    r"(?P<credit>\d+(?:[.,]\d+)?)\s+(?P<ects>\d+(?:[.,]\d+)?)\s+"
+    rf"(?P<points>\d+(?:[.,]\d+)?)\s?(?P<grade>{_GRADE_ALTERNATION})(?=\s|$)"
+)
+_YOK_CGPA_RE = re.compile(r"^(\d(?:[.,]\d{1,2})?)\s+\d+\s+\d+\s*TUK:")
+#: English-preparation courses: their terms are not undergraduate terms.
+_PREPARATORY_CODE_RE = re.compile(r"^(?:ENG 0\d{3}|ELAE \d+)$")
+
+
+def is_yok_transcript(pages_text: list[str]) -> bool:
+    return any(_YOK_HEADING_RE.search(page) for page in pages_text)
+
+
+def _number(text: str) -> float:
+    return float(text.replace(",", "."))
+
+
+def _yok_attempts(pages_text: list[str]) -> list[TranscriptAttempt]:
+    """Rows are a code line, title lines and a tail line, in that order. A code line whose tail
+    never comes (a course still in progress) is left out, never paired with the next tail."""
+    attempts: list[TranscriptAttempt] = []
+    term: str | None = None
+    pending: tuple[str, str] | None = None
+    for line in (raw.strip() for page in pages_text for raw in page.splitlines()):
+        term_match = _YOK_TERM_RE.match(line)
+        if term_match:
+            term = f"{_YOK_SEASONS[term_match['season']]} {term_match['start']}-{term_match['end']}"
+            pending = None
+            continue
+        if term is None:
+            continue
+        code_match = _YOK_CODE_RE.match(line)
+        if code_match:
+            pending = (_normalize_code(code_match["code"]), code_match["title"].strip())
+            continue
+        tail = _YOK_TAIL_RE.match(line)
+        if tail and pending:
+            code, title = pending
+            attempts.append(TranscriptAttempt(
+                course_code=code, title=title, grade=tail["grade"],
+                credit=_number(tail["credit"]), ects=_number(tail["ects"]), term=term,
+            ))
+            pending = None
+    return attempts
+
+
+def _yok_program_hint(pages_text: list[str]) -> str | None:
+    joined = " ".join(line.strip() for page in pages_text for line in page.splitlines())
+    match = re.search(r"\(Program/Department\)\s*\((?P<name>(?:[^()]|\([^()]*\))+)\)", joined)
+    return match["name"].strip() if match else None
+
+
+def _yok_reported_gpa(pages_text: list[str]) -> float | None:
+    """The last cumulative average (GNO) printed at the end of a term."""
+    found = [m[1] for page in pages_text for line in page.splitlines() if (m := _YOK_CGPA_RE.match(line.strip()))]
+    return _number(found[-1]) if found else None
 
 
 def _extract_pages_text(data: bytes) -> list[str]:
@@ -267,15 +341,39 @@ def _build_result(attempts: list[TranscriptAttempt]) -> ParsedTranscript:
     return result
 
 
+def _first_undergraduate_term(attempts: list[TranscriptAttempt]) -> tuple[str | None, bool]:
+    regular = [
+        a for a in attempts
+        if not _PREPARATORY_CODE_RE.match(a.course_code) and not a.course_code.startswith("CIP ")
+    ]
+    if not regular:
+        return None, False
+    first = min((a.term for a in regular), key=term_sort_key)
+    year, season = term_sort_key(first)
+    certain = not any(a.grade == "T" for a in attempts) and all(
+        term_sort_key(a.term) >= (year, season) for a in attempts
+    )
+    return f"{year}{season + 1:02d}", certain
+
+
 def parse_transcript_text(pages_text: list[str]) -> ParsedTranscript:
     """Same pipeline as ``parse_transcript``, from already-extracted page text. Exists so tests
     (and any caller that already has text, e.g. from a different extraction backend) never need
     to construct or store a PDF file."""
-    attempts = _parse_attempts(_term_blocks(pages_text))
-    result = _build_result(attempts)
-    result.program_hint = _latest_program_hint(pages_text)
-    result.total_su_credits, result.total_ects = _totals_from_summary(pages_text)
-    reported_gpa = _cumulative_gpa_from_summary(pages_text)
+    if is_yok_transcript(pages_text):
+        attempts = _yok_attempts(pages_text)
+        result = _build_result(attempts)
+        result.program_hint = _yok_program_hint(pages_text)
+        reported_gpa = _yok_reported_gpa(pages_text)
+        # Preparatory English carries no degree credit and is in no catalogue.
+        result.courses = [c for c in result.courses if not _PREPARATORY_CODE_RE.match(c.course_code)]
+    else:
+        attempts = _parse_attempts(_term_blocks(pages_text))
+        result = _build_result(attempts)
+        result.program_hint = _latest_program_hint(pages_text)
+        result.total_su_credits, result.total_ects = _totals_from_summary(pages_text)
+        reported_gpa = _cumulative_gpa_from_summary(pages_text)
+    result.first_term, result.first_term_certain = _first_undergraduate_term(attempts)
     if reported_gpa is not None and result.gpa is not None and abs(reported_gpa - result.gpa) > 0.02:
         result.warnings.append(
             f"Computed GPA {result.gpa} does not match the transcript's reported CGPA {reported_gpa}."

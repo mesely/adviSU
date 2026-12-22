@@ -109,6 +109,8 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
   const [term, setTerm] = useState<CurriculumRow | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [suggested, setSuggested] = useState<string | null>(null);
+  const [startedWithFile, setStartedWithFile] = useState(false);
   const [transcript, setTranscript] = useState<
     { state: "idle" } | { state: "reading"; name: string } | { state: "done"; name: string; count: number } | { state: "failed"; name: string; message: string } | { state: "skipped" }
   >({ state: "idle" });
@@ -159,11 +161,34 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
         curriculum_term: row.curriculum_term,
       });
       onProfileSaved();
-      setStep("transcript");
+      setStep(transcript.state === "done" ? "ready" : "transcript");
     } catch {
       setSaveFailed(true);
     } finally {
       setSaving(false);
+    }
+  }
+
+  /** First step shortcut: program, courses and (when certain) the entry term from one file. */
+  async function startWithTranscript(file: File) {
+    setStartedWithFile(true);
+    setTranscript({ state: "reading", name: file.name });
+    try {
+      const result = await uploadTranscript(username, file);
+      const major = result.profile_major_update?.to ?? result.entry_term?.major ?? null;
+      const row = rows?.find((r) => r.program === major && r.curriculum_term === result.entry_term?.curriculum_term) ?? null;
+      setTranscript({ state: "done", name: file.name, count: result.matched_course_codes.length });
+      setProgram(major);
+      if (row && result.entry_term?.saved) {
+        setTerm(row);
+        onProfileSaved();
+        setStep("ready");
+      } else {
+        setSuggested(row?.curriculum_term ?? null);
+        setStep(major ? "term" : "program");
+      }
+    } catch (err) {
+      setTranscript({ state: "failed", name: file.name, message: err instanceof Error ? err.message : "" });
     }
   }
 
@@ -180,6 +205,31 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
 
   const programLabel =
     program === UNLISTED ? t("onboarding.programUnlisted") : programs.find((p) => p.code === program)?.name ?? program;
+
+  const transcriptTurns = (
+    <>
+      {(transcript.state === "reading" || transcript.state === "done" || transcript.state === "failed") && (
+        <UserTurn>{t("chat.transcriptAttached", { filename: transcript.name })}</UserTurn>
+      )}
+      {transcript.state === "reading" && (
+        <AssistantTurn pending>
+          <p className="flex items-center gap-2 text-muted-foreground">
+            <IconSpinner className="h-4 w-4 animate-spin" /> {t("onboarding.reading")}
+          </p>
+        </AssistantTurn>
+      )}
+      {transcript.state === "done" && (
+        <AssistantTurn>
+          <p>{t("onboarding.transcriptDone", { count: transcript.count })}</p>
+        </AssistantTurn>
+      )}
+      {transcript.state === "failed" && (
+        <AssistantTurn>
+          <p>{t("onboarding.transcriptFailed", { message: transcript.message })}</p>
+        </AssistantTurn>
+      )}
+    </>
+  );
 
   return (
     <section aria-label={t("onboarding.label")} className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
@@ -228,8 +278,27 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
           <Thinking />
         </div>
       )}
-      {rows && step === "program" && (
+      {rows && step === "program" && transcript.state !== "reading" && (
         <Choices className="grid-cols-2">
+          <label className={cn(chipClass, "col-span-2 cursor-pointer border-primary/40 bg-primary-subtle focus-within:ring-2 focus-within:ring-ring")}>
+            <span className={cn(badgeClass, "bg-primary text-primary-foreground")}>
+              <IconPaperclip className="h-4 w-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-body-sm font-semibold text-foreground">{t("inline.fillFromTranscript")}</span>
+              <span className="block text-caption text-muted-foreground">{t("onboarding.fillHint")}</span>
+            </span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void startWithTranscript(file);
+              }}
+            />
+          </label>
           {programs.map(({ code, name: label }) => (
             <button
               key={code}
@@ -258,7 +327,13 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
         </Choices>
       )}
 
-      {program && <UserTurn>{programLabel}</UserTurn>}
+      {startedWithFile && transcriptTurns}
+      {program && !startedWithFile && <UserTurn>{programLabel}</UserTurn>}
+      {program && startedWithFile && (
+        <AssistantTurn>
+          <p>{t("onboarding.programFound", { program: programLabel ?? "" })}</p>
+        </AssistantTurn>
+      )}
       {program === UNLISTED && (
         <AssistantTurn>
           <p>{t("onboarding.unlistedReply")}</p>
@@ -266,16 +341,16 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
       )}
 
       {/* 2 · entry term */}
-      {program && program !== UNLISTED && (
+      {program && program !== UNLISTED && !(startedWithFile && term && step === "ready" && !suggested) && (
         <AssistantTurn>
-          <p className="font-semibold">{t("onboarding.askTerm")}</p>
+          <p className="font-semibold">{t(suggested ? "inline.confirmTerm" : "onboarding.askTerm")}</p>
           <p className="text-body-sm text-muted-foreground">{t("onboarding.termHint")}</p>
         </AssistantTurn>
       )}
       {step === "term" && !saving && (
         <Choices className="grid-cols-2 sm:grid-cols-4">
           {terms.map((row) => (
-            <button key={row.curriculum_term} type="button" className={cn(chipClass, noOrphanOnPhone, "justify-center text-center")} onClick={() => void chooseTerm(row)}>
+            <button key={row.curriculum_term} type="button" className={cn(chipClass, noOrphanOnPhone, "justify-center text-center", row.curriculum_term === suggested && "border-primary bg-primary-subtle")} onClick={() => void chooseTerm(row)}>
               <span className="text-body-sm font-semibold tabular text-foreground">{termDisplayLabel(locale, row.admit_term_label || row.curriculum_term)}</span>
             </button>
           ))}
@@ -297,7 +372,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
       {term && !saving && !saveFailed && (
         <AssistantTurn>
           <p>{t("onboarding.saved")}</p>
-          <p className="font-semibold">{t("onboarding.askTranscript")}</p>
+          {!startedWithFile && <p className="font-semibold">{t("onboarding.askTranscript")}</p>}
         </AssistantTurn>
       )}
       {step === "transcript" && transcript.state === "idle" && (
@@ -334,26 +409,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
         </Choices>
       )}
       {transcript.state === "skipped" && <UserTurn>{t("onboarding.skip")}</UserTurn>}
-      {(transcript.state === "reading" || transcript.state === "done" || transcript.state === "failed") && (
-        <UserTurn>{t("chat.transcriptAttached", { filename: transcript.name })}</UserTurn>
-      )}
-      {transcript.state === "reading" && (
-        <AssistantTurn pending>
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <IconSpinner className="h-4 w-4 animate-spin" /> {t("onboarding.reading")}
-          </p>
-        </AssistantTurn>
-      )}
-      {transcript.state === "done" && (
-        <AssistantTurn>
-          <p>{t("onboarding.transcriptDone", { count: transcript.count })}</p>
-        </AssistantTurn>
-      )}
-      {transcript.state === "failed" && (
-        <AssistantTurn>
-          <p>{t("onboarding.transcriptFailed", { message: transcript.message })}</p>
-        </AssistantTurn>
-      )}
+      {!startedWithFile && transcriptTurns}
 
       {/* Ready: three starters, one equal row. */}
       {step === "ready" && (

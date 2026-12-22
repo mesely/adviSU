@@ -8,6 +8,8 @@ interface AuthUser {
   username: string;
   email?: string;
   role: "admin" | "student";
+  /** Admin or a test account of the development site: sees the developer pages and answer traces. */
+  developer?: boolean;
   accessToken?: string;
   expiresAt?: number;
 }
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       persist({
         username: result.username,
         role: result.role === "admin" ? "admin" : "student",
+        developer: result.role === "admin" || Boolean(result.developer),
         accessToken: result.access_token,
         expiresAt: result.expires_at,
       });
@@ -76,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         username: result.username,
         email: result.username.includes("@") ? result.username : undefined,
         role: result.role === "admin" ? "admin" : "student",
+        developer: result.role === "admin" || Boolean(result.developer),
         accessToken: result.access_token,
         expiresAt: result.expires_at,
       });

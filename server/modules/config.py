@@ -96,6 +96,10 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin")
 STUDENT_USERNAME = os.getenv("STUDENT_USERNAME", "student")
 STUDENT_PASSWORD = os.getenv("STUDENT_PASSWORD", "student")
+# Temporary test accounts of the development site: admin1..adminN, password = username. Anyone can
+# use them, so they carry student rights and the daily quota; production refuses to start with them.
+DEV_TEST_ACCOUNTS = max(0, min(50, int(os.getenv("DEV_TEST_ACCOUNTS", "0") or 0)))
+DEV_ACCOUNTS = {f"admin{n}": (f"admin{n}", "student") for n in range(1, DEV_TEST_ACCOUNTS + 1)}
 SOURCES_DIR = os.getenv("SOURCES_DIR", str(PROJECT_ROOT / "sources"))
 REVIEWS_DIR = os.getenv("REVIEWS_DIR", str(PROJECT_ROOT / "sources" / "reviews"))
 EXAMS_DIR = os.getenv("EXAMS_DIR", str(PROJECT_ROOT / "sources" / "exams"))
@@ -198,6 +202,8 @@ def validate_production_security() -> None:
         unsafe.append("COURSE_REVIEW_HMAC_SECRET")
     if COURSE_REVIEWS_ENABLED and not COURSE_REVIEWS_RELEASE_APPROVED:
         unsafe.append("COURSE_REVIEWS_RELEASE_APPROVED")
+    if production and DEV_TEST_ACCOUNTS:
+        unsafe.append("DEV_TEST_ACCOUNTS")
     if production and RATE_LIMIT_BACKEND != "redis":
         unsafe.append("RATE_LIMIT_BACKEND")
     if RATE_LIMIT_BACKEND == "redis" and not RATE_LIMIT_REDIS_URL:

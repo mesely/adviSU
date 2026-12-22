@@ -67,3 +67,10 @@ message localised through `server/modules/localization.py` in the requested lang
    (`AUTH_TOKEN_TTL_SECONDS`).
 5. **Passkeys** are not implemented; the web form only carries `autocomplete="username webauthn"`
    markup so a later WebAuthn step can use conditional UI.
+
+## Temporary development accounts
+
+`DEV_TEST_ACCOUNTS=16` (set only in `render.yaml`) opens `admin1` … `admin16`, password equal to the
+username. The site is public and the names are easy to guess, so they have student rights and the normal
+daily quota; do not upload a real transcript to them. `APP_ENV=production` refuses to start while the
+setting is on. To remove them, delete the setting from `render.yaml`.

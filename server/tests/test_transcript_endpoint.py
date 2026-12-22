@@ -61,9 +61,18 @@ def test_transcript_upload_rejects_unparseable_pdf():
     response = client.post(
         "/users/student/transcript",
         headers=_headers("student"),
-        files={"file": ("garbage.pdf", b"not actually a pdf file", "application/pdf")},
+        files={"file": ("garbage.pdf", b"%PDF-1.4 not actually a pdf file", "application/pdf")},
     )
     assert response.status_code in (422,)
+
+
+def test_transcript_upload_rejects_a_file_that_is_not_a_pdf():
+    response = TestClient(main_module.app).post(
+        "/users/student/transcript",
+        headers=_headers("student"),
+        files={"file": ("photo.pdf", b"\x89PNG....", "application/pdf")},
+    )
+    assert response.status_code == 400
 
 
 def test_transcript_upload_success_applies_courses_and_returns_summary(monkeypatch):
@@ -195,3 +204,54 @@ def test_transcript_upload_requires_matching_username_authorization():
         files={"file": ("transcript.pdf", b"%PDF-1.4\n", "application/pdf")},
     )
     assert response.status_code in (401, 403)
+
+
+def _upload_with_term(monkeypatch, *, certain):
+    from modules.transcript_parser import ParsedTranscript, TranscriptCourse
+
+    parsed = ParsedTranscript(
+        courses=[TranscriptCourse("CS 201", "Introduction to Computing", "A", 3.0, 6.0, "Fall 2023-2024", True)],
+        program_hint="Computer Sciences And Engineering Pr.",
+        first_term="202301",
+        first_term_certain=certain,
+    )
+    saved = []
+
+    async def summary(*_a, **_k):
+        return {"id": "t"}
+
+    async def applied(*_a, **_k):
+        return {"matched": ["CS 201"], "unmatched": [], "courses": []}
+
+    async def profile(_username):
+        return {"major": None, "curriculum_term": None}
+
+    async def store(_username, values):
+        saved.append(values)
+        return values
+
+    monkeypatch.setattr(main_module.transcript_parser, "parse_transcript", lambda _data: parsed)
+    monkeypatch.setattr(main_module, "save_transcript", summary)
+    monkeypatch.setattr(main_module, "apply_transcript_courses", applied)
+    monkeypatch.setattr(main_module, "get_academic_profile", profile)
+    monkeypatch.setattr(main_module, "set_academic_profile", store)
+    response = TestClient(main_module.app).post(
+        "/users/student/transcript",
+        headers=_headers("student"),
+        # Phones often send a PDF as octet-stream.
+        files={"file": ("t.pdf", b"%PDF-1.4\n", "application/octet-stream")},
+    )
+    assert response.status_code == 200
+    return response.json()["entry_term"], saved
+
+
+def test_a_certain_entry_term_is_saved_with_the_program(monkeypatch):
+    entry, saved = _upload_with_term(monkeypatch, certain=True)
+    assert entry["saved"] is True and entry["curriculum_term"] == "202301"
+    assert saved[-1] == {"major": "CS", "degree_code": entry["degree_code"], "curriculum_term": "202301"}
+
+
+def test_an_uncertain_entry_term_is_suggested_but_not_saved(monkeypatch):
+    entry, saved = _upload_with_term(monkeypatch, certain=False)
+    assert entry["saved"] is False and entry["curriculum_term"] == "202301"
+    assert saved == [{"major": "CS"}]
