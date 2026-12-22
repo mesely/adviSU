@@ -945,9 +945,10 @@ function WeekGrid({
                       backgroundSize: event.conflict ? "12px 12px" : undefined,
                     }}
                   >
-                    <button type="button" onClick={() => void onFocus(event.item)} className="flex h-full w-full min-w-0 flex-col items-start justify-start px-2.5 py-1 pr-7 text-left leading-tight">
-                      <span className="block truncate text-[0.875rem] font-bold">{event.item.courseCode}</span>
-                      <span className="mt-0.5 block whitespace-nowrap text-[0.75rem] font-semibold tabular-nums">
+                    <button type="button" onClick={() => void onFocus(event.item)} className="flex h-full w-full min-w-0 flex-col items-start justify-start py-1 pl-2.5 pr-1.5 text-left leading-tight">
+                      {/* shrink-0: in a one-hour class the code must not be squeezed under the time. */}
+                      <span className="block max-w-full shrink-0 truncate pr-5 text-[0.875rem] font-bold">{event.item.courseCode}</span>
+                      <span className="mt-0.5 block shrink-0 whitespace-nowrap text-[0.75rem] font-semibold tabular-nums">
                         {event.meeting.start}–{event.meeting.end}
                       </span>
                       <span className="mt-0.5 block break-words text-[0.75rem] font-semibold">
@@ -963,7 +964,7 @@ function WeekGrid({
                         onRemove(event.item);
                       }}
                       aria-label={t("schedule.removeBundle", { course: event.item.courseCode })}
-                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-md bg-black/15 text-white/90 transition hover:bg-white hover:text-night focus-visible:bg-white focus-visible:text-night md:opacity-0 md:group-hover/event:opacity-100 md:focus-visible:opacity-100"
+                      className="absolute right-0 top-0 grid h-6 w-6 place-items-center rounded-md bg-black/15 text-white/90 transition hover:bg-white hover:text-night focus-visible:bg-white focus-visible:text-night md:opacity-0 md:group-hover/event:opacity-100 md:focus-visible:opacity-100"
                     >
                       <IconClose className="h-3.5 w-3.5" />
                     </button>
