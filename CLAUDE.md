@@ -143,6 +143,10 @@ The order is load-bearing. In particular:
   student's program and entry term, optionally narrowed by a stated interest
 - `server/modules/course_paste.py`: parses a course list pasted into the chat; saved through the
   same transcript path as an upload
+- `server/modules/transcript_parser.py`: PDFs with text (SUIS, Student Resources, e-Devlet);
+  `transcript_scan.py`: lines the browser read from a pictured transcript. Optical reading makes mistakes, so it
+  returns a draft: grades are checked against the printed quality points and averages, doubtful rows are marked, and
+  only `POST .../transcript/scan/confirm` stores anything. `transcript_import.py`: the shared profile update
 - `server/modules/curriculum_registry.py`: official program/term availability
 - `server/modules/retrieval_policy.py`: intent-to-corpus and profile gates
 
@@ -272,6 +276,10 @@ production, so no server components with data, route handlers or middleware.
 - `frontend/src/components/chat/UsageMeter.tsx`: provider-backed allowance display
 - `frontend/src/components/chat/InlineActions.tsx`: in-answer program/term picker and transcript
   upload when the server reports `profile_required` / `course_history_required`; re-asks afterwards
+- `frontend/src/contexts/TranscriptImportContext.tsx`: `useTranscriptImport()`, the only way a screen imports a
+  transcript. A pictured PDF is read on the device (`lib/transcript-picture.ts`, pdf.js + Tesseract) and confirmed in
+  `components/transcript/ScanReview.tsx`. The reader's files come from `node_modules` into `public/ocr`
+  (`scripts/copy-ocr-assets.mjs`, runs before dev and build), never from a CDN
 - `frontend/src/lib/sources.ts`: plain-language source names (wire identifiers stay unchanged)
 - `frontend/src/screens/CoursesPage.tsx`: course history and admin upload
 - `frontend/src/screens/ProfilePage.tsx`: curriculum profile and account (the degree audit is asked in chat)
@@ -439,8 +447,8 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 1,011 Python tests passing (2026-12-22)
-- Frontend: 153 Vitest tests, the type check and the Next.js production build passing
+- 1,029 Python tests passing (2026-12-23)
+- Frontend: 159 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases
 - 42-case layered input benchmark: recall 1.0, F1 1.0, false-refusal rate 0.0

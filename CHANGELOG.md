@@ -19,6 +19,8 @@ Versions are explained in `docs/project/BRANCHING.md`.
   default Groq model is `openai/gpt-oss-120b`; Groq retired the previous one.
 - Interface: the left menu collapses, the schedule page uses the normal font and clearer grid lines, its panel
   button no longer looks like "back", and the completed-courses page has two equal columns.
+- A transcript whose pages are pictures is read in the browser. The student compares each row with its picture and
+  confirms; nothing is saved before that, and the picture itself is not stored.
 - The official one- or two-page transcript of Student Resources is read as well, and upload errors say what is
   wrong (a scan, another document) in the interface language.
 - Transcripts downloaded from e-Devlet (YÖK "Not Döküm Belgesi") are read, not only the SUIS record. One

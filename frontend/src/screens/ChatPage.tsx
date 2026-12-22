@@ -17,6 +17,7 @@ import EmptyState from "@/components/chat/EmptyState";
 import Onboarding from "@/components/chat/Onboarding";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
+import { TranscriptCancelled, useTranscriptImport } from "@/contexts/TranscriptImportContext";
 import {
   AskStreamError,
   askQuestionStream,
@@ -30,7 +31,6 @@ import {
   saveUserSchedule,
   startNewSession,
   updateConversation,
-  uploadTranscript,
   useSession,
   type ConversationSummary,
   type UsageStatus,
@@ -50,6 +50,7 @@ function makeId() {
 export default function ChatPage() {
   const { user } = useAuth();
   const { t } = useLocale();
+  const importTranscript = useTranscriptImport();
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -282,7 +283,7 @@ export default function ChatPage() {
     setMessages((m) => [...m, { id: makeId(), role: "user", content: t("chat.transcriptAttached", { filename: file.name }) }]);
     setFileBusy(true);
     try {
-      const result = await uploadTranscript(user.username, file);
+      const result = await importTranscript(user.username, file);
       let body = t("chat.transcriptProcessed", {
         count: result.matched_course_codes.length,
         gpa: result.summary.gpa ?? "—",
@@ -297,7 +298,8 @@ export default function ChatPage() {
       setMessages((m) => [...m, { id: makeId(), role: "assistant", content: body, needsProfile: Boolean(confirm), entryTerm: confirm }]);
     } catch (err) {
       const message = err instanceof Error ? err.message : t("chat.requestFailed");
-      setMessages((m) => [...m, { id: makeId(), role: "assistant", content: t("chat.transcriptChatFailed", { message }) }]);
+      const content = err instanceof TranscriptCancelled ? message : t("chat.transcriptChatFailed", { message });
+      setMessages((m) => [...m, { id: makeId(), role: "assistant", content }]);
     } finally {
       setFileBusy(false);
     }

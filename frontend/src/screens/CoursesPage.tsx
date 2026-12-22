@@ -22,6 +22,7 @@ import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import AppShell, { PageIntro } from "@/components/layout/AppShell";
 import { useLocale } from "@/contexts/LocaleContext";
+import { TranscriptCancelled, useTranscriptImport } from "@/contexts/TranscriptImportContext";
 import { termDisplayLabel } from "@/localization/resources";
 import {
   ALL_GRADES,
@@ -29,7 +30,6 @@ import {
   fetchGpa,
   fetchUserCourses,
   saveUserCourses,
-  uploadTranscript,
   type Course,
 } from "@/lib/api";
 
@@ -66,6 +66,7 @@ const NO_CREDIT_GRADES = new Set(["F", "I", "IP", "NA", "NP", "U", "UL", "W"]);
 export default function CoursesPage() {
   const { user } = useAuth();
   const { locale, t } = useLocale();
+  const importTranscript = useTranscriptImport();
   const [search, setSearch] = useState("");
   const [pool, setPool] = useState<Course[]>([]);
   const [saved, setSaved] = useState<Course[]>([]);
@@ -245,7 +246,7 @@ export default function CoursesPage() {
     if (!user?.username) return;
     setTranscriptBusy(true);
     try {
-      const result = await uploadTranscript(user.username, file);
+      const result = await importTranscript(user.username, file);
       setSaved(result.courses);
       setSelectedIds(new Set(result.courses.map((c) => c.id)));
       toast.success(
@@ -267,7 +268,8 @@ export default function CoursesPage() {
       }
       void refreshGpa();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("courses.transcriptFailed"));
+      if (err instanceof TranscriptCancelled) toast.info(err.message);
+      else toast.error(err instanceof Error ? err.message : t("courses.transcriptFailed"));
     } finally {
       setTranscriptBusy(false);
     }

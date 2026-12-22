@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { IconCheck, IconPaperclip, IconSpinner } from "@/components/icons";
 import { useLocale } from "@/contexts/LocaleContext";
-import { getCurricula, getProfile, saveProfile, uploadTranscript, type CurriculumRow } from "@/lib/api";
+import { TranscriptCancelled, useTranscriptImport } from "@/contexts/TranscriptImportContext";
+import { getCurricula, getProfile, saveProfile, type CurriculumRow } from "@/lib/api";
 import { programDisplayName, termDisplayLabel } from "@/localization/resources";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ const optionClass =
 
 export function ProfileSetupCard({ username, onDone, entryTerm }: { username: string; onDone: () => void; entryTerm?: { major: string; curriculum_term: string } | null }) {
   const { locale, t } = useLocale();
+  const importTranscript = useTranscriptImport();
   const [rows, setRows] = useState<CurriculumRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [program, setProgram] = useState<string | null>(entryTerm?.major ?? null);
@@ -31,7 +33,7 @@ export function ProfileSetupCard({ username, onDone, entryTerm }: { username: st
     setReading(true);
     setUploadError(null);
     try {
-      const result = await uploadTranscript(username, file);
+      const result = await importTranscript(username, file);
       const profile = await getProfile(username);
       if (profile.major && profile.curriculum_term) {
         setState("saved");
@@ -41,7 +43,7 @@ export function ProfileSetupCard({ username, onDone, entryTerm }: { username: st
       setSuggested(result.entry_term?.curriculum_term ?? null);
       if (profile.major) setProgram(profile.major);
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "");
+      if (!(err instanceof TranscriptCancelled)) setUploadError(err instanceof Error ? err.message : "");
     } finally {
       setReading(false);
     }
@@ -158,6 +160,7 @@ function TranscriptButton({ reading, onFile, label }: { reading: boolean; onFile
 
 export function CourseHistoryCard({ username, onDone }: { username: string; onDone: () => void }) {
   const { t } = useLocale();
+  const importTranscript = useTranscriptImport();
   const [state, setState] = useState<
     { kind: "idle" } | { kind: "reading"; name: string } | { kind: "done"; count: number } | { kind: "error"; message: string }
   >({ kind: "idle" });
@@ -165,11 +168,12 @@ export function CourseHistoryCard({ username, onDone }: { username: string; onDo
   async function attach(file: File) {
     setState({ kind: "reading", name: file.name });
     try {
-      const result = await uploadTranscript(username, file);
+      const result = await importTranscript(username, file);
       setState({ kind: "done", count: result.matched_course_codes.length });
       onDone();
     } catch (err) {
-      setState({ kind: "error", message: err instanceof Error ? err.message : "" });
+      if (err instanceof TranscriptCancelled) setState({ kind: "idle" });
+      else setState({ kind: "error", message: err instanceof Error ? err.message : "" });
     }
   }
 

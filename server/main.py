@@ -34,7 +34,7 @@ from modules.llm_providers import LLMProviderError, ProviderRateLimitError
 from modules import advising_answers, answer_trace, lead_writer, question_tree
 from modules import academic_tools, minor_lookup, model_choice, source_links, suggested_plan, syllabus_facts
 from modules.auth import Principal, issue_token
-from routes import question_tree as question_tree_routes, scrum
+from routes import question_tree as question_tree_routes, scrum, transcript_scan as transcript_scan_routes
 from routes.deps import authorize_admin as _authorize_admin, authorize_user as _authorize_user, principal as _principal
 from modules.claim_coverage import (
     is_degenerate,
@@ -129,6 +129,7 @@ from modules.mongodb import (
 )
 from modules import transcript_parser
 from modules import course_paste
+from modules import transcript_import
 from modules import course_finder
 from modules import gpa_planner
 from modules.course_commands import parse_course_history_command
@@ -1933,6 +1934,7 @@ app.add_middleware(
 
 app.include_router(scrum.router)
 app.include_router(question_tree_routes.router)
+app.include_router(transcript_scan_routes.router)
 
 
 async def startup_event():
@@ -2582,41 +2584,14 @@ async def upload_transcript(username: str, request: Request, file: UploadFile = 
     )
     applied = await apply_transcript_courses(username, parsed.courses)
 
-    # The transcript's own "Program :" line is official-source evidence of the student's current
-    # major -- more authoritative than a stale/never-set profile value. Only ever act on a
-    # confidently resolved code (fail-closed, per roadmap section 1: never guess); an unresolved
-    # hint or an already-matching major leaves the stored profile untouched.
-    profile_major_update: dict[str, str] | None = None
-    resolved_major = curriculum_registry.resolve_program_code(parsed.program_hint)
-    current_profile = await get_academic_profile(username) if resolved_major or parsed.first_term else {}
-    if resolved_major:
-        if (current_profile.get("major") or "").strip().upper() != resolved_major:
-            await set_academic_profile(username, {"major": resolved_major})
-            profile_major_update = {
-                "from": current_profile.get("major"),
-                "to": resolved_major,
-            }
-
-    # The entry term is taken from the transcript only when the profile has none and the document
-    # leaves no doubt. With a preparatory year or transferred courses the student confirms it.
-    entry_term: dict[str, Any] | None = None
-    major = resolved_major or (current_profile.get("major") or "").strip().upper()
-    if not current_profile.get("curriculum_term") and major and parsed.first_term:
-        curriculum = curriculum_registry.get_major_curriculum(major, parsed.first_term)
-        if curriculum:
-            entry_term = {
-                "major": major,
-                "degree_code": curriculum.get("degree_code"),
-                "curriculum_term": parsed.first_term,
-                "label": curriculum.get("admit_term_label") or parsed.first_term,
-                "saved": parsed.first_term_certain,
-            }
-            if parsed.first_term_certain:
-                await set_academic_profile(username, {
-                    "major": major,
-                    "degree_code": curriculum.get("degree_code"),
-                    "curriculum_term": parsed.first_term,
-                })
+    profile_major_update, entry_term = await transcript_import.update_profile(
+        username,
+        major=curriculum_registry.resolve_program_code(parsed.program_hint),
+        first_term=parsed.first_term,
+        certain=parsed.first_term_certain,
+        read_profile=get_academic_profile,
+        write_profile=set_academic_profile,
+    )
 
     return {
         "summary": summary,

@@ -736,6 +736,13 @@ const TRANSCRIPT_ERRORS: Record<string, TranslationKey | undefined> = {
   "No courses were recognised in this transcript": "transcript.noCourses",
 };
 
+/** Why a transcript was not read, in the interface language. */
+export class TranscriptError extends Error {
+  constructor(readonly reason: TranslationKey, status = 0) {
+    super(translate(getStoredLocale(), reason, { status }));
+  }
+}
+
 export async function uploadTranscript(username: string, file: File): Promise<TranscriptUploadResult> {
   const form = new FormData();
   form.append("file", file, file.name);
@@ -746,10 +753,56 @@ export async function uploadTranscript(username: string, file: File): Promise<Tr
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    const known = TRANSCRIPT_ERRORS[String(body?.detail)];
-    throw new Error(translate(getStoredLocale(), known ?? "errors.http", { status: res.status }));
+    throw new TranscriptError(TRANSCRIPT_ERRORS[String(body?.detail)] ?? "errors.http", res.status);
   }
   return res.json() as Promise<TranscriptUploadResult>;
+}
+
+/** One course read from a picture. `checks` names what may have been misread. */
+export interface ScannedCourse {
+  code: string;
+  title: string;
+  grade: string;
+  term: string;
+  su_credits: number;
+  checks: ("code" | "grade")[];
+  page: number;
+  first_line: number;
+  last_line: number;
+}
+
+export interface TranscriptDraft {
+  courses: ScannedCourse[];
+  gpa: number | null;
+  reported_gpa: number | null;
+  program: string | null;
+  first_term: string | null;
+}
+
+async function postScan<T>(username: string, path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}/users/${encodeURIComponent(username)}/transcript/scan${path}`, {
+    method: "POST",
+    headers: authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const answer = await res.json().catch(() => null);
+    throw new TranscriptError(TRANSCRIPT_ERRORS[String(answer?.detail)] ?? "errors.http", res.status);
+  }
+  return res.json() as Promise<T>;
+}
+
+/** Turns the lines read from a picture into a draft; nothing is stored. */
+export function readTranscriptLines(username: string, pages: string[][]): Promise<TranscriptDraft> {
+  return postScan(username, "", { pages });
+}
+
+/** Stores the courses the student confirmed. */
+export function confirmTranscriptDraft(
+  username: string,
+  draft: { filename: string; courses: { code: string; grade: string }[]; program: string | null; first_term: string | null },
+): Promise<TranscriptUploadResult> {
+  return postScan(username, "/confirm", draft);
 }
 
 export async function fetchGpa(username: string): Promise<GpaResult> {

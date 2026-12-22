@@ -12,7 +12,8 @@ import {
   IconSpinner,
 } from "@/components/icons";
 import { useLocale } from "@/contexts/LocaleContext";
-import { getCurricula, saveProfile, uploadTranscript, type CurriculumRow } from "@/lib/api";
+import { TranscriptCancelled, useTranscriptImport } from "@/contexts/TranscriptImportContext";
+import { getCurricula, saveProfile, type CurriculumRow } from "@/lib/api";
 import {
   greetingName,
   localizedContent,
@@ -102,6 +103,7 @@ function Thinking() {
 
 export default function Onboarding({ username, onSend, onProfileSaved, onDismiss, disabled }: Props) {
   const { locale, t } = useLocale();
+  const importTranscript = useTranscriptImport();
   const [rows, setRows] = useState<CurriculumRow[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [step, setStep] = useState<Step>("program");
@@ -174,7 +176,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
     setStartedWithFile(true);
     setTranscript({ state: "reading", name: file.name });
     try {
-      const result = await uploadTranscript(username, file);
+      const result = await importTranscript(username, file);
       const major = result.profile_major_update?.to ?? result.entry_term?.major ?? null;
       const row = rows?.find((r) => r.program === major && r.curriculum_term === result.entry_term?.curriculum_term) ?? null;
       setTranscript({ state: "done", name: file.name, count: result.matched_course_codes.length });
@@ -188,6 +190,10 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
         setStep(major ? "term" : "program");
       }
     } catch (err) {
+      if (err instanceof TranscriptCancelled) {
+        setStartedWithFile(false);
+        return setTranscript({ state: "idle" });
+      }
       setTranscript({ state: "failed", name: file.name, message: err instanceof Error ? err.message : "" });
     }
   }
@@ -195,9 +201,10 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
   async function attach(file: File) {
     setTranscript({ state: "reading", name: file.name });
     try {
-      const result = await uploadTranscript(username, file);
+      const result = await importTranscript(username, file);
       setTranscript({ state: "done", name: file.name, count: result.matched_course_codes.length });
     } catch (err) {
+      if (err instanceof TranscriptCancelled) return setTranscript({ state: "idle" });
       setTranscript({ state: "failed", name: file.name, message: err instanceof Error ? err.message : "" });
     }
     setStep("ready");
