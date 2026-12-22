@@ -15,16 +15,23 @@ layout: a Turkish title, the English title in parentheses, then one tail with st
 hours, national credit, ECTS and the points glued to the grade ("... 3 6 11.1A-  G"). It is
 recognised by its heading and read by ``_yok_attempts``; everything after that is shared.
 
+A third layout is the official "TRANSCRIPT" of Student Resources (signed or stamped, one or two
+pages): term headings have a slash ("Fall 2022-2023 / Status: ..."), each course is one line with
+an extra QUALITY POINT column, and words are separated by no-break spaces (``_official_attempts``).
+
 Everything here is deterministic text extraction + arithmetic -- no model call, no invented
 courses or grades. `parse_transcript` is the single entry point.
 """
 
 import io
+import logging
 import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
 from pypdf import PdfReader
+
+logger = logging.getLogger(__name__)
 
 # ---- vocab, straight from the transcript's own "ACADEMIC RECORDS GUIDE" pages ------------------
 
@@ -113,6 +120,8 @@ class ParsedTranscript:
     total_su_credits: float | None = None
     total_ects: float | None = None
     warnings: list[str] = field(default_factory=list)
+    # False for a scan or a photo: the PDF holds pictures and no text to read.
+    has_text: bool = True
     # Raw text of the most recent "Program : X (FACULTY)" line in the document, e.g.
     # "Computer Science and Engineering (FENS)". None if no term block was recognised.
     # This is the student's CURRENT major (an internal transfer's earlier terms show the old
@@ -188,6 +197,41 @@ def _yok_reported_gpa(pages_text: list[str]) -> float | None:
     """The last cumulative average (GNO) printed at the end of a term."""
     found = [m[1] for page in pages_text for line in page.splitlines() if (m := _YOK_CGPA_RE.match(line.strip()))]
     return _number(found[-1]) if found else None
+
+
+# ---- the official "TRANSCRIPT" of Student Resources ----------------------------------------------
+
+_OFFICIAL_TERM_RE = re.compile(r"^(?P<term>(?:Fall|Spring|Summer) \d{4}-\d{4}) ?/ ?Status ?:")
+_OFFICIAL_ROW_RE = re.compile(
+    r"^(?P<code>[A-Z]{2,6} ?\d{3,5}[A-Z]?) (?P<title>.+?) ?"
+    rf"(?P<level>{_LEVEL_ALTERNATION}) (?P<grade>{_GRADE_ALTERNATION}) "
+    r"(?P<credit>\d+\.\d{2}) (?P<points>\d+\.\d{2}) (?P<ects>\d+\.\d{2})(?: (?P<status>Excluded|Repeated))?"
+)
+_OFFICIAL_PROGRAM_RE = re.compile(r"^Faculty ?:.*?/ ?Program ?: ?(?P<name>.+)$")
+_OFFICIAL_CUMULATIVE_RE = re.compile(r"^Cumulative ?: ?[\d.]+ [\d.]+ (?P<gpa>\d\.\d{2}) (?P<su>[\d.]+) (?P<ects>[\d.]+)")
+
+
+def _official_lines(pages_text: list[str]) -> list[str]:
+    return [" ".join(line.split()) for page in pages_text for line in page.splitlines()]
+
+
+def is_official_transcript(pages_text: list[str]) -> bool:
+    return any(_OFFICIAL_TERM_RE.match(line) for line in _official_lines(pages_text))
+
+
+def _official_attempts(lines: list[str]) -> list[TranscriptAttempt]:
+    """One course per line; a course in progress has no grade yet and does not match."""
+    attempts: list[TranscriptAttempt] = []
+    term: str | None = None
+    for line in lines:
+        if heading := _OFFICIAL_TERM_RE.match(line):
+            term = heading["term"]
+        elif term and (row := _OFFICIAL_ROW_RE.match(line)):
+            attempts.append(TranscriptAttempt(
+                course_code=_normalize_code(row["code"]), title=row["title"].strip(" -"), grade=row["grade"],
+                credit=float(row["credit"]), ects=float(row["ects"]), term=term, status=row["status"],
+            ))
+    return attempts
 
 
 def _extract_pages_text(data: bytes) -> list[str]:
@@ -376,6 +420,17 @@ def parse_transcript_text(pages_text: list[str]) -> ParsedTranscript:
         reported_gpa = _yok_reported_gpa(pages_text)
         # Preparatory English carries no degree credit and is in no catalogue.
         result.courses = [c for c in result.courses if not _PREPARATORY_CODE_RE.match(c.course_code)]
+    elif is_official_transcript(pages_text):
+        lines = _official_lines(pages_text)
+        attempts = _official_attempts(lines)
+        result = _build_result(attempts)
+        programs = [m["name"] for line in lines if (m := _OFFICIAL_PROGRAM_RE.match(line))]
+        result.program_hint = programs[-1] if programs else None
+        cumulative = [m for line in lines if (m := _OFFICIAL_CUMULATIVE_RE.match(line))]
+        reported_gpa = float(cumulative[-1]["gpa"]) if cumulative else None
+        if cumulative:
+            result.total_su_credits, result.total_ects = float(cumulative[-1]["su"]), float(cumulative[-1]["ects"])
+        result.courses = [c for c in result.courses if not _PREPARATORY_CODE_RE.match(c.course_code)]
     else:
         attempts = _parse_attempts(_term_blocks(pages_text))
         result = _build_result(attempts)
@@ -392,4 +447,12 @@ def parse_transcript_text(pages_text: list[str]) -> ParsedTranscript:
 
 def parse_transcript(data: bytes) -> ParsedTranscript:
     """Parse a Sabanci "Academic Records Summary" PDF into attempts + de-duplicated courses."""
-    return parse_transcript_text(_extract_pages_text(data))
+    pages_text = _extract_pages_text(data)
+    result = parse_transcript_text(pages_text)
+    result.has_text = any(page.strip() for page in pages_text)
+    if not result.courses:
+        # Enough to recognise a new layout later; never a line of the student's document.
+        logger.warning(
+            "transcript without courses: pages=%s characters=%s", len(pages_text), sum(map(len, pages_text)),
+        )
+    return result

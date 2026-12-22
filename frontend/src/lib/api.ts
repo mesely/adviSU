@@ -5,7 +5,7 @@ import {
   type ScheduleCatalogSection,
   type ScheduleDocument,
 } from "./schedule";
-import { getStoredLocale, translate } from "@/localization/resources";
+import { getStoredLocale, translate, type TranslationKey } from "@/localization/resources";
 
 export const API_URL: string =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -727,6 +727,15 @@ export async function saveUserCourses(
 
 /** Uploads an official transcript PDF; the backend parses it and immediately applies every
  *  recognised course (status + grade) to the student's course history — no separate save step. */
+/** The server answers in English; the student reads the reason in the interface language. */
+const TRANSCRIPT_ERRORS: Record<string, TranslationKey | undefined> = {
+  "Only PDF transcripts are supported": "transcript.notPdf",
+  "Transcript file is too large": "transcript.tooLarge",
+  "Could not read this PDF as a Sabanci transcript": "transcript.unreadable",
+  "This PDF is a scan without readable text": "transcript.scan",
+  "No courses were recognised in this transcript": "transcript.noCourses",
+};
+
 export async function uploadTranscript(username: string, file: File): Promise<TranscriptUploadResult> {
   const form = new FormData();
   form.append("file", file, file.name);
@@ -737,7 +746,8 @@ export async function uploadTranscript(username: string, file: File): Promise<Tr
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new Error(body?.detail || translate(getStoredLocale(), "errors.http", { status: res.status }));
+    const known = TRANSCRIPT_ERRORS[String(body?.detail)];
+    throw new Error(translate(getStoredLocale(), known ?? "errors.http", { status: res.status }));
   }
   return res.json() as Promise<TranscriptUploadResult>;
 }

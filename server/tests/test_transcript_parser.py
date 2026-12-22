@@ -257,3 +257,54 @@ def test_e_devlet_program_name_resolves_to_the_program_code():
 
     assert resolve_program_code("Computer Sciences And Engineering Pr.") == "CS"
     assert resolve_program_code("Computer Science and Engineering (FENS)") == "CS"
+
+
+# --- the official "TRANSCRIPT" of Student Resources (synthetic; no-break spaces as in the PDF) ----
+
+_OFFICIAL_PAGE = """TRANSCRIPT 01.02.2024
+Admit Semester :~~Fall~2021-2022~ Degree Awarded :~~
++90~(216)~483~9000
+CREDIT REPEAT
+Fall 2021-2022 /~ Status: Active / Level: Foundation Development Year
+Faculty:~Sabancı~Business~School~/~Program: Programs~of~Management
+ENG 0003 English~Route~3 FDY S ~0.00 ~~0.00 24.00 Excluded
+CIP 101N Civic~Involvement~Projects~I-N UG S ~0.00 ~~0.00 1.00
+Standing:~Satisfactory
+Fall 2022-2023 /~ Status: Active / Level: Undergraduate
+Faculty:~Sabancı~Business~School~/~Program: Programs~of~Management
+CS 201 Introduction~to~Computing UG B+ ~3.00 ~~9.90 6.00
+MATH 101 Calculus~I UG D ~3.00 ~~3.00 6.00 Repeated
+Spring 2022-2023 / Status: Active / Level: UG-Undergraduate
+Faculty:~Faculty~of~Engineering~and~Natural~Sciences~/~Program: Computer~Science~and~Engineering~
+MATH 101 Calculus~I UG A ~3.00 ~12.00 6.00
+CS 204 Advanced~Programming UG
+Total Quality Points Total GPA SU Credits GPA Total Earned SU Credits Total Earned ECTS Credits
+Term : 12.00 3.00 4.00 3.00 6.00
+Cumulative : 21.90 6.00 3.65 6.00 13.00~
+**~End~of~Transcript~**
+""".replace("~", "\u00a0")
+
+
+def test_official_transcript_reads_the_ects_and_not_the_quality_points():
+    parsed = parse_transcript_text([_OFFICIAL_PAGE])
+    assert {c.course_code: (c.grade, c.su_credits, c.ects) for c in parsed.courses} == {
+        "CIP 101N": ("S", 0.0, 1.0), "CS 201": ("B+", 3.0, 6.0), "MATH 101": ("A", 3.0, 6.0),
+    }
+    assert parsed.gpa == 3.65
+    assert (parsed.total_su_credits, parsed.total_ects) == (6.0, 13.0)
+    assert parsed.warnings == []
+    assert parsed.program_hint == "Computer Science and Engineering"
+    # A preparatory year came first, so the student confirms the entry term.
+    assert (parsed.first_term, parsed.first_term_certain) == ("202201", False)
+
+
+def test_a_scan_is_told_apart_from_an_unknown_layout():
+    import io
+
+    from modules.transcript_parser import parse_transcript
+    from pypdf import PdfWriter
+    writer = PdfWriter()
+    writer.add_blank_page(200, 200)
+    blank = io.BytesIO()
+    writer.write(blank)
+    assert parse_transcript(blank.getvalue()).has_text is False

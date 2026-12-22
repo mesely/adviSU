@@ -2568,6 +2568,8 @@ async def upload_transcript(username: str, request: Request, file: UploadFile = 
     except Exception as exc:  # pypdf raises assorted, undocumented exceptions on malformed PDFs
         logger.warning("Transcript parse failed for %s: %s", username, exc)
         raise HTTPException(status_code=422, detail="Could not read this PDF as a Sabanci transcript") from exc
+    if not parsed.has_text:
+        raise HTTPException(status_code=422, detail="This PDF is a scan without readable text")
     if not parsed.courses:
         raise HTTPException(status_code=422, detail="No courses were recognised in this transcript")
 
