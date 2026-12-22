@@ -8,6 +8,7 @@ from typing import Any
 
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -104,6 +105,20 @@ def get_embedding_model():
     )
 
 
+class _LazyEmbeddings(Embeddings):
+    """Load the encoder on the first text that needs a vector, not when the store is opened.
+
+    Every question opens the store, but the default retrieval mode never embeds with it. Loading
+    the model there cost about 350 MB and several seconds on the first question.
+    """
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return get_embedding_model().embed_documents(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return get_embedding_model().embed_query(text)
+
+
 def get_chroma_collection_configuration() -> dict:
     return {
         "hnsw": {
@@ -117,7 +132,7 @@ def get_vectorstore():
     return Chroma(
         collection_name=CHROMA_COLLECTION_NAME,
         persist_directory=CHROMA_PERSIST_DIR,
-        embedding_function=get_embedding_model(),
+        embedding_function=_LazyEmbeddings(),
         collection_configuration=get_chroma_collection_configuration(),
     )
 

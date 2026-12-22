@@ -164,7 +164,8 @@ export const TECH_GROUPS: TechGroup[] = [
     items: [
       { name: "Docker Compose", use: { tr: "Bütün servisler ve testler tek komutla", en: "All services and tests with one command" }, where: "docker-compose.dev.yml", learn: "https://docs.docker.com/compose/" },
       { name: "nginx", use: { tr: "Web dosyalarını sunar, /api isteklerini backend'e iletir", en: "Serves the web files and forwards /api to the backend" }, where: "frontend/nginx.conf", learn: "https://nginx.org/en/docs/beginners_guide.html" },
-      { name: "Git + GitHub", use: { tr: "Her görev için bir PR, hedef dal dev", en: "One pull request per task, into dev" }, where: "docs/project/BRANCHING.md", learn: "https://docs.github.com/en/pull-requests" },
+      { name: "Git + GitHub", use: { tr: "Günlük iş doğrudan dev dalına gider", en: "Daily work goes straight to the dev branch" }, where: "docs/project/BRANCHING.md", learn: "https://git-scm.com/book/en/v2" },
+      { name: "Render", use: { tr: "dev dalındaki her değişikliği yayınlar", en: "Publishes every change on the dev branch" }, where: "render.yaml", learn: "https://render.com/docs/infrastructure-as-code" },
     ],
   },
 ];

@@ -16,7 +16,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "minors"
+from modules.config import DEGREE_DATA_DIR
+
+DATA_DIR = Path(DEGREE_DATA_DIR) / "minors"
 
 _MINOR_CUE = re.compile(r"\bminor\b|\byan\s*dal|\byandal")
 _TERM_RE = re.compile(r"\b(20\d\d0[123])\b")

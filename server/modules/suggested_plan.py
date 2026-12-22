@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "suggested_programs"
+from modules.config import DEGREE_DATA_DIR
+
+DATA_DIR = Path(DEGREE_DATA_DIR) / "suggested_programs"
 
 _PLAN_CUE = re.compile(
     r"(onerilen|tavsiye edilen|ornek|ideal|resmi)\s+(ders\s+)?(plan|program)|"

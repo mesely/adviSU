@@ -15,10 +15,10 @@ Read `docs/project/README.md` next; it is the hand-off for this phase and links 
 - **Dates:** one-week sprints, Friday to Friday, from Fri 25 Dec 2026. MVP target 15 Jan 2027,
   hard deadline 31 Jan 2027 (`docs/project/SPRINTS.md`).
 - **Team:** Selman and Korhan research and take design decisions; Claude takes `iteration` tasks
-  from the sprint board (`/scrum`, Git copy `data/project/board.json`), one task per PR into `dev`,
-  and waits for approval before the next one. Rules: `docs/project/BACKLOG.md`. Claude never closes a `decision` task (`docs/project/DECISIONS.md`).
-- **Branches:** `main` = working release (v1.0.0, Llama + Groq), `llama` = frozen v1.0.0, `dev` =
-  integration, `selman` / `korhan` / `claude` = personal. Claude pushes only to `claude`
+  from the sprint board (`/scrum`, Git copy `data/project/board.json`), one task at a time,
+  committed to `dev`, and waits for approval before the next one. Rules: `docs/project/BACKLOG.md`. Claude never closes a `decision` task (`docs/project/DECISIONS.md`).
+- **Branches:** `dev` = daily work, pushed directly by everybody, Claude included; `main` = release
+  (v1.0.0, Llama + Groq); `llama` = frozen v1.0.0. No pull requests
   (`docs/project/BRANCHING.md`). Version: `VERSION` file.
 - **Outside Git:** weights, datasets and checkpoints on Selman's Google Drive `adviSU-bilge/`
   (`docs/project/DRIVE.md`); training on Selman's Colab, A100 (`docs/project/COLAB.md`). Only a
@@ -519,8 +519,13 @@ Before handoff:
 
 ## 10. Deployment status
 
-AWS deployment is deferred. Do not add infrastructure, publish services, or activate production
-providers without an explicit new request. Current work is optimized for local correctness,
+The development site runs on Render's free plan: <https://advisu-sabanci-dev.onrender.com> (static
+web app) and `advisu-sabanci-dev-api` (Docker, 512 MB, sleeps when idle). Every push to `dev` deploys
+it (`render.yaml`, `docs/deployment-render.md`). The API must stay below 512 MB: no encoder, no
+reranker, compact BM25F index, lexical intent classifier (`server/models/intent_v2_light.*`).
+
+AWS deployment is deferred. Do not add other infrastructure, publish other services, or activate
+production providers without an explicit new request. Current work is optimized for local correctness,
 security, reproducible evaluation, and reversible provider experiments.
 
 Local runtime: `local_llm/advisuctl.sh install` runs MongoDB 7 (native, `127.0.0.1:27017`), the

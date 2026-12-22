@@ -141,6 +141,9 @@ def load_corpus(data_dir: Path | str | None = None) -> Corpus:
         files.extend(sorted(syllabus_root.glob("*.chunks.jsonl")))
     chunks: list[Chunk] = []
     seen: set[str] = set()
+    # Rows repeat the same keys, URLs, program names and terms thousands of times; keeping one
+    # copy of each string halves the memory of the corpus.
+    pool: dict[str, str] = {}
     for path in files:
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -154,7 +157,11 @@ def load_corpus(data_dir: Path | str | None = None) -> Corpus:
             if chunk_id in seen:  # defensive: duplicate ids would corrupt gold matching
                 continue
             seen.add(chunk_id)
-            meta = {k: v for k, v in row.items() if k != "text"}
+            meta = {
+                pool.setdefault(k, k): pool.setdefault(v, v) if isinstance(v, str) else v
+                for k, v in row.items()
+                if k != "text"
+            }
             meta.setdefault("source", meta.get("source_document") or path.name)
             _add_chroma_aliases(meta)
             chunks.append(Chunk(chunk_id=chunk_id, text=str(text), meta=meta))

@@ -11,8 +11,9 @@ import { LAST_IDENTIFIER_KEY, useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
-import Logo, { LogoMark } from "@/components/brand/Logo";
-import CampusPhoto from "@/components/brand/CampusPhoto";
+import AskDemo from "@/components/brand/AskDemo";
+import Logo from "@/components/brand/Logo";
+import CampusPhoto, { PhotoCredit } from "@/components/brand/CampusPhoto";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -28,6 +29,8 @@ import { cn } from "@/lib/utils";
 
 /** An e-mail, or a bare username (the server appends the university domain). */
 const IDENTIFIER_RE = /^[^\s@]+(?:@[^\s@]+\.[^\s@]{2,})?$/;
+
+const LOGIN_PHOTO = "/campus/campus-1.jpg";
 
 type Field = "identifier" | "password";
 
@@ -49,7 +52,7 @@ function readLastIdentifier(): string {
  * or creates the account on a first visit, so there is no separate sign-up page and nothing else
  * is asked here; program, entry term and transcript are collected afterwards in the chat.
  *
- * Left: the promise and a campus photo slot. Right: the form. On phones the form comes first.
+ * Left: the promise and the questions students ask, over a campus photo. Right: the form. On phones the form comes first.
  */
 export default function LoginPage() {
   const router = useRouter();
@@ -116,26 +119,29 @@ export default function LoginPage() {
     <div className="flex min-h-dvh w-full flex-col bg-background text-foreground lg:h-dvh lg:flex-row lg:overflow-hidden">
       {/* ── Story panel (second on phones). */}
       <section className="relative order-2 flex min-h-0 flex-1 flex-col overflow-hidden px-6 py-12 sm:px-12 lg:order-1 lg:px-14 lg:py-10 xl:px-20">
-        <div aria-hidden="true" className="brand-wash pointer-events-none absolute inset-0" />
+        {/* Campus photo on the outer half, fading into the panel. The veil is built from
+            `--background`, so it works in both themes. */}
+        <div aria-hidden="true" className="login-photo pointer-events-none absolute inset-y-0 right-0 hidden w-3/5 lg:block">
+          <CampusPhoto alt="" sources={[LOGIN_PHOTO]} eager showCredit={false} className="h-full w-full rounded-none shadow-none" />
+        </div>
+        <div aria-hidden="true" className="login-veil pointer-events-none absolute inset-0" />
 
         <Link href="/welcome" className="mark-press relative hidden w-fit rounded-xl lg:block" aria-label="adviSU">
-          <Logo descriptor markClassName="h-11 w-11" wordClassName="text-[1.75rem]" interactive />
+          <Logo descriptor markClassName="h-14 w-14" wordClassName="text-[2.25rem]" interactive />
         </Link>
 
-        <div className="relative flex w-full flex-1 flex-col justify-center gap-8 lg:gap-10">
+        <div className="relative flex w-full flex-1 flex-col justify-center gap-9 lg:py-6">
           <div className="max-w-xl animate-rise-in">
             <h1 className="text-[2.25rem] font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-display-md xl:text-display-lg">
-              {t("login.headline")}
+              {t("login.headlineTop")}
+              <br />
+              <span className="text-muted-foreground">{t("login.headlineBottom")}</span>
             </h1>
             <p className="mt-5 max-w-lg text-body-lg text-muted-foreground">{t("login.lede")}</p>
           </div>
-          <CampusPhoto
-            alt={t("landing.photoAlt")}
-            sources={["/campus/campus-1.jpg"]}
-            eager
-            className="aspect-[16/10] w-full max-w-[36rem] animate-rise-in [animation-delay:120ms] lg:max-h-[42vh]"
-          />
+          <AskDemo key={locale} className="w-full max-w-xl animate-rise-in [animation-delay:120ms]" />
         </div>
+        <PhotoCredit src={LOGIN_PHOTO} className="relative hidden text-right text-muted-foreground lg:block" />
       </section>
 
       {/* ── Form panel (first on phones). */}
@@ -156,11 +162,8 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-sm pt-10 lg:pt-0">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary-subtle ring-1 ring-primary/15">
-            <LogoMark className="h-9 w-9" state={submitting ? "thinking" : "idle"} title="" />
-          </span>
-          <h2 className="mt-6 text-headline md:text-display-sm">{t("login.welcome")}</h2>
+        <div className="mx-auto my-auto w-full max-w-sm pt-10 lg:py-6">
+          <h2 className="text-headline md:text-display-sm">{t("login.welcome")}</h2>
           <p className="mt-2 text-body text-muted-foreground">{t("login.continueSubtitle")}</p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5" aria-busy={submitting}>

@@ -60,6 +60,29 @@ def lexicon(corpus):
     return build_program_lexicon(corpus)
 
 
+def test_bm25f_compact_postings_match_the_written_formula(corpus, bm25f):
+    """The flat postings must score exactly like BM25F computed chunk by chunk."""
+    import math
+
+    from retrieval_lab.sparse import FIELD_EXTRACTORS
+
+    query = tokenize_v2("CS 306 veritabani on kosul 202401")
+    hits = bm25f.search(query, top=5)
+    assert hits
+    for hit in hits:
+        fields = {f: tokenize_v2(FIELD_EXTRACTORS[f](corpus.chunks[hit.index])) for f in bm25f.fields}
+        expected = 0.0
+        for term in query:
+            pseudo_tf = 0.0
+            for f, tokens in fields.items():
+                b = bm25f.field_b[f]
+                norm = 1 - b + b * (len(tokens) / bm25f.avg_field_len[f])
+                pseudo_tf += bm25f.weights[f] * tokens.count(term) / (norm or 1.0)
+            if pseudo_tf:
+                expected += bm25f.idf[term] * pseudo_tf / (bm25f.k1 + pseudo_tf)
+        assert math.isclose(hit.score, expected, rel_tol=1e-12)
+
+
 # --- tokenization -------------------------------------------------------------------------
 
 class TestTokenization:

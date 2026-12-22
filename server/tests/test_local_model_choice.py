@@ -140,3 +140,15 @@ def test_repeated_prose_sentences_are_degenerate_but_table_cells_are_not():
         f"| {name} | Kategorisi required courses, minimum 29 SU required. |" for name in ("CS 300", "CS 301", "CS 303")
     )
     assert not is_degenerate("CS 300 is required.\n\n" + table)
+
+
+def test_hosted_deployment_offers_no_local_model(monkeypatch):
+    monkeypatch.setattr(config, "LOCAL_LLM_ENABLED", False)
+    monkeypatch.setattr(config, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(config, "DEFAULT_MODEL_CHOICE", "local")
+    monkeypatch.setattr(model_choice, "local_health", lambda *_: pytest.fail("no local server to probe"))
+    payload = model_choice.public_choices()
+    assert payload["default"] == "groq"
+    assert [choice["id"] for choice in payload["choices"]] == ["groq"]
+    with pytest.raises(ValueError):
+        model_choice.resolve("local")

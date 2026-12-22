@@ -585,7 +585,7 @@
     },
     {
       "id": "C-305",
-      "title": "Release v1.1.0: PR dev -> main, tag v1.1.0, CHANGELOG; llama stays at v1.0.0",
+      "title": "Release v1.1.0: merge dev into main, tag v1.1.0, CHANGELOG; llama stays at v1.0.0",
       "description": "",
       "done_when": "Tag on GitHub; main runs",
       "epic": "E5 Release",

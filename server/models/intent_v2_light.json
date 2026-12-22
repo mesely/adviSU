@@ -1,0 +1,7 @@
+{
+  "winner": "tfidf_lr",
+  "beats_shipped": true,
+  "stack_dev_macro_f1": 0.713,
+  "shipped_classifier_stack_dev_macro_f1": 0.5881,
+  "reason": "chosen for memory on small instances; the measured winner stays lr_e5-base"
+}

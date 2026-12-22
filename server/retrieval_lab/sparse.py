@@ -22,6 +22,7 @@ chunks are ~90% pool-course rows that differ *only* in their structured fields.
 """
 
 import math
+from array import array
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Callable, Sequence
@@ -159,32 +160,39 @@ class BM25FIndex:
         self.N = len(corpus.chunks)
         self.fields = [f for f, w in self.weights.items() if w > 0]
 
-        # per-field token counts and lengths
-        field_len: dict[str, list[int]] = {f: [0] * self.N for f in self.fields}
-        # postings[term] -> list of (doc_idx, {field: tf})
-        postings: dict[str, dict[int, dict[str, int]]] = defaultdict(dict)
+        # Postings are flat arrays, one row per (document, field) pair of a term, in document and
+        # then field order. A dict per document held the same numbers in about 25 times the memory,
+        # which did not fit a 512 MB instance; scores and rankings are identical.
+        field_len = {f: array("I", bytes(4 * self.N)) for f in self.fields}
+        postings: dict[str, tuple[array, array, array]] = {}
+        doc_freq: dict[str, int] = {}
         for i, chunk in enumerate(corpus.chunks):
-            for f in self.fields:
+            for field_no, f in enumerate(self.fields):
                 toks = self.tokenizer(FIELD_EXTRACTORS[f](chunk))
                 field_len[f][i] = len(toks)
-                if not toks:
-                    continue
                 counts: dict[str, int] = {}
                 for t in toks:
                     counts[t] = counts.get(t, 0) + 1
                 for t, tf in counts.items():
-                    postings[t].setdefault(i, {})[f] = tf
+                    rows = postings.get(t)
+                    if rows is None:
+                        rows = postings[t] = (array("I"), array("B"), array("I"))
+                    docs, field_nos, tfs = rows
+                    if not docs or docs[-1] != i:
+                        # Document frequency is over the whole chunk (a term counts once per
+                        # document, not once per field) so IDF keeps its usual meaning.
+                        doc_freq[t] = doc_freq.get(t, 0) + 1
+                    docs.append(i)
+                    field_nos.append(field_no)
+                    tfs.append(tf)
 
         self.field_len = field_len
         self.avg_field_len = {
             f: (sum(field_len[f]) / self.N if self.N else 0.0) or 1.0 for f in self.fields
         }
-        self.postings = {t: list(d.items()) for t, d in postings.items()}
-        # Document frequency is over the whole chunk (a term counts once per document,
-        # not once per field) so IDF keeps its usual meaning.
+        self.postings = postings
         self.idf = {
-            t: math.log(1 + (self.N - len(plist) + 0.5) / (len(plist) + 0.5))
-            for t, plist in self.postings.items()
+            t: math.log(1 + (self.N - df + 0.5) / (df + 0.5)) for t, df in doc_freq.items()
         }
 
     def search(
@@ -195,19 +203,23 @@ class BM25FIndex:
     ) -> list[SparseHit]:
         """`allowed` pre-filters to a metadata scope; see BM25Index.search for why."""
         scores: dict[int, float] = defaultdict(float)
+        by_field = [
+            (self.weights[f], self.field_b.get(f, 0.75), self.field_len[f], self.avg_field_len[f])
+            for f in self.fields
+        ]
         for term in query_tokens:
-            plist = self.postings.get(term)
-            if not plist:
+            rows = self.postings.get(term)
+            if not rows:
                 continue
             idf = self.idf[term]
-            for i, per_field in plist:
+            pseudo_tfs: dict[int, float] = {}
+            for i, field_no, tf in zip(*rows):
                 if allowed is not None and i not in allowed:
                     continue
-                pseudo_tf = 0.0
-                for f, tf in per_field.items():
-                    b = self.field_b.get(f, 0.75)
-                    norm = 1 - b + b * (self.field_len[f][i] / self.avg_field_len[f])
-                    pseudo_tf += self.weights[f] * tf / (norm or 1.0)
+                weight, b, lengths, average = by_field[field_no]
+                norm = 1 - b + b * (lengths[i] / average)
+                pseudo_tfs[i] = pseudo_tfs.get(i, 0.0) + weight * tf / (norm or 1.0)
+            for i, pseudo_tf in pseudo_tfs.items():
                 if pseudo_tf > 0:
                     scores[i] += idf * pseudo_tf / (self.k1 + pseudo_tf)
         ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]

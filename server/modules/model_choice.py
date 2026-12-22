@@ -33,15 +33,15 @@ _current: contextvars.ContextVar[str | None] = contextvars.ContextVar("advisu_mo
 
 
 def _registry() -> dict[str, ModelChoice]:
-    choices = {
-        "local": ModelChoice(
+    choices: dict[str, ModelChoice] = {}
+    if config.LOCAL_LLM_ENABLED or not config.GROQ_API_KEY:
+        choices["local"] = ModelChoice(
             id="local",
             provider="local",
             model=config.LOCAL_LLM_MODEL,
             label=config.LOCAL_LLM_LABEL,
             location="local",
         )
-    }
     if config.GROQ_API_KEY:
         choices["groq"] = ModelChoice(
             id="groq",
@@ -55,7 +55,7 @@ def _registry() -> dict[str, ModelChoice]:
 
 def default_choice() -> str:
     registry = _registry()
-    return config.DEFAULT_MODEL_CHOICE if config.DEFAULT_MODEL_CHOICE in registry else "local"
+    return config.DEFAULT_MODEL_CHOICE if config.DEFAULT_MODEL_CHOICE in registry else next(iter(registry))
 
 
 def resolve(choice: str | None) -> ModelChoice:
@@ -97,9 +97,10 @@ def local_health(timeout: float = 1.5) -> dict:
 
 def public_choices() -> dict:
     """Payload for GET /models: what the picker may show, and which one is the default."""
-    health = local_health()
+    registry = _registry()
+    health = local_health() if "local" in registry else {}
     items = []
-    for choice in _registry().values():
+    for choice in registry.values():
         item = {
             "id": choice.id,
             "label": choice.label,

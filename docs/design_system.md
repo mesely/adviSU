@@ -254,8 +254,12 @@ Illustrations are never animated.
 
 ## 9. Imagery
 
+The sign-in story panel shows the campus photo (`CampusPhoto`, credit required) fading into the
+background (`.login-photo`, `.login-veil`), a two-tone headline and `AskDemo`, a typed sample question
+that stands still under reduced motion.
+
 Three commissioned flat illustrations live in `frontend/public/brand/generated/`
-(white background, `webp`): `hero-path-crop.webp` (landing "How it works", login story panel),
+(white background, `webp`): `hero-path-crop.webp` (landing "How it works"),
 `spot-chat.webp` (chat empty state), `hero-path.webp` (reserved). They are presented as
 "prints" in a white frame (`Illustration` component, `hero` radius) so the white ground is
 intentional; in dark mode the frame turns `blue-100` and the image is dimmed to 86 % brightness.

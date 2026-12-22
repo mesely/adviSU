@@ -23,12 +23,12 @@ the board at `/scrum`, [roadmap](docs/project/ROADMAP_v1.1.md), [working rules](
 
 ## How to continue
 
-1. Check out your branch (`selman`, `korhan` or `claude`) and merge `origin/dev` into it.
+1. Check out `dev` and run `git pull --rebase`.
 2. Open `/scrum` (`make dev`, then sign in as `admin`). Take a task of the current sprint that is
    assigned to you and whose dependencies are done. Set it to "Devam ediyor".
-3. Work, run the checks below, push to your branch, open a PR into `dev` with the task id in the
-   title. One task per PR.
-4. Set the task to "İncelemede"; after the merge, to "Bitti".
+3. Work, run the checks below, commit with the task id in the message and push to `dev`. There are
+   no pull requests. The push updates <https://advisu-sabanci-dev.onrender.com>.
+4. Set the task to "Bitti" ("İncelemede" if you want the other developer to look first).
 
 ## Tech stack
 
@@ -48,7 +48,7 @@ on `/scrum` → "Mimari ve teknolojiler" (source: `frontend/src/data/techStack.t
 | Mobile | Flutter (`mobile/`) | Same API, no academic logic on the device |
 | Training (v1.1) | Google Colab A100, PyTorch, transformers, peft (QLoRA), trl, bitsandbytes | Bilge-9B SFT; see `docs/project/COLAB.md` |
 | Development | Docker Compose, `make` | Same versions for everybody |
-| Deployment | Render (`render.yaml`) | AWS deferred |
+| Deployment | Render free plan (`render.yaml`) | Every push to `dev`; `docs/deployment-render.md`. AWS deferred |
 
 ## Setup
 
@@ -90,10 +90,10 @@ cd frontend && npm ci && npm run dev
 
 Without MongoDB: `python server/scripts/run_local_mockdb.py` (UI work only).
 
-## Checks before every PR
+## Checks before every push to `dev`
 
 ```bash
-make test            # 938 Python tests, 145 web tests, type check, production build
+make test            # 946 Python tests, 145 web tests, type check, production build
 make test-mobile     # only when mobile/ changed
 git diff --check
 ```

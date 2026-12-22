@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "syllabi"
+from modules.config import DEGREE_DATA_DIR
+
+DATA_DIR = Path(DEGREE_DATA_DIR) / "syllabi"
 
 _CODE_RE = re.compile(r"\b([A-Za-z]{2,5})\s?(\d{3}[A-Za-z]?)\b")
 _TERM_RE = re.compile(r"\b(20\d\d0[123])\b")

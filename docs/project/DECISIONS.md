@@ -8,6 +8,7 @@ each section. Format: id, date, decided by, decision, why, consequences.
 
 | ID | Date | By | Decision | Why |
 |---|---|---|---|---|
+| P-07 | 2026-12-22 | Selman | Simple branches: everybody, Claude included, works directly on `dev`; no pull requests. `dev` is deployed to `advisu-sabanci-dev.onrender.com` on Render's free plan. Replaces the pull-request part of P-04 and P-05 | Two developers do not need the extra steps; the current state is always visible at one address |
 | P-06 | 2026-12-22 | Selman | The web app moves to **Next.js** now, before the Bilge work; the mobile app stays in **Flutter**. Developers work in Docker, and tasks live on the `/scrum` board. Closes D-501 | A sound base before new work starts; one place where people and agents see who does what |
 | P-05 | 2026-12-21 | Selman | Work as a duet: Claude takes `iteration` tasks, the developers research and take design decisions; one task = one PR into `dev` | Keeps decisions human and work reviewable |
 | P-04 | 2026-12-21 | Selman | Branches: `main`, `llama`, `dev`, `selman`, `korhan`, `claude`; versions v1.0.0 (Llama) → v1.0.x (planning, sprints) → v1.1.0 (Bilge MVP) | See [BRANCHING.md](BRANCHING.md) |

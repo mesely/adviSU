@@ -55,7 +55,7 @@ Decisions first, because the code depends on them:
 
 1. **D-03** (Selman) chat template, **D-04** (Korhan) question families, **D-01** (Selman) teacher
    model, **D-02** (Korhan) Turkish instruct mix, **D-05** (Korhan) preregistration.
-2. Claude, in this order, one PR each into `dev`: **C-106** notebook (needs only D-03), **C-101**
+2. Claude, in this order, one at a time into `dev`: **C-106** notebook (needs only D-03), **C-101**
    question pool → **C-102** RAFT assembler → **C-103** teacher answers → **C-104** filter →
    **C-105** dataset.
 3. **S-107** (Selman) smoke run on Colab, then gate **G-1** on 1 Jan: C or A.
@@ -64,8 +64,8 @@ Decisions first, because the code depends on them:
 
 > Read `CLAUDE.md` and `docs/project/README.md` on branch `dev`. Then read data/project/board.json,
 > BACKLOG.md and DECISIONS.md. Tell me which tasks of the current sprint are open, which decisions block them, and
-> propose the order. Do not start coding until I name a task. Work only on the `claude` branch and
-> open a PR into `dev` per task.
+> propose the order. Do not start coding until I name a task. Commit to `dev`, one task at a
+> time; no pull requests.
 
 ## Rules that are easy to miss
 

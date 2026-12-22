@@ -16,6 +16,8 @@ GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 # Default: the local MLX model on this machine (local_llm/). Hosted providers are used only
 # when chosen explicitly (LLM_PROVIDER, or the per-request model choice in the UI).
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "local").strip().lower()
+# A hosted deployment has no local model server; "false" removes that choice from the interface.
+LOCAL_LLM_ENABLED = os.getenv("LOCAL_LLM_ENABLED", "true").strip().lower() == "true"
 LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "llama-3.1-8b-instruct-mlx").strip()
 LOCAL_LLM_BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://127.0.0.1:8081/v1").strip()
 LOCAL_LLM_TIMEOUT_SECONDS = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "300"))
@@ -173,8 +175,13 @@ def validate_provider_activation() -> None:
 
 
 def validate_production_security() -> None:
-    """Refuse to boot production with development credentials or token secrets."""
-    if APP_ENV not in {"production", "prod"}:
+    """Refuse to boot a public deployment with development credentials or token secrets.
+
+    ``staging`` is a public test site with one worker: the same rules apply, but limits kept in
+    that worker's memory are enough, so shared Redis is required for production only.
+    """
+    production = APP_ENV in {"production", "prod"}
+    if not production and APP_ENV != "staging":
         return
     token_secret = os.getenv("AUTH_TOKEN_SECRET", "")
     abuse_secret = os.getenv("ABUSE_HASH_SECRET", "")
@@ -191,7 +198,7 @@ def validate_production_security() -> None:
         unsafe.append("COURSE_REVIEW_HMAC_SECRET")
     if COURSE_REVIEWS_ENABLED and not COURSE_REVIEWS_RELEASE_APPROVED:
         unsafe.append("COURSE_REVIEWS_RELEASE_APPROVED")
-    if RATE_LIMIT_BACKEND != "redis":
+    if production and RATE_LIMIT_BACKEND != "redis":
         unsafe.append("RATE_LIMIT_BACKEND")
     if RATE_LIMIT_BACKEND == "redis" and not RATE_LIMIT_REDIS_URL:
         unsafe.append("RATE_LIMIT_REDIS_URL")

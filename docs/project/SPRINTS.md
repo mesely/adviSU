@@ -34,17 +34,16 @@ Notes:
    [DECISIONS.md](DECISIONS.md).
 3. **Retro (10 min):** one thing to keep, one to change. Write it at the bottom of this file.
 4. **Planning (15 min):** on `/scrum`, pick the next sprint's tasks and set owners; hand the `iteration` tasks to
-   Claude in order (one task = one PR into `dev`).
+   Claude in order (one at a time, committed to `dev`).
 
 ## Giving a task to Claude
 
 Open a Claude session on a fresh checkout and say:
 
-> Read CLAUDE.md and docs/project/README.md. Work on task C-101 from data/project/board.json on the `claude` branch.
-> Stop when the task's "done when" is met, open a PR into `dev`, and do not start the next task.
+> Read CLAUDE.md and docs/project/README.md. Work on task C-101 from data/project/board.json on branch `dev`.
+> Stop when the task's "done when" is met, commit and push to `dev`, and do not start the next task.
 
-Claude must not take `decision` tasks, merge its own PRs, or push to `main`, `llama` or `dev`
-directly.
+Claude must not take `decision` tasks or push to `main` or `llama`.
 
 ## Retro log
 

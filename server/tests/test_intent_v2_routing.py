@@ -408,3 +408,15 @@ def test_ask_passes_the_unaugmented_question_to_the_lab_retriever(monkeypatch, m
         assert seen["query"] == question
     else:
         assert seen["query"].startswith(question) and seen["query"] != question
+
+
+def test_light_classifier_needs_no_encoder(monkeypatch):
+    """Small instances load server/models/intent_v2_light.*: lexical, no sentence-transformers."""
+    models = Path(intent_detector.__file__).resolve().parents[1] / "models"
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    classifier = intent_detector.IntentV2Classifier(
+        models / "intent_v2_light.joblib", models / "intent_v2_light.json"
+    )
+    assert classifier.enabled
+    decision = classifier.decide("Mezun olmam için kaç kredi kaldı?")
+    assert decision.source == "intent_v2" and decision.intent == intents.GRADUATION_STATUS

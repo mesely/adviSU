@@ -26,7 +26,7 @@ until task D-603 decides otherwise, so agree on who exports: an import overwrite
   writes the decision into [DECISIONS.md](DECISIONS.md).
 - `run` tasks need a human account or machine (Colab, Drive, the Mac, hand grading).
 - A Claude task starts only after the developers move it to `in progress` at sprint planning, and
-  one task is one pull request into `dev`.
+  works on one task at a time.
 - The owner split for Selman/Korhan is a proposal; change it at sprint planning.
 
 Status values: `todo`, `in_progress`, `review`, `blocked`, `done`. Write the reason for `blocked` in
@@ -35,7 +35,7 @@ Points: 1 ≈ half a day, 2 ≈ a day, 3 ≈ two days, 5 ≈ most of a sprint, 8
 
 ## Definition of done (every task)
 
-1. Merged into `dev` through a pull request reviewed by Selman or Korhan.
+1. Pushed to `dev`, and the development site works after the deploy.
 2. `pytest -q` green; `npm test && npm run build` green when `frontend/` changed.
 3. No secrets, tokens, raw provider bodies or student data in the diff or in artifacts.
 4. Docs touched by the change are updated, and so is the task on `/scrum`.

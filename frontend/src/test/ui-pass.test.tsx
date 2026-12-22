@@ -129,7 +129,7 @@ describe("help button", () => {
 describe("sign-in and profile copy", () => {
   it("login shows the plain promise, no stats or course-project footer", () => {
     const { container } = renderApp(<LoginPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hangi dersleri alabileceğini kolayca gör");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Mezuniyete ne kaldığını\s*tam olarak gör\./);
     expect(container.textContent ?? "").not.toMatch(/11 program|müfredat yılı|Ne kaldığını|CS 455/);
     expect(container.querySelector('img[src="/campus/campus-1.jpg"]')).not.toBeNull();
   });

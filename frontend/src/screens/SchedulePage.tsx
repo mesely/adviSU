@@ -734,7 +734,7 @@ export default function SchedulePage() {
             <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b border-border px-4 py-3 sm:px-5">
               <div className="mr-auto min-w-0">
                 <h2 className="truncate text-title">{t("schedule.week")}</h2>
-                <p className="truncate text-caption text-muted-foreground">{t("schedule.weekHint")}</p>
+                <p className="truncate text-caption text-muted-foreground">{t(schedule.items.length ? "schedule.weekHint" : "schedule.emptyBody")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <CreditChip total={creditSummary.total} unknown={creditsReady ? creditSummary.unknown : []} />
@@ -775,7 +775,7 @@ export default function SchedulePage() {
               ) : (
                 <WeekGrid items={schedule.items} conflicts={conflicts} onFocus={focusCourse} onRemove={removeBundle} />
               )}
-              {schedule.items.length === 0 && (
+              {isPhone && schedule.items.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
                   <EmptyState
                     icon={IconCalendar}
@@ -897,13 +897,14 @@ function WeekGrid({
   const times = Array.from({ length: 12 }, (_, index) => GRID_START + index * 60);
   // The grid keeps a minimum height (about 70 px an hour) so a 50-minute class has room for its
   // code, time, section and room on separate lines; it scrolls rather than squeezing them.
+  // An empty week has nothing to squeeze, so the whole day fits the screen.
   return (
     <div className="flex h-full min-h-0 flex-col overflow-auto rounded-xl border border-border bg-card scrollbar-thin">
       <div className="sticky top-0 z-30 grid h-11 w-full min-w-[680px] shrink-0 grid-cols-[64px_repeat(5,minmax(120px,1fr))] border-b border-border bg-muted">
         <div className="sticky left-0 z-20 grid place-items-center border-r border-border bg-muted text-caption font-semibold text-muted-foreground">{t("schedule.time")}</div>
         {weekDays.map((day) => <div key={day.code} className="grid place-items-center border-r border-border px-2 text-center font-display text-sm font-semibold text-foreground last:border-r-0">{day.label}</div>)}
       </div>
-      <div className="grid min-h-[48rem] w-full min-w-[680px] flex-1 grid-cols-[64px_repeat(5,minmax(120px,1fr))]">
+      <div className={`grid ${items.length ? "min-h-[48rem]" : "min-h-[30rem]"} w-full min-w-[680px] flex-1 grid-cols-[64px_repeat(5,minmax(120px,1fr))]`}>
         <div className="sticky left-0 z-20 border-r border-border bg-card">
           {times.map((time, index) => {
             const top = ((time - GRID_START) / GRID_DURATION) * 100;

@@ -17,7 +17,15 @@ Versions are explained in `docs/project/BRANCHING.md`.
 - Removed code that nothing used (20 functions, `modules/pdf_handlers.py`, `server/test.py`, three UI
   components, the Streamlit dev container, an unrelated tutorial PDF and image). Retired logos moved
   from the public site to `docs/brand_archive/`.
-- `render.yaml`: builds the Next.js site, follows `main`; automatic deployment is off.
+- Development site on Render's free plan, `advisu-sabanci-dev.onrender.com`, updated by every push to
+  `dev`. No pull requests any more (`docs/project/BRANCHING.md`).
+- The API fits in 512 MB: compact BM25F postings (identical scores), shared corpus strings, and the
+  embedding model of the legacy store loads only when it is used. New settings `LOCAL_LLM_ENABLED`,
+  `INTENT_BERT_ENABLED` and `APP_ENV=staging`; lexical intent classifier for small instances.
+- Fixed in the Docker image: minor requirements, suggested plans and syllabus facts looked for their data
+  in the wrong folder and answered as if it did not exist.
+- Sign-in page: campus photo, two-line headline and a typed sample question, taken from the previous
+  live site. An empty week on the schedule page shows the grid instead of covering it.
 
 ## v1.0.1 — 21 Dec 2026 (`dev`)
 

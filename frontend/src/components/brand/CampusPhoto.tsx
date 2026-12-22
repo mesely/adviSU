@@ -66,14 +66,16 @@ export default function CampusPhoto({
   alt,
   sources = CAMPUS_PHOTOS,
   eager = false,
+  showCredit = true,
   className,
 }: {
   alt: string;
   sources?: readonly string[];
   eager?: boolean;
+  /** Off only where the page prints `PhotoCredit` itself; the licences require the credit. */
+  showCredit?: boolean;
   className?: string;
 }) {
-  const { t } = useLocale();
   const reduced = usePrefersReducedMotion();
   const [loaded, setLoaded] = useState<string[]>([]);
   const [failed, setFailed] = useState<string[]>([]);
@@ -81,7 +83,6 @@ export default function CampusPhoto({
   // Keep the order of `sources`, whatever order the files arrive in.
   const available = sources.filter((src) => loaded.includes(src));
   const active = available.length ? available[index % available.length] : null;
-  const credit = active ? CAMPUS_CREDITS[active] : undefined;
 
   useEffect(() => {
     if (reduced || available.length < 2) return;
@@ -127,24 +128,35 @@ export default function CampusPhoto({
             </picture>
           );
         })}
-      {credit && (
-        <p
+      {showCredit && active && (
+        <PhotoCredit
           key={active}
-          className="absolute inset-x-0 bottom-0 flex justify-end bg-gradient-to-t from-black/60 to-transparent px-4 pb-2.5 pt-8 text-right text-[0.6875rem] leading-snug text-white/90 [text-shadow:0_1px_2px_rgb(0_0_0/0.55)]"
-        >
-          <span>
-            {t("landing.photoCredit")}:{" "}
-            <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline focus-visible:underline">
-              {credit.author}
-            </a>
-            {" · "}
-            <a href={credit.licenseUrl} target="_blank" rel="noreferrer license" className="underline-offset-2 hover:underline focus-visible:underline">
-              {credit.license}
-            </a>
-            {" · Wikimedia Commons"}
-          </span>
-        </p>
+          src={active}
+          className="absolute inset-x-0 bottom-0 flex justify-end bg-gradient-to-t from-black/60 to-transparent px-4 pb-2.5 pt-8 text-right text-white/90 [text-shadow:0_1px_2px_rgb(0_0_0/0.55)]"
+        />
       )}
     </div>
+  );
+}
+
+/** Author, licence and source of a campus photo, as its CC BY-SA licence asks. */
+export function PhotoCredit({ src, className }: { src: string; className?: string }) {
+  const { t } = useLocale();
+  const credit = CAMPUS_CREDITS[src];
+  if (!credit) return null;
+  return (
+    <p className={cn("text-[0.6875rem] leading-snug", className)}>
+      <span>
+        {t("landing.photoCredit")}:{" "}
+        <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline focus-visible:underline">
+          {credit.author}
+        </a>
+        {" · "}
+        <a href={credit.licenseUrl} target="_blank" rel="noreferrer license" className="underline-offset-2 hover:underline focus-visible:underline">
+          {credit.license}
+        </a>
+        {" · Wikimedia Commons"}
+      </span>
+    </p>
   );
 }

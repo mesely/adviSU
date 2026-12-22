@@ -39,6 +39,32 @@ def test_production_configuration_rejects_default_credentials(monkeypatch):
         config.validate_production_security()
 
 
+def _strong_credentials(monkeypatch):
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "a-generated-admin-password")
+    monkeypatch.setattr(config, "STUDENT_PASSWORD", "a-generated-student-password")
+    monkeypatch.setattr(config, "COURSE_REVIEWS_ENABLED", False)
+    monkeypatch.setattr(config, "RATE_LIMIT_BACKEND", "memory")
+    monkeypatch.setenv("AUTH_TOKEN_SECRET", "t" * 40)
+    monkeypatch.setenv("ABUSE_HASH_SECRET", "h" * 40)
+
+
+def test_staging_rejects_default_credentials_too(monkeypatch):
+    _strong_credentials(monkeypatch)
+    monkeypatch.setattr(config, "APP_ENV", "staging")
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "admin")
+    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD"):
+        config.validate_production_security()
+
+
+def test_only_production_requires_shared_redis(monkeypatch):
+    _strong_credentials(monkeypatch)
+    monkeypatch.setattr(config, "APP_ENV", "staging")
+    config.validate_production_security()
+    monkeypatch.setattr(config, "APP_ENV", "production")
+    with pytest.raises(RuntimeError, match="RATE_LIMIT_BACKEND"):
+        config.validate_production_security()
+
+
 def test_openrouter_requires_explicit_experimental_flag(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "openrouter")
     monkeypatch.setattr(config, "APP_ENV", "development")

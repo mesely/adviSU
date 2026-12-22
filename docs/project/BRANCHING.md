@@ -1,47 +1,22 @@
 # Branches, versions and how to push
 
-The repository keeps exactly six branches. Anything else is deleted after it is merged.
+Three branches matter. There are no pull requests (decision P-07).
 
-| Branch | What it holds | Who pushes | Merges into |
-|---|---|---|---|
-| `main` | The working release. Today: **v1.0.0**, Llama 3.1 8B Instruct (local, MLX 3-bit) by default and Groq `openai/gpt-oss-120b` when chosen. Must always run. | Nobody directly; only a release PR from `dev` | — |
-| `llama` | Frozen copy of the last Llama-only release (v1.0.0). The fallback if a Bilge release has to be rolled back, and the reference for comparisons. | Nobody (hotfixes for v1.0.x only, then merge to `main`) | `main` (hotfix only) |
-| `dev` | Integration branch: the plan, backlog, notes and every finished task. Version `1.0.x` until the Bilge MVP. | Nobody directly; PRs from personal branches | `main` at a release |
-| `selman` | Selman's work | Selman | `dev` via PR |
-| `korhan` | Korhan's work | Korhan | `dev` via PR |
-| `claude` | Work done by Claude agents | Claude agents | `dev` via PR (reviewed by Selman or Korhan) |
+| Branch | What it holds | Who pushes |
+|---|---|---|
+| `dev` | Daily work: code, plan, board and notes. Every push deploys <https://advisu-sabanci-dev.onrender.com>, so it must always run. | Selman, Korhan and Claude, directly |
+| `main` | The released version. Today **v1.0.0**: Llama 3.1 8B Instruct (local, MLX 3-bit) by default, Groq `openai/gpt-oss-120b` when chosen. | A developer, by merging `dev` at a release |
+| `llama` | Frozen copy of v1.0.0: the fallback if a Bilge release has to be rolled back, and the reference for comparisons. | Nobody |
 
-```mermaid
-gitGraph
-  commit id: "v1.0.0 (Llama + Groq)" tag: "v1.0.0"
-  branch llama
-  checkout main
-  branch dev
-  commit id: "plan, backlog, notes" tag: "v1.0.1"
-  branch claude
-  commit id: "C-101 ..."
-  checkout dev
-  merge claude
-  branch selman
-  commit id: "decision D-01"
-  checkout dev
-  merge selman
-  branch korhan
-  commit id: "decision D-04"
-  checkout dev
-  merge korhan
-  checkout main
-  merge dev id: "Bilge MVP" tag: "v1.1.0"
-```
+`selman`, `korhan` and `claude` still exist and are optional: use one to keep unfinished work off
+`dev`, then merge it into `dev` yourself.
 
 ## Why this layout
 
-- `main` stays deployable: the README, screenshots and the Render config describe what `main` runs.
-  Planning documents live on `dev` so they never confuse a user of the product.
-- `llama` makes the v1.0 baseline one checkout away. The Bilge evaluation compares against it, and
-  a bad v1.1 can be rolled back by resetting `main` to it (with a PR, never a force push).
-- Personal branches keep each person's (and Claude's) work reviewable; `dev` only receives reviewed
-  pull requests.
+- One place for current work: nobody has to ask which branch is up to date.
+- The development site always shows what is in `dev`, so a change can be looked at minutes after a
+  push.
+- `llama` makes the v1.0 baseline one checkout away.
 
 ## Versions
 
@@ -53,7 +28,7 @@ gitGraph
 | **v1.1.0** | **Bilge MVP**: `adviSU-Bilge-9B-TR` selectable, evaluated, license notice shown |
 | v1.2.0 | Next.js web app, `/documentation`, cleanup, DPO if needed |
 
-The current version is in the `VERSION` file (on `dev` and the personal branches; `main` gets it
+The current version is in the `VERSION` file (on `dev`; `main` gets it
 with v1.1.0, until then its version is the tag `v1.0.0`). `CHANGELOG.md` on `dev` records what each
 tag contains. Tag with `git tag -a vX.Y.Z -m "..."` and push with `git push origin vX.Y.Z`.
 
@@ -62,32 +37,29 @@ tag contains. Tag with `git tag -a vX.Y.Z -m "..."` and push with `git push orig
 ```bash
 # first time
 git clone https://github.com/mesely/adviSU.git && cd adviSU
-git checkout korhan            # or selman / claude
+git checkout dev
 
-# start a task: bring your branch up to date with dev
-git fetch origin
-git merge origin/dev           # or: git rebase origin/dev (only on your own branch)
+# start: get the latest work
+git pull --rebase
 
-# work, then push to your own branch
-git add -p && git commit -m "Build the RAFT question pool from official records"
-git push origin korhan
-
-# open a pull request: korhan -> dev (GitHub web UI), one task per PR, task id in the title
+# finish: run the checks, commit with the task id, push
+make test
+git add -p && git commit -m "C-101 Build the RAFT question pool from official records"
+git pull --rebase && git push
 ```
 
 Rules:
 
-- Never push to `main`, `llama` or `dev` directly; never force-push a shared branch.
-- Commit messages describe the behavior that changed (see `CLAUDE.md` §9).
-- Release: PR `dev -> main`, both developers approve, tag on `main`, update `CHANGELOG.md`.
-- Suggested GitHub settings (Settings → Branches → rulesets): require a PR and one approval for
-  `main` and `dev`; block force pushes and deletion for `main`, `llama` and `dev`.
+- Run `make test` before pushing to `dev`; a broken push breaks the development site.
+- Small commits, one task at a time, task id in the message (see `CLAUDE.md` section 9 for wording).
+- Never force-push `dev`, `main` or `llama`.
+- Release: merge `dev` into `main`, tag on `main`, update `CHANGELOG.md`.
 
 ## Note on `main` vs `llama`
 
 They hold the same code. `main` has one extra commit: a three-line note at the top of `CLAUDE.md`
 that sends developers and agents to `dev`, because GitHub shows `main` by default. That commit was
-made during setup (21 Dec 2026); from now on `main` changes only through release PRs.
+made during setup (21 Dec 2026); from now on `main` changes only at a release.
 
 ## Removed branches
 

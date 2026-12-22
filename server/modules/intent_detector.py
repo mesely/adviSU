@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from modules import intents
+from modules.config import PROJECT_ROOT
 
 
 DEFAULT_MODEL_PATH = Path(
@@ -16,7 +17,6 @@ DEFAULT_MODEL_PATH = Path(
         Path(__file__).resolve().parents[1] / "chroma_store" / "intent_model.pkl",
     )
 )
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_SELECTION_PATH = Path(
     os.getenv(
         "INTENT_MODEL_SELECTION_PATH",
@@ -102,7 +102,8 @@ class BenchmarkSelectedIntentDetector:
         self.baseline = IntentDetector()
         self._bert_encoder = None
         self._bert_bundle = None
-        self.bert_enabled = self._selection_approved()
+        # INTENT_BERT_ENABLED=0 keeps the encoder (about 1 GB) out of small instances.
+        self.bert_enabled = os.getenv("INTENT_BERT_ENABLED", "1") != "0" and self._selection_approved()
 
     def _selection_approved(self) -> bool:
         if not MODEL_SELECTION_PATH.exists() or not BERT_CLASSIFIER_PATH.exists():
