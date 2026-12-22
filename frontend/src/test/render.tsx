@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { setRoute } from "./navigation";
 
 interface Options {
   route?: string;
@@ -20,13 +20,12 @@ export function renderApp(ui: ReactElement, { route = "/", role = null, locale =
       JSON.stringify({ username: role, role, accessToken: "test-token", expiresAt: Date.now() / 1000 + 3600 }),
     );
   }
+  setRoute(route);
   return render(
-    <MemoryRouter initialEntries={[route]}>
-      <LocaleProvider>
-        <ThemeProvider>
-          <AuthProvider>{ui}</AuthProvider>
-        </ThemeProvider>
-      </LocaleProvider>
-    </MemoryRouter>,
+    <LocaleProvider>
+      <ThemeProvider>
+        <AuthProvider>{ui}</AuthProvider>
+      </ThemeProvider>
+    </LocaleProvider>,
   );
 }

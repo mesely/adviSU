@@ -51,7 +51,7 @@ local_llm/advisuctl.sh stop
 local_llm/advisuctl.sh uninstall
 ```
 
-Site: <http://127.0.0.1:5173> (production build served by `vite preview`; rebuild with
+Site: <http://127.0.0.1:5173> (production build in `frontend/out`; rebuild with
 `cd frontend && npm run build`, then `advisuctl.sh restart web`). Logs: `~/advisu-runtime/logs/`.
 MongoDB 7 runs natively (`brew install mongodb-community@7.0`) with data in
 `~/advisu-runtime/mongo-data`; the compose `mongo` service is an alternative when Docker is running.

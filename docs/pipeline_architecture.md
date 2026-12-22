@@ -371,7 +371,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   subgraph HOST["Developer host (Apple M2, 8 GB) or container"]
-    FE["Vite dev server / nginx static build<br/>React web client"]
+    FE["Next.js dev server / nginx static export<br/>web client"]
     MO["Flutter client (iOS / Android)"]
     API["FastAPI (uvicorn), server/main.py"]
     subgraph MODELS["Models loaded in the API process"]
@@ -400,7 +400,7 @@ flowchart TB
 | Provider | Groq via `llm_providers` | n/a | `provider_unavailable` / `rate_limited` |
 
 Model sizes are parameter-count estimates, not measured resident memory. On an 8 GB host the
-three encoders, the BM25F index, the Vite server, MongoDB and an IDE leave little headroom; this
+three encoders, the BM25F index, the web dev server, MongoDB and an IDE leave little headroom; this
 host crashed once under parallel benchmark jobs, which is why heavy work is serialized
 (`heavy.sh` lock) and why bge-reranker-v2-m3 / bge-m3 / e5-base dense were not run.
 

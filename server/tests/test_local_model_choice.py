@@ -11,11 +11,18 @@ from modules.llm_providers import (
 )
 
 
-def test_local_provider_needs_no_key_and_must_stay_on_loopback():
+def test_local_provider_needs_no_key_and_must_stay_on_this_computer():
     settings = ProviderSettings(provider="local", fallback_provider="groq", groq_api_key="x").validated()
     assert settings.provider_order == ("local",)  # never falls back to a hosted model
-    with pytest.raises(ProviderConfigurationError):
-        ProviderSettings(provider="local", local_base_url="https://example.com/v1").validated()
+    docker = "http://host.docker.internal:8081/v1"  # the same computer, seen from a container
+    assert ProviderSettings(provider="local", local_base_url=docker).validated().local_base_url == docker
+    for elsewhere in (
+        "https://example.com/v1",
+        "http://192.168.1.20:8081/v1",
+        "http://host.docker.internal.example.com/v1",
+    ):
+        with pytest.raises(ProviderConfigurationError):
+            ProviderSettings(provider="local", local_base_url=elsewhere).validated()
 
 
 def test_explicit_choice_carries_no_fallback(monkeypatch):

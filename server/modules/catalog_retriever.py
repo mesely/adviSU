@@ -455,10 +455,6 @@ def _exact_get(vectorstore: Any, where: dict[str, Any], limit: int) -> list[Docu
 def _lexical_rank(query: str, documents: Iterable[Document]) -> list[Document]:
     q = query.lower()
     terms = set(re.findall(r"[a-zA-Z0-9]+", q))
-    course_ids = _extract_course_ids(query)
-    term_codes = set(_extract_term_codes(query))
-    programs = set(_extract_programs(query))
-    requirement_types = set(_extract_requirement_types(query))
 
     def score(doc: Document) -> float:
         metadata = doc.metadata or {}

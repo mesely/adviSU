@@ -1,4 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useBrowserState, useHydrated } from "@/hooks/hydrated";
 import { getStoredLocale, translate, type Locale, type TranslationKey } from "@/localization/resources";
 
 interface LocaleContextValue {
@@ -11,17 +14,19 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>(getStoredLocale);
+  const hydrated = useHydrated();
+  const [locale, setLocale] = useBrowserState<Locale>(getStoredLocale, "tr");
   useEffect(() => {
+    if (!hydrated) return;
     localStorage.setItem("advisu-locale", locale);
     document.documentElement.lang = locale;
-  }, [locale]);
+  }, [hydrated, locale]);
   const value = useMemo<LocaleContextValue>(() => ({
     locale,
     setLocale,
-    toggleLocale: () => setLocale((current) => current === "tr" ? "en" : "tr"),
+    toggleLocale: () => setLocale(locale === "tr" ? "en" : "tr"),
     t: (key, values) => translate(locale, key, values),
-  }), [locale]);
+  }), [locale, setLocale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 

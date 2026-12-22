@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useId, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 

@@ -1,0 +1,816 @@
+{
+  "sprints": [
+    {
+      "id": "S0",
+      "name": "Sprint 0",
+      "goal": "Setup: branches, docs, board, Next.js, Docker",
+      "release": "v1.0.1",
+      "start": "2026-12-21",
+      "end": "2026-12-24"
+    },
+    {
+      "id": "S1",
+      "name": "Sprint 1",
+      "goal": "RAFT dataset v0 + Colab smoke run; gate G-1 (architecture C or A)",
+      "release": "v1.0.2",
+      "start": "2026-12-25",
+      "end": "2027-01-01"
+    },
+    {
+      "id": "S2",
+      "name": "Sprint 2",
+      "goal": "Trained adviSU-Bilge-9B-TR served locally through local-bilge",
+      "release": "v1.0.3",
+      "start": "2027-01-01",
+      "end": "2027-01-08"
+    },
+    {
+      "id": "S3",
+      "name": "Sprint 3",
+      "goal": "Preregistered test read once, UI + license notice, release v1.1.0",
+      "release": "v1.1.0",
+      "start": "2027-01-08",
+      "end": "2027-01-15"
+    },
+    {
+      "id": "S4",
+      "name": "Sprint 4",
+      "goal": "Buffer week 1 (slip from S1-S3); otherwise cleanup",
+      "release": "",
+      "start": "2027-01-15",
+      "end": "2027-01-22"
+    },
+    {
+      "id": "S5",
+      "name": "Sprint 5",
+      "goal": "Buffer week 2; hard deadline for v1.1.0 is 31 Jan 2027",
+      "release": "",
+      "start": "2027-01-22",
+      "end": "2027-01-29"
+    },
+    {
+      "id": "v1.2",
+      "name": "v1.2",
+      "goal": "Documentation page, comment and log convention, DPO if needed",
+      "release": "v1.2.0",
+      "start": "2027-02-01",
+      "end": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "S0-01",
+      "title": "Branch model: main, llama, dev, selman, korhan, claude; tags v1.0.0, v1.0.1",
+      "description": "",
+      "done_when": "Branches and tags exist on GitHub; BRANCHING.md explains them",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "done",
+      "owners": [
+        "claude"
+      ],
+      "points": 1,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "S0-02",
+      "title": "Project docs: CLAUDE.md section 0, DEVELOPERS.md, roadmap, backlog, sprints, decisions, Colab and Drive guides",
+      "description": "",
+      "done_when": "A new agent can continue from CLAUDE.md alone",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "done",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "S0-03",
+      "title": "Course handbook notes (LLM, NLP, ML, DB, DL, NetSci, SE) under docs/handbook",
+      "description": "",
+      "done_when": "All 7 courses present with figures; index README",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "done",
+      "owners": [
+        "claude"
+      ],
+      "points": 1,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "S0-04",
+      "title": "Upload Bilge weights + handbook + plan docs to Drive folder adviSU-bilge/",
+      "description": "Needed: Selman signs in to Google Drive for desktop\n\ncopied 21 Dec (70.3 GB models + 1.33 GB handbook, 0 failures); uploaded 15:12-15:31 at 50-85 MB/s, no errors in the client log",
+      "done_when": "Drive folder matches DRIVE.md layout; sizes verified",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "done",
+      "owners": [
+        "claude",
+        "selman"
+      ],
+      "points": 2,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "D-01",
+      "title": "Decide the teacher model for synthetic answers (must not be Llama-licensed; candidate: gpt-oss-120b via the existing Groq adapter, Apache-2.0)",
+      "description": "Options with licenses, limits and costs: docs/project/decision_brief_D01_D03.md, section 1.",
+      "done_when": "DECISIONS.md entry with license + provider terms checked",
+      "epic": "E1 Data",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman"
+      ],
+      "points": 2,
+      "sprint": "S1",
+      "depends_on": []
+    },
+    {
+      "id": "D-02",
+      "title": "Decide the general Turkish instruct mix (datasets, licenses, size 10-20k)",
+      "description": "",
+      "done_when": "DECISIONS.md entry; every dataset license verified",
+      "epic": "E1 Data",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "korhan"
+      ],
+      "points": 2,
+      "sprint": "S1",
+      "depends_on": []
+    },
+    {
+      "id": "D-03",
+      "title": "Decide the exact ChatML template and system prompt used in training AND serving",
+      "description": "Draft template and prompt texts: docs/project/decision_brief_D01_D03.md, section 2.",
+      "done_when": "Template string frozen in DECISIONS.md and in training/bilge/chat_template.py",
+      "epic": "E1 Data",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman"
+      ],
+      "points": 1,
+      "sprint": "S1",
+      "depends_on": []
+    },
+    {
+      "id": "D-04",
+      "title": "Decide question-pool families and the contamination rule (training families disjoint from every frozen test split)",
+      "description": "",
+      "done_when": "DECISIONS.md entry; list of excluded benchmark files",
+      "epic": "E4 Eval",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "korhan"
+      ],
+      "points": 2,
+      "sprint": "S1",
+      "depends_on": []
+    },
+    {
+      "id": "D-05",
+      "title": "Write the v1.1 generation preregistration (metrics, thresholds, judge family, test split read once)",
+      "description": "",
+      "done_when": "docs/bilge_v11_preregistration.md committed before any full training run",
+      "epic": "E4 Eval",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "korhan"
+      ],
+      "points": 3,
+      "sprint": "S1",
+      "depends_on": [
+        "D-04"
+      ]
+    },
+    {
+      "id": "C-101",
+      "title": "Question pool builder: templates + paraphrases from data/ (requirements, syllabi, minors, suggested plans), excluding benchmark families",
+      "description": "",
+      "done_when": "training/bilge/build_questions.py; >= 6k questions; unit tests; family ids recorded",
+      "epic": "E1 Data",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S1",
+      "depends_on": [
+        "D-04"
+      ]
+    },
+    {
+      "id": "C-102",
+      "title": "RAFT assembler: retrieval v4 top-10 -> oracle + 3-4 distractors, shuffled positions, ~15% no-oracle abstention rows",
+      "description": "",
+      "done_when": "training/bilge/build_raft.py; stats printed; tests",
+      "epic": "E1 Data",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S1",
+      "depends_on": [
+        "C-101"
+      ]
+    },
+    {
+      "id": "C-103",
+      "title": "Teacher answer generation through the existing provider adapter, with backoff and a resumable JSONL cache",
+      "description": "",
+      "done_when": "Resumable run; no raw secrets in artifacts",
+      "epic": "E1 Data",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S1",
+      "depends_on": [
+        "D-01",
+        "C-102"
+      ]
+    },
+    {
+      "id": "C-104",
+      "title": "Filter: claim_coverage v2 + language match + citation format; drop failures",
+      "description": "",
+      "done_when": "Filter report (kept/dropped by reason)",
+      "epic": "E1 Data",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S1",
+      "depends_on": [
+        "C-103"
+      ]
+    },
+    {
+      "id": "C-105",
+      "title": "Format to ChatML with assistant-only labels; mix with general TR set; dataset card; upload to Drive datasets/raft_v0/",
+      "description": "",
+      "done_when": "raft_v0 on Drive; 50-row sample committed; card lists sources and licenses",
+      "epic": "E1 Data",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S1",
+      "depends_on": [
+        "D-02",
+        "D-03",
+        "C-104"
+      ]
+    },
+    {
+      "id": "C-106",
+      "title": "Colab notebook training/colab/bilge_sft.ipynb: Drive mount, HF_TOKEN secret, NF4 QLoRA, TRL SFTTrainer, checkpoints to Drive, resume",
+      "description": "",
+      "done_when": "Notebook runs top to bottom on a 200-row toy set",
+      "epic": "E2 Training",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S1",
+      "depends_on": [
+        "D-03"
+      ]
+    },
+    {
+      "id": "S-107",
+      "title": "Smoke run on A100: 500 rows, ~200 steps; record compute-unit cost per hour",
+      "description": "",
+      "done_when": "Loss falls; checkpoint on Drive; CU/h written to COLAB.md",
+      "epic": "E2 Training",
+      "type": "run",
+      "status": "todo",
+      "owners": [
+        "selman"
+      ],
+      "points": 1,
+      "sprint": "S1",
+      "depends_on": [
+        "C-105",
+        "C-106"
+      ]
+    },
+    {
+      "id": "G-1",
+      "title": "Gate A/C: if raft_v0 has < 1,500 clean rows by 1 Jan, switch the MVP to architecture A (general SFT + plain RAG answers)",
+      "description": "",
+      "done_when": "Decision recorded in DECISIONS.md",
+      "epic": "Gate",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 0,
+      "sprint": "S1",
+      "depends_on": [
+        "C-105"
+      ]
+    },
+    {
+      "id": "C-201",
+      "title": "Config grid for full SFT (3 runs: LoRA r 16/32, lr, epochs) and a run log",
+      "description": "",
+      "done_when": "training/bilge/configs/*.yaml; run log template",
+      "epic": "E2 Training",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S2",
+      "depends_on": [
+        "S-107"
+      ]
+    },
+    {
+      "id": "S-202",
+      "title": "Run the 3 full SFT runs on Colab A100",
+      "description": "",
+      "done_when": "3 adapters on Drive checkpoints/",
+      "epic": "E2 Training",
+      "type": "run",
+      "status": "todo",
+      "owners": [
+        "selman"
+      ],
+      "points": 2,
+      "sprint": "S2",
+      "depends_on": [
+        "C-201"
+      ]
+    },
+    {
+      "id": "C-203",
+      "title": "Dev evaluation script for Colab: acceptable proxy, faithful (claim_coverage), language match, TR-MMLU 500-question sample vs base",
+      "description": "",
+      "done_when": "Same script scores base, Llama outputs and each adapter on the dev split only",
+      "epic": "E4 Eval",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S2",
+      "depends_on": [
+        "D-05"
+      ]
+    },
+    {
+      "id": "D-06",
+      "title": "Pick the winning config on dev (never on test)",
+      "description": "",
+      "done_when": "DECISIONS.md entry with dev numbers",
+      "epic": "E2 Training",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S2",
+      "depends_on": [
+        "S-202",
+        "C-203"
+      ]
+    },
+    {
+      "id": "C-204",
+      "title": "Merge LoRA -> bf16 on Colab; Mac: stream_quantize.py to MLX 3-bit; model named adviSU-Bilge-9B-TR",
+      "description": "",
+      "done_when": "MLX folder loads in local_llm/mlx_server.py",
+      "epic": "E3 Serving",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude",
+        "selman"
+      ],
+      "points": 2,
+      "sprint": "S2",
+      "depends_on": [
+        "D-06"
+      ]
+    },
+    {
+      "id": "C-205",
+      "title": "local-bilge provider: adapter entry, model_choice entry, ChatML prompt; one pooled httpx.Client per adapter (fixes per-request clients)",
+      "description": "",
+      "done_when": "Tests for the adapter and pooling; full pytest green",
+      "epic": "E3 Serving",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S2",
+      "depends_on": [
+        "D-03"
+      ]
+    },
+    {
+      "id": "K-206",
+      "title": "Memory check on the 8 GB Mac with memguard.sh (API + MLX Bilge)",
+      "description": "",
+      "done_when": "Peak memory recorded; D-07 opened if it does not fit",
+      "epic": "E3 Serving",
+      "type": "run",
+      "status": "todo",
+      "owners": [
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S2",
+      "depends_on": [
+        "C-204"
+      ]
+    },
+    {
+      "id": "D-07",
+      "title": "If it does not fit: 2.5-bit / mixed precision vs turning off intent e5-base during eval",
+      "description": "",
+      "done_when": "DECISIONS.md entry",
+      "epic": "E3 Serving",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S2",
+      "depends_on": [
+        "K-206"
+      ]
+    },
+    {
+      "id": "C-207",
+      "title": "Model card, LICENSE/NOTICE for the derived model, 'Built with Bilge' text ready",
+      "description": "",
+      "done_when": "docs/model_card_adviSU-Bilge-9B-TR.md",
+      "epic": "E5 Release",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 1,
+      "sprint": "S2",
+      "depends_on": [
+        "D-06"
+      ]
+    },
+    {
+      "id": "C-301",
+      "title": "Run the preregistered test once (generation test + Ragas, judge from another family) for Bilge and Llama",
+      "description": "",
+      "done_when": "Run manifest bound to a clean commit; outputs redacted",
+      "epic": "E4 Eval",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S3",
+      "depends_on": [
+        "D-05",
+        "C-204",
+        "C-205"
+      ]
+    },
+    {
+      "id": "H-302",
+      "title": "Hand-grade the test answers (acceptable / faithful), blind to the model",
+      "description": "",
+      "done_when": "Grades file + agreement (kappa)",
+      "epic": "E4 Eval",
+      "type": "run",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 2,
+      "sprint": "S3",
+      "depends_on": [
+        "C-301"
+      ]
+    },
+    {
+      "id": "C-303",
+      "title": "UI: 'adviSU-Bilge (local)' in the model picker; About page + README 'Built with Bilge' + https://bilge.gov.tr/license",
+      "description": "",
+      "done_when": "Frontend tests + build green; license notice visible",
+      "epic": "E5 Release",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S3",
+      "depends_on": [
+        "C-205"
+      ]
+    },
+    {
+      "id": "C-304",
+      "title": "Report docs/bilge_generation_202701.md; update evaluation_summary and the CLAUDE.md baseline",
+      "description": "",
+      "done_when": "Numbers with CIs; decision rule applied as written",
+      "epic": "E5 Release",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 2,
+      "sprint": "S3",
+      "depends_on": [
+        "H-302"
+      ]
+    },
+    {
+      "id": "D-08",
+      "title": "Release decision: Bilge as default local model or opt-in (default only if acceptable >= 0.80 and faithful >= 0.80)",
+      "description": "",
+      "done_when": "DECISIONS.md entry",
+      "epic": "E5 Release",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S3",
+      "depends_on": [
+        "C-304"
+      ]
+    },
+    {
+      "id": "C-305",
+      "title": "Release v1.1.0: PR dev -> main, tag v1.1.0, CHANGELOG; llama stays at v1.0.0",
+      "description": "",
+      "done_when": "Tag on GitHub; main runs",
+      "epic": "E5 Release",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 1,
+      "sprint": "S3",
+      "depends_on": [
+        "D-08"
+      ]
+    },
+    {
+      "id": "B-401",
+      "title": "Absorb any slip from S1-S3; hard deadline: v1.1.0 released before 1 Feb 2027",
+      "description": "",
+      "done_when": "v1.1.0 tagged",
+      "epic": "Buffer",
+      "type": "buffer",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan",
+        "claude"
+      ],
+      "points": 0,
+      "sprint": "S4",
+      "depends_on": []
+    },
+    {
+      "id": "C-402",
+      "title": "Dead-code audit with vulture + coverage + grep; deletion list for approval (only if MVP is out)",
+      "description": "Ran early because Selman asked for a clean base on 22 Dec 2026. What was removed: CHANGELOG.md, Unreleased, and the diff of the pull request. Kept because still used: the old intent model (fallback). Left for a decision by its owners: demo_senaryo.md, report/.",
+      "done_when": "List reviewed by Selman + Korhan before any delete",
+      "epic": "E6 Cleanup",
+      "type": "iteration",
+      "status": "review",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "C-403",
+      "title": "Split server/main.py (5,211 lines) into APIRouter modules, same behavior",
+      "description": "New routers live in server/routes/; scrum.py is the example to follow.",
+      "done_when": "Full pytest green; no route change",
+      "epic": "E6 Cleanup",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 5,
+      "sprint": "S4",
+      "depends_on": [
+        "C-402"
+      ]
+    },
+    {
+      "id": "D-404",
+      "title": "Decide whether the sync pymongo client is still needed next to motor",
+      "description": "",
+      "done_when": "DECISIONS.md entry",
+      "epic": "E6 Cleanup",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S4",
+      "depends_on": []
+    },
+    {
+      "id": "D-501",
+      "title": "Decide the scope of 'everything to Next.js': web only, or also replace the Flutter app",
+      "description": "Decided by Selman on 22 Dec 2026: the web app moves to Next.js, the mobile app stays in Flutter (DECISIONS.md, P-06).",
+      "done_when": "DECISIONS.md entry",
+      "epic": "E7 Next.js",
+      "type": "decision",
+      "status": "done",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "C-502",
+      "title": "Migrate the web app from Vite + react-router to Next.js App Router (static export for Render)",
+      "description": "Static export: nginx serves plain files, no Node process in production.",
+      "done_when": "All web tests ported and green; same routes",
+      "epic": "E7 Next.js",
+      "type": "iteration",
+      "status": "review",
+      "owners": [
+        "claude"
+      ],
+      "points": 8,
+      "sprint": "S0",
+      "depends_on": [
+        "D-501"
+      ]
+    },
+    {
+      "id": "C-503",
+      "title": "/documentation page rendered from docs/dev/*.md; fold the /dev page into it",
+      "description": "",
+      "done_when": "One developer page; /dev redirects",
+      "epic": "E7 Next.js",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "v1.2",
+      "depends_on": [
+        "C-502"
+      ]
+    },
+    {
+      "id": "C-504",
+      "title": "Comment + logging convention across the codebase (module header What/Used by/Notes; [module] event key=value; ADVISU_DEBUG)",
+      "description": "",
+      "done_when": "Convention in DEVELOPERS.md; lint check",
+      "epic": "E6 Cleanup",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "v1.2",
+      "depends_on": [
+        "C-403"
+      ]
+    },
+    {
+      "id": "C-505",
+      "title": "Architecture B: DPO on top of the SFT model if faithful < 0.80 (pairs labelled by claim_coverage)",
+      "description": "",
+      "done_when": "Separate prereg; dev-only selection",
+      "epic": "E8 Alignment",
+      "type": "iteration",
+      "status": "todo",
+      "owners": [
+        "claude"
+      ],
+      "points": 5,
+      "sprint": "v1.2",
+      "depends_on": [
+        "D-08"
+      ]
+    },
+    {
+      "id": "C-601",
+      "title": "Sprint board at /scrum: sprints with dates, backlog, owners, and the architecture and technology guide",
+      "description": "",
+      "done_when": "Developers can add, assign, move and edit tasks and sprints; API tests and web tests green",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "review",
+      "owners": [
+        "claude"
+      ],
+      "points": 5,
+      "sprint": "S0",
+      "depends_on": []
+    },
+    {
+      "id": "C-602",
+      "title": "Docker for every developer workflow: API, web, database, tests, Flutter checks",
+      "description": "The local MLX model is the exception: it needs the Mac GPU, which containers cannot reach.",
+      "done_when": "A new developer needs only Docker, make and a .env file",
+      "epic": "E0 Setup",
+      "type": "iteration",
+      "status": "review",
+      "owners": [
+        "claude"
+      ],
+      "points": 3,
+      "sprint": "S0",
+      "depends_on": [
+        "C-502"
+      ]
+    },
+    {
+      "id": "D-603",
+      "title": "Decide where the shared board database lives, so Selman and Korhan see the same board",
+      "description": "Until then each developer has a separate local database, synced through data/project/board.json.",
+      "done_when": "DOCKER_MONGO_URI in both .env files points to one database, or the Git export is agreed as the routine",
+      "epic": "E0 Setup",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": null,
+      "depends_on": []
+    },
+    {
+      "id": "D-604",
+      "title": "Decide how developers sign in to the board (today: the shared admin account)",
+      "description": "Sign-up does not verify that an e-mail address belongs to the person, so an allow-list of addresses alone would be unsafe.",
+      "done_when": "DECISIONS.md entry",
+      "epic": "E0 Setup",
+      "type": "decision",
+      "status": "todo",
+      "owners": [
+        "selman",
+        "korhan"
+      ],
+      "points": 1,
+      "sprint": null,
+      "depends_on": []
+    }
+  ]
+}

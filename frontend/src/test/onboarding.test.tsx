@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import LoginPage from "@/pages/LoginPage";
+import LoginPage from "@/screens/LoginPage";
 import Onboarding from "@/components/chat/Onboarding";
 import ChatInput from "@/components/chat/ChatInput";
 import { renderApp } from "./render";

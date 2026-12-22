@@ -1,4 +1,4 @@
-import type { ReactNode, SVGProps } from "react";
+import type { ReactElement, ReactNode, SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,7 +17,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
   size?: number;
 }
 
-export type IconComponent = ((props: IconProps) => JSX.Element) & { iconName: string };
+export type IconComponent = ((props: IconProps) => ReactElement) & { iconName: string };
 
 function make(name: string, body: ReactNode): IconComponent {
   const Icon = ({ title, size, className, strokeWidth, ...rest }: IconProps) => (

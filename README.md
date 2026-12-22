@@ -174,8 +174,8 @@ Numbers come from the frozen stage reports; every row is linked from the
 | Grounding check (`claim_coverage` v2) | catches **14/14** unsupported answers; false refusals 4/10 |
 | Local generation v2 (8B, MLX 3-bit), test n = 24 | served acceptable **0.708**; target 0.90 not met |
 | Security benchmark v2 / real `/ask/` endpoint | **52/52** / **12/12** |
-| Python test suite | **916 passed** |
-| Web test suite (Vitest) | **130 passed** |
+| Python test suite | **938 passed** |
+| Web test suite (Vitest) | **145 passed** |
 | Flutter test suite | **110 passed** (14 skipped) |
 
 Decision rules for retrieval, reranking and generation were preregistered before the decisive split
@@ -183,7 +183,35 @@ was read; targets that were missed are reported as missed.
 
 ## Running it
 
-### Requirements
+Only Docker Desktop and `make` are needed, with about 10 GB of free disk. Python, Node, MongoDB and the test tools run in containers.
+
+```bash
+make dev           # web on http://localhost:5173, API on http://localhost:8000, MongoDB
+make test          # Python tests, web tests, type check, production build
+make test-mobile   # Flutter analysis and tests (large image the first time)
+make down          # stop; the data stays
+```
+
+The first `make dev` creates `.env` from `.env.example` and builds the images. Edits in `server/` and
+`frontend/` reload by themselves. Local accounts: `student / student` and `admin / admin`; the admin
+also sees the board at `/scrum`. If a port is taken, set `FRONTEND_PORT`, `BACKEND_PORT` or
+`MONGO_PORT` in `.env`.
+
+Three things to know:
+
+- **The local model runs outside Docker.** It needs the Mac's GPU, which containers cannot reach.
+  Start it as described in [`local_llm/README.md`](local_llm/README.md); the API container finds it on
+  port 8081. Without it, everything that is computed in code still answers.
+- **The first question is slow.** The API downloads its language models once (about 1.5 GB) and keeps
+  them in a volume.
+- **Dense retrieval needs its cache.** Run `make retrieval-cache` once, and again after a corpus
+  change. Without it the API logs a warning and searches with BM25F only.
+
+Docker keeps old build layers. When the disk fills up, `docker builder prune` frees them safely.
+
+`make up` runs the production-like stack: built images with nginx in front of the API.
+
+### Without Docker
 
 - Python 3.12, Node.js 22, MongoDB
 - One answer provider: the local MLX model ([`local_llm/README.md`](local_llm/README.md)) or a hosted
@@ -218,7 +246,7 @@ Never commit `.env` or real credentials.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r server/requirements.txt
+.venv/bin/pip install -r server/requirements-dev.txt
 cd server
 ../.venv/bin/uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -229,8 +257,8 @@ Health check: `http://127.0.0.1:8000/test`
 
 ```bash
 cd frontend
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
+npm ci
+npm run dev
 ```
 
 Application: `http://127.0.0.1:5173`
@@ -241,22 +269,11 @@ Application: `http://127.0.0.1:5173`
 and the web build. See [`local_llm/README.md`](local_llm/README.md) for quantization and memory
 limits.
 
-### Docker
-
-```bash
-docker compose up --build
-```
-
 ## Verification
 
+`make test` runs the Python and web tests in Docker. The safety and security benchmarks:
+
 ```bash
-.venv/bin/pytest -q
-
-cd frontend
-npm test
-npm run build
-
-cd ..
 .venv/bin/python server/evaluation/content_safety_benchmark.py
 .venv/bin/python -c 'import json,sys; sys.path.insert(0,"server"); from evaluation.security_benchmark import evaluate; print(json.dumps(evaluate("data/benchmark/security_adversarial_v2.jsonl"), indent=2))'
 ```
@@ -272,7 +289,7 @@ Build and validate the official syllabus corpus (every schedule CRN is accounted
 Rebuild and validate the suggested-program corpus, then reproduce its retrieval benchmark:
 
 ```bash
-.venv/bin/pip install pdfplumber  # only needed to regenerate JSONL from the checked-in PDFs
+# needs server/requirements-dev.txt (pdfplumber)
 .venv/bin/python server/scripts/ingest_suggested_programs.py
 .venv/bin/python server/scripts/validate_suggested_programs.py
 .venv/bin/python server/evaluation/benchmark_suggested_programs.py --build-dataset --run --assert-target 0.90
@@ -300,9 +317,10 @@ User-scoped endpoints require a bearer token and enforce same-user or administra
 ## Repository layout
 
 ```text
-frontend/                         React, Vite, TypeScript, Tailwind web client
+frontend/                         Next.js, TypeScript, Tailwind web client
 mobile/                           Flutter client
 server/main.py                    FastAPI routes and request orchestration
+server/routes/                    newer routers (sprint board) and shared auth checks
 server/modules/                   planners, retrieval, providers, safety, persistence
 server/evaluation/                deterministic and provider evaluation tools
 server/tests/                     unit, integration, endpoint and security tests
@@ -310,6 +328,7 @@ local_llm/                        MLX model server, quantizer, launchd control
 data/degree_requirements/         official program/term requirement corpus
 data/suggested_programs/          official-advisory sample plans, source PDFs and manifest
 data/syllabi/                     official syllabus ledgers, RAG chunks, raw pages and attachments
+data/project/board.json           sprint board, shown and edited at /scrum
 data/benchmark/                   frozen evaluation corpora and manifests
 outputs/                          redacted, checksummed evaluation artifacts
 docs/                             architecture, privacy, evaluation and operations notes

@@ -17,7 +17,7 @@ Flow (driven from main.py via the session working context):
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from modules import pipeline_progress
 

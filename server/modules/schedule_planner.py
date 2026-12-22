@@ -121,10 +121,6 @@ class Section:
                     return True
         return False
 
-    def conflicts_any(self, chosen: list["Section"]) -> bool:
-        return any(self.conflicts_with(c) for c in chosen)
-
-
 @lru_cache(maxsize=4)
 def _sections_by_course(term: str) -> dict[str, list[Section]]:
     path = _schedule_dir() / f"{term}.jsonl"

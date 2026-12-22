@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { LogoMark } from "@/components/brand/Logo";
 import {
   IconArrowRight,
@@ -218,7 +218,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
       {loadFailed && (
         <AssistantTurn>
           <p>{t("onboarding.loadFailed")}</p>
-          <Link to="/profile" className="inline-flex items-center gap-1 text-body-sm font-semibold text-primary-emphasis hover:underline">
+          <Link href="/profile" className="inline-flex items-center gap-1 text-body-sm font-semibold text-primary-emphasis hover:underline">
             {t("chat.openProfile")} <IconArrowRight className="h-3.5 w-3.5" />
           </Link>
         </AssistantTurn>

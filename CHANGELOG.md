@@ -2,6 +2,23 @@
 
 Versions are explained in `docs/project/BRANCHING.md`.
 
+## Unreleased
+
+- Web app moved from Vite and react-router to Next.js 16 (App Router, static export). Same addresses,
+  same design. npm is the only package manager.
+- `/scrum` (also `/backlog`): sprint board for the team with sprints, dates, owners, dependencies and
+  a guide to the architecture and technologies. Admin only. Git copy: `data/project/board.json`,
+  which replaces `docs/project/backlog.csv`.
+- Docker for daily work: `make dev`, `make test`, `make test-mobile`, `make up`. Python packages are
+  pinned to the tested versions.
+- `.env.example` works as it is: demo accounts match the sign-in page, and hosted models are offered
+  only after a key is set. Docker ports are published on this computer only (`BIND_ADDRESS`).
+- The local model address may also be `host.docker.internal`, Docker's name for the same computer.
+- Removed code that nothing used (20 functions, `modules/pdf_handlers.py`, `server/test.py`, three UI
+  components, the Streamlit dev container, an unrelated tutorial PDF and image). Retired logos moved
+  from the public site to `docs/brand_archive/`.
+- `render.yaml`: builds the Next.js site, follows `main`; automatic deployment is off.
+
 ## v1.0.1 — 21 Dec 2026 (`dev`)
 
 Planning release for v1.1 "Bilge". No application code changed.

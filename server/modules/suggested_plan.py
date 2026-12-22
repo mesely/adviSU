@@ -98,11 +98,6 @@ def _rows(program: str, track: str) -> tuple[dict, ...]:
     return tuple(json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
 
 
-def available_tracks(program: str) -> list[str]:
-    folder = DATA_DIR / program
-    return sorted(p.stem for p in folder.glob("*.jsonl")) if folder.is_dir() else []
-
-
 @dataclass(frozen=True)
 class PlanResult:
     status: str  # ok | no_plan | no_rows

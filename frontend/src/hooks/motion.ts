@@ -1,18 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { useMediaQuery } from "./media";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
 /** Live `prefers-reduced-motion`. Every JS-driven motion (typing demo, scroll-linked mark) reads it. */
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => window.matchMedia?.(QUERY).matches ?? false);
-  useEffect(() => {
-    const mq = window.matchMedia?.(QUERY);
-    if (!mq) return;
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
-  }, []);
-  return reduced;
+  return useMediaQuery(QUERY);
 }
 
 /**
@@ -20,7 +13,7 @@ export function usePrefersReducedMotion(): boolean {
  * `distance` px up the viewport) to the element's `--p` custom property, at most once per frame.
  * A CSS variable rather than React state, so scrolling never re-renders the page.
  */
-export function useScrollProgress<T extends HTMLElement>(ref: RefObject<T>, distance = 420) {
+export function useScrollProgress<T extends HTMLElement>(ref: RefObject<T | null>, distance = 420) {
   const reduced = usePrefersReducedMotion();
   useEffect(() => {
     const node = ref.current;
@@ -52,7 +45,7 @@ export function useScrollProgress<T extends HTMLElement>(ref: RefObject<T>, dist
 }
 
 /** Sets `data-visible="true"` on every `.reveal` inside `root` once it scrolls into view. */
-export function useReveal<T extends HTMLElement>(): RefObject<T> {
+export function useReveal<T extends HTMLElement>(): RefObject<T | null> {
   const root = useRef<T>(null);
   useEffect(() => {
     const node = root.current;

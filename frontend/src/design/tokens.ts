@@ -3,8 +3,8 @@ import tokens from "./tokens.json";
 /**
  * Turns `tokens.json` (the platform-neutral source of truth) into CSS custom properties.
  *
- * The Vite plugin in `vite.config.ts` serves the result as `virtual:advisu-tokens.css`, so the
- * web app never keeps a second hand-copied list of colours. Colours are emitted as bare HSL
+ * The root layout (`src/app/layout.tsx`) inlines the result in <head>, so the web app never
+ * keeps a second hand-copied list of colours. Colours are emitted as bare HSL
  * channels (`213 100% 29%`) because Tailwind composes them as `hsl(var(--x) / <alpha>)`.
  */
 

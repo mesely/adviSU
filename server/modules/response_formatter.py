@@ -145,42 +145,6 @@ def audit_answer(audit: dict[str, Any], *, language: str = "tr") -> tuple[str, s
     return f"{headline}\n\n{heading}\n\n{summary}", summary
 
 
-def graduation_plan_answer(audit: dict[str, Any], *, next_term: bool, language: str = "tr") -> tuple[str, str]:
-    missing = list(audit.get("missing_required_courses") or [])
-    categories = [
-        item for item in audit.get("categories") or []
-        if (item.get("remaining_su_credits") or 0) > 0
-    ]
-    first_courses = missing[:5]
-    if language == "en":
-        intro = "For next term, prioritize these missing required courses:" if next_term else "You still need to complete these required courses:"
-        lines = [intro]
-        lines.extend(f"- **{code}**" for code in first_courses)
-        if not first_courses:
-            lines.append("- No individually missing required course was found; focus on the remaining elective categories.")
-        if categories:
-            lines.append("\nRemaining category credits: " + "; ".join(
-                f"{_category_label(str(c.get('category')), language)}: {c.get('remaining_su_credits')} SU"
-                for c in categories
-            ))
-    else:
-        intro = "Gelecek dönem önceliğin şu eksik zorunlu dersler olmalı:" if next_term else "Öncelikle şu eksik zorunlu dersleri tamamlamalısın:"
-        lines = [intro]
-        lines.extend(f"- **{code}**" for code in first_courses)
-        if not first_courses:
-            lines.append("- Tekil eksik zorunlu ders görünmüyor; kalan seçmeli kategorilerine odaklanmalısın.")
-        if categories:
-            lines.append("\nKalan kategori kredileri: " + "; ".join(
-                f"{_category_label(str(c.get('category')), language)}: {c.get('remaining_su_credits')} SU"
-                for c in categories
-            ))
-        if next_term:
-            lines.append("\nDerslerin açılma ve önkoşul durumuna göre bu listeyi dönem programına dönüştürebilirim.")
-    summary = audit_summary(audit, language=language)
-    heading = "## Kısa Özet" if language == "tr" else "## Short Summary"
-    return "\n".join(lines) + f"\n\n{heading}\n\n{summary}", summary
-
-
 def _category_label(value: str, language: str) -> str:
     labels = {
         "university_courses": ("Üniversite dersleri", "University courses"),

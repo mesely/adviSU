@@ -30,7 +30,11 @@ from pydantic import Field, PrivateAttr
 SUPPORTED_PROVIDERS = frozenset({"groq", "mistral", "openrouter", "local"})
 # A local model server needs no credential; this placeholder keeps the request shape identical.
 LOCAL_PLACEHOLDER_KEY = "local-no-key"
-_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "[::1]"})
+# The local model must run on this computer, so a student's question never leaves it.
+# `host.docker.internal` is Docker's fixed name for that same computer, seen from a container.
+_THIS_MACHINE_HOSTS = frozenset(
+    {"127.0.0.1", "localhost", "::1", "[::1]", "host.docker.internal"}
+)
 _REASONING_KEYS = frozenset({"reasoning", "reasoning_details", "thinking", "analysis"})
 _REASONING_BLOCK_RE = re.compile(
     r"<(?P<tag>think|analysis|reasoning)\b[^>]*>.*?(?:</(?P=tag)\s*>|$)\s*",
@@ -193,8 +197,8 @@ class ProviderSettings:
                 raise ProviderConfigurationError(
                     f"Provider {name!r} base URL cannot contain credentials, query, or fragment."
                 )
-            if name == "local" and (parsed.hostname or "") not in _LOOPBACK_HOSTS:
-                raise ProviderConfigurationError("The local provider must use a loopback address.")
+            if name == "local" and (parsed.hostname or "") not in _THIS_MACHINE_HOSTS:
+                raise ProviderConfigurationError("The local provider must run on this computer (loopback address).")
 
         # Return a normalized copy without mutating the frozen settings object.
         return ProviderSettings(

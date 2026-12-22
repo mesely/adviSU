@@ -11,7 +11,7 @@ import {
   isValidTable,
   renderableView,
 } from "@/components/chat/AcademicTables";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -531,7 +531,7 @@ function StructuredSections({
       {crns.length > 0 && <CopyCrns crns={crns} />}
       {content.kind === "course_schedule" && (
         <Link
-          to="/schedule"
+          href="/schedule"
           className="group inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-[background-color,transform] hover:bg-blue-600 active:scale-[0.98]"
         >
           {t("chat.scheduleOpen")}

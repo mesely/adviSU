@@ -15,7 +15,7 @@ One source for web (`frontend/`) and mobile (`mobile/`). Tokens live in
 - **Clear space:** at least half the mark's width on every side. **Minimum size:** 16 px mark,
   20 px lockup height.
 - **Do not:** add glows or drop shadows, recolour the leaves, stretch, place on a busy photo
-  without the navy tile, or use the retired raster logos in `frontend/public/assets/`.
+  without the navy tile, or use the retired raster logos in `docs/brand_archive/`.
 
 ## Colour
 

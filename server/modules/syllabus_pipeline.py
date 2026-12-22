@@ -10,13 +10,12 @@ lets the validator reuse the exact MIME/hash rules used by the crawler.
 import csv
 import hashlib
 import io
-import json
 import mimetypes
 import re
 import unicodedata
 import zipfile
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
@@ -860,7 +859,3 @@ def build_record_text(record: dict[str, Any]) -> str:
         ]
         if part
     )
-
-
-def json_dumps(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True)

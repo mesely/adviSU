@@ -11,7 +11,7 @@ graduation audit is only attempted when the exact official requirement file exis
 Kept free of MongoDB imports so it can be unit-tested in isolation.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from modules import curriculum_registry, intents
 

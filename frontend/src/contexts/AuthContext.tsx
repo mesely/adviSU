@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
+import { useBrowserState } from "@/hooks/hydrated";
 import { continueWithEmail as continueRequest, login } from "@/lib/api";
 
 interface AuthUser {
@@ -30,23 +33,24 @@ const STORAGE_KEY = "su-gpt-auth";
  *  whether a password manager should offer the saved password or a new one. */
 export const LAST_IDENTIFIER_KEY = "advisu-last-identifier";
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  // Read storage during the FIRST render, not in an effect. Loading it in useEffect made the
-  // initial render unauthenticated, so RequireAuth bounced any deep link (or refresh) on a
-  // guarded route to /login, and /login then redirected to "/" — silently dropping /profile.
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const stored = raw ? (JSON.parse(raw) as AuthUser) : null;
-      if (!stored?.accessToken || !stored.expiresAt || stored.expiresAt <= Date.now() / 1000) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-      return stored;
-    } catch {
-      return null; // ignore corrupt storage
+function readStoredUser(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const stored = raw ? (JSON.parse(raw) as AuthUser) : null;
+    if (!stored?.accessToken || !stored.expiresAt || stored.expiresAt <= Date.now() / 1000) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
     }
-  });
+    return stored;
+  } catch {
+    return null; // ignore corrupt storage
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  // Signed out until hydrated; the route guards wait for that, so a refresh on /profile is never
+  // mistaken for a signed-out visit.
+  const [user, setUser] = useBrowserState<AuthUser | null>(readStoredUser, null);
 
   function persist(next: AuthUser | null) {
     setUser(next);

@@ -151,12 +151,6 @@ DOCUMENT_STORAGE_DIR = os.getenv(
 )
 
 
-def require_env(name: str, value: str | None) -> str:
-    if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
-
-
 def validate_provider_activation() -> None:
     """Keep the experimental provider separate from the production authorization boundary."""
 

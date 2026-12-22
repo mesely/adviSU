@@ -1,12 +1,14 @@
+"use client";
+
 import {
   createContext,
   useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
+import { useBrowserState } from "@/hooks/hydrated";
 import { runWithTransition } from "@/lib/transition";
 
 export type Theme = "light" | "dark";
@@ -33,8 +35,8 @@ function storedTheme(): Theme | null {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Until the student picks a theme, the page follows the system; the first click pins a choice.
-  const [chosen, setChosen] = useState<Theme | null>(storedTheme);
-  const [system, setSystem] = useState<Theme>(systemTheme);
+  const [chosen, setChosen] = useBrowserState<Theme | null>(storedTheme, null);
+  const [system, setSystem] = useBrowserState<Theme>(systemTheme, "dark");
   const resolvedTheme = chosen ?? system;
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const listener = () => setSystem(media.matches ? "dark" : "light");
     media.addEventListener?.("change", listener);
     return () => media.removeEventListener?.("change", listener);
-  }, []);
+  }, [setSystem]);
 
   // Layout effect: the attribute must be on <html> by the time a view transition snapshots the
   // new state (flushSync runs layout effects, not passive ones).
@@ -62,7 +64,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setTheme,
       toggleTheme: () => runWithTransition("theme", () => setTheme(resolvedTheme === "dark" ? "light" : "dark")),
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, setChosen]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

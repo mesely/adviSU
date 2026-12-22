@@ -37,10 +37,6 @@ def reload() -> None:
     _load.cache_clear()
 
 
-def all_curricula() -> list[dict]:
-    return list(_load())
-
-
 def majors() -> list[dict]:
     return [r for r in _load() if not r.get("is_minor")]
 
@@ -75,11 +71,6 @@ def get_major_curriculum(program: str, curriculum_term: str) -> dict | None:
         if (r.get("program") or "").upper() == program and (r.get("curriculum_term") or "") == curriculum_term:
             return r
     return None
-
-
-def latest_term_for_program(program: str) -> str | None:
-    terms = sorted(r.get("curriculum_term") for r in curricula_for_program(program) if r.get("curriculum_term"))
-    return terms[-1] if terms else None
 
 
 _TRAILING_FACULTY_CODE_RE = re.compile(r"\s*\([A-Z]{2,6}\)\s*$")

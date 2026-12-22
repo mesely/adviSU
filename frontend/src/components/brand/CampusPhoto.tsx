@@ -115,6 +115,10 @@ export default function CampusPhoto({
                 aria-hidden={src === active ? undefined : true}
                 loading={eager && position === 0 ? "eager" : "lazy"}
                 decoding="async"
+                // A prerendered image can finish before React attaches onLoad.
+                ref={(img) => {
+                  if (img?.complete && img.naturalWidth > 0) setLoaded((current) => (current.includes(src) ? current : [...current, src]));
+                }}
                 onLoad={() => setLoaded((current) => (current.includes(src) ? current : [...current, src]))}
                 onError={() => setFailed((current) => [...current, src])}
                 data-shown={src === active}

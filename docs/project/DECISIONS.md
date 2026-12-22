@@ -8,6 +8,7 @@ each section. Format: id, date, decided by, decision, why, consequences.
 
 | ID | Date | By | Decision | Why |
 |---|---|---|---|---|
+| P-06 | 2026-12-22 | Selman | The web app moves to **Next.js** now, before the Bilge work; the mobile app stays in **Flutter**. Developers work in Docker, and tasks live on the `/scrum` board. Closes D-501 | A sound base before new work starts; one place where people and agents see who does what |
 | P-05 | 2026-12-21 | Selman | Work as a duet: Claude takes `iteration` tasks, the developers research and take design decisions; one task = one PR into `dev` | Keeps decisions human and work reviewable |
 | P-04 | 2026-12-21 | Selman | Branches: `main`, `llama`, `dev`, `selman`, `korhan`, `claude`; versions v1.0.0 (Llama) → v1.0.x (planning, sprints) → v1.1.0 (Bilge MVP) | See [BRANCHING.md](BRANCHING.md) |
 | P-03 | 2026-12-21 | Selman | One-week sprints, Friday to Friday, starting Fri 25 Dec 2026; MVP target 15 Jan 2027, two weeks of slip allowed, released before February | See [SPRINTS.md](SPRINTS.md) |
@@ -27,9 +28,9 @@ each section. Format: id, date, decided by, decision, why, consequences.
 
 | ID | Owner | Due | Question | Starting point |
 |---|---|---|---|---|
-| D-01 | Selman | S1 | Teacher model for synthetic answers | `openai/gpt-oss-120b` (Apache-2.0) through the existing Groq adapter; check Groq's terms on using outputs for training; alternative: a Qwen3 model (Apache-2.0) run on Colab |
+| D-01 | Selman | S1 | Teacher model for synthetic answers | Options and evidence: [decision_brief_D01_D03.md](decision_brief_D01_D03.md). `openai/gpt-oss-120b` (Apache-2.0) through the existing Groq adapter; check Groq's terms on using outputs for training; alternative: a Qwen3 model (Apache-2.0) run on Colab |
 | D-02 | Korhan | S1 | General Turkish instruct mix (10–20k rows) | Check each candidate dataset's license and the share of machine-translated rows before using it |
-| D-03 | Selman | S1 | Exact ChatML template + system prompt | Bilge tokenizer: `<|im_start|>` / `<|im_end|>` / `<|pad|>`, no `chat_template`; the local generator's compact prompt `local_compact_v1` is the starting system prompt |
+| D-03 | Selman | S1 | Exact ChatML template + system prompt | Options: [decision_brief_D01_D03.md](decision_brief_D01_D03.md). Bilge tokenizer: `<|im_start|>` / `<|im_end|>` / `<|pad|>`, no `chat_template`; the local generator's compact prompt `local_compact_v1` is the starting system prompt |
 | D-04 | Korhan | S1 | Question families and contamination rule | Existing benchmarks use paraphrase-family splits; training families must not overlap any frozen test family |
 | D-05 | Korhan | S1 | v1.1 preregistration | Section 6 of [ROADMAP_v1.1.md](ROADMAP_v1.1.md) |
 | G-1 | Selman + Korhan | 1 Jan | C or A for the MVP | Rule: < 1,500 clean RAFT rows → A |
@@ -37,4 +38,5 @@ each section. Format: id, date, decided by, decision, why, consequences.
 | D-07 | Selman + Korhan | S2 | Memory fallback on the 8 GB Mac | Only if K-206 shows it does not fit |
 | D-08 | Selman + Korhan | S3 | Bilge as default local model or opt-in | Default only if acceptable ≥ 0.80 and faithful ≥ 0.80 |
 | D-404 | Korhan | S4–S5 | Keep the sync `pymongo` client next to `motor`? | `modules/source_of_truth.py` vs `modules/mongodb.py` |
-| D-501 | Selman + Korhan | v1.2 | "Everything to Next.js": web only, or replace the Flutter app too? | `mobile/` has 133 files and 110 tests |
+| D-603 | Selman + Korhan | — | Where does the shared board database live? | Today each developer has a local one, synced through `data/project/board.json` |
+| D-604 | Selman + Korhan | — | How do developers sign in to the board? | Today with the shared admin account; sign-up does not verify e-mail ownership (`docs/auth_flow.md`) |

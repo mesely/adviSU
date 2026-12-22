@@ -1,3 +1,5 @@
+# Production-like stack: built images, nginx in front of the API. `make up`
+# For development (live reload, tests) add docker-compose.dev.yml. `make dev`
 name: advisu
 
 services:
@@ -29,6 +31,8 @@ services:
       # connection string) to point the container elsewhere; otherwise it uses the `mongo` service.
       MONGO_URI: ${DOCKER_MONGO_URI:-mongodb://mongo:27017}
       MONGO_DB_NAME: ${MONGO_DB_NAME:-advisu}
+      # The MLX model needs the Mac's GPU, so it always runs on the host (local_llm/README.md).
+      LOCAL_LLM_BASE_URL: ${DOCKER_LOCAL_LLM_BASE_URL:-http://host.docker.internal:8081/v1}
       CHROMA_PERSIST_DIR: /app/chroma_store
       DEGREE_DATA_DIR: /app/data
       CATALOG_DATA_DIR: /app/data
@@ -39,6 +43,8 @@ services:
       ADVISU_LAB_DENSE: ${ADVISU_LAB_DENSE:-true}
       STUDENT_USERNAME: ${STUDENT_USERNAME:-student}
       STUDENT_PASSWORD: ${STUDENT_PASSWORD:-student}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - chroma_data:/app/chroma_store
       - uploads_data:/app/uploaded_documents
@@ -46,7 +52,7 @@ services:
       - retrieval_cache:/app/outputs/retrieval_cache
       - ./sources:/app/sources:ro
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "${BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT:-8000}:8000"
     depends_on:
       mongo:
         condition: service_healthy
@@ -72,11 +78,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: /api
+        NEXT_PUBLIC_API_URL: /api
     init: true
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-5173}:80"
     depends_on:
       backend:
         condition: service_healthy
