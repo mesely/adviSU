@@ -17,6 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from modules.config import DEGREE_DATA_DIR
+from modules.answer_trace import traced
 
 DATA_DIR = Path(DEGREE_DATA_DIR) / "minors"
 
@@ -170,6 +171,7 @@ def _pick_term(terms: list[str], wanted: str | None) -> str | None:
     return earlier[-1] if earlier else None
 
 
+@traced("rule", "Yan dal koşullarını resmî listeden okur", "Reads minor requirements from the official list")
 def lookup(query: MinorQuery, entry_term: str | None = None) -> MinorResult:
     if not query.code:
         return MinorResult("unknown", "", query.unknown_name or "", None, query.term or entry_term)

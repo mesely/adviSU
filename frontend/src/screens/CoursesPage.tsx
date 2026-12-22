@@ -52,6 +52,9 @@ async function exportCourses(courses: Course[], username: string) {
   exportCoursesXlsx(courses, username);
 }
 
+/** Grades that earn no credit, as in the server's `mongodb.NO_CREDIT_GRADES`. */
+const NO_CREDIT_GRADES = new Set(["F", "I", "IP", "NA", "NP", "U", "UL", "W"]);
+
 /**
  * Course history lives on its own page rather than buried in the chat sidebar: saving a course
  * history is setup, and — more importantly — after saving you need to SEE what the system now
@@ -130,7 +133,7 @@ export default function CoursesPage() {
     () =>
       saved
         .filter((course) =>
-          ["completed", "transfer", "exempted"].includes(course.status ?? "completed"),
+          ["completed", "transfer", "exempted"].includes(course.status ?? "completed") && !NO_CREDIT_GRADES.has(course.grade ?? ""),
         )
         .reduce((sum, course) => sum + (course.su_credits ?? 0), 0),
     [saved]
@@ -283,18 +286,38 @@ export default function CoursesPage() {
           <PageIntro
             title={t("courses.heroTitle")}
             body={t("courses.heroBody")}
-            aside={
-              <dl className="surface grid w-full grid-cols-3 divide-x divide-border px-1 py-4 sm:w-auto sm:min-w-[26rem]">
+          />
+
+          {/* Two equal halves in both rows: the record so far | import it, then the saved list | add to it. */}
+          <div className="mb-6 grid gap-6 lg:grid-cols-2">
+            <dl className="surface grid grid-cols-3 content-center divide-x divide-border px-1 py-5">
                 <Metric className="px-4" label={t("courses.totalSu")} value={totalSu} unit="SU" tone="primary" />
                 <Metric className="px-4" label={t("courses.countLabel")} value={saved.length} />
                 <Metric className="px-4" label={t("courses.gpa")} value={gpa != null ? gpa.toFixed(2) : "—"} />
               </dl>
-            }
-          />
+            {/* ── Fastest path: import the transcript */}
+            <section className="surface-quiet flex overflow-hidden bg-primary-subtle/60">
+              <label
+                className={`group flex flex-1 cursor-pointer items-center gap-4 p-5 transition-colors hover:bg-primary-subtle focus-within:bg-primary-subtle sm:p-6 ${transcriptBusy ? "pointer-events-none opacity-70" : ""}`}
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card text-primary-emphasis shadow-sm ring-1 ring-primary/15 transition-transform duration-base ease-spring group-hover:-translate-y-0.5">
+                  {transcriptBusy ? <IconSpinner className="h-6 w-6 animate-spin" /> : <IconUpload className="h-6 w-6" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-title text-foreground">{t("courses.transcriptTitle")}</span>
+                  <span className="mt-0.5 block text-body-sm text-muted-foreground">
+                    {transcriptBusy ? t("courses.transcriptParsing") : t("courses.transcriptBrowse")}
+                  </span>
+                </span>
+                <span className="hidden rounded-lg border border-primary/25 bg-card px-2.5 py-1 text-[0.7rem] text-primary-emphasis sm:inline">PDF</span>
+                <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={transcriptBusy} onChange={onPickTranscript} />
+              </label>
+            </section>
+          </div>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="grid gap-6 lg:grid-cols-2">
             {/* ── Completed courses: what the audit will read */}
-            <section className="surface flex flex-col p-5 sm:p-6">
+            <section className="surface flex min-w-0 flex-col p-5 sm:p-6 lg:h-[40rem]">
               <SectionHeader
                 icon={IconBook}
                 title={t("courses.completed")}
@@ -318,32 +341,29 @@ export default function CoursesPage() {
                 }
               />
 
-              <div className="mt-6">
+              <div className="mt-5 min-h-0 flex-1">
                 {saved.length === 0 ? (
                   <EmptyState icon={IconInbox} title={t("courses.emptyTitle")} body={t("courses.empty")} />
                 ) : (
-                  <ul className="max-h-[36rem] divide-y divide-border overflow-y-auto pr-1 scrollbar-thin">
+                  <ul className="max-h-[36rem] divide-y divide-border overflow-y-auto pr-2 scrollbar-thin lg:h-full lg:max-h-none">
                     {saved.map((c) => (
                       <li key={c.id} className="group flex items-center gap-3 py-3">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-secondary-subtle text-secondary-emphasis">
-                          <IconCheck className="h-4 w-4" strokeWidth={2.25} />
-                        </span>
                         <div className="min-w-0 flex-1">
                           <p className="flex flex-wrap items-center gap-2">
-                            <span className="font-ledger text-sm font-semibold text-foreground">{c.code}</span>
+                            <span className="text-sm font-semibold text-foreground">{c.code}</span>
                             {/* Only a non-default status earns a badge; "completed" is this list. */}
                             {c.status && c.status !== "completed" && <Pill tone={statusTone(c.status)}>{c.status}</Pill>}
                           </p>
                           <p className="truncate text-caption text-muted-foreground">{c.title}</p>
                         </div>
-                        <span className="hidden font-ledger text-xs tabular text-muted-foreground sm:inline">{c.su_credits ?? "—"} SU</span>
+                        <span className="hidden w-12 shrink-0 text-right text-xs tabular text-muted-foreground sm:inline">{c.su_credits ?? "—"} SU</span>
                         <span className="relative">
                           <select
                             value={c.grade ?? ""}
                             onChange={(e) => void handleGradeChange(c.id, e.target.value)}
                             aria-label={`${t("courses.grade")} · ${c.code}`}
                             title={t("courses.grade")}
-                            className="h-8 w-[4.25rem] appearance-none rounded-lg border border-border bg-card pl-2.5 pr-6 font-ledger text-xs font-semibold text-foreground outline-none transition-colors hover:border-primary/40 focus:border-ring focus:ring-2 focus:ring-ring/25"
+                            className="h-8 w-[4.25rem] appearance-none rounded-lg border border-border bg-card pl-2.5 pr-6 text-xs font-semibold text-foreground outline-none transition-colors hover:border-primary/40 focus:border-ring focus:ring-2 focus:ring-ring/25"
                           >
                             <option value="">{t("courses.gradeNone")}</option>
                             {ALL_GRADES.map((g) => (
@@ -370,28 +390,8 @@ export default function CoursesPage() {
               </div>
             </section>
 
-            <div className="space-y-6">
-              {/* ── Fastest path: import the transcript */}
-              <section className="surface-quiet overflow-hidden bg-primary-subtle/60">
-                <label
-                  className={`group flex cursor-pointer items-center gap-4 p-5 transition-colors hover:bg-primary-subtle focus-within:bg-primary-subtle sm:p-6 ${transcriptBusy ? "pointer-events-none opacity-70" : ""}`}
-                >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card text-primary-emphasis shadow-sm ring-1 ring-primary/15 transition-transform duration-base ease-spring group-hover:-translate-y-0.5">
-                    {transcriptBusy ? <IconSpinner className="h-6 w-6 animate-spin" /> : <IconUpload className="h-6 w-6" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-title text-foreground">{t("courses.transcriptTitle")}</span>
-                    <span className="mt-0.5 block text-body-sm text-muted-foreground">
-                      {transcriptBusy ? t("courses.transcriptParsing") : t("courses.transcriptBrowse")}
-                    </span>
-                  </span>
-                  <span className="hidden rounded-lg border border-primary/25 bg-card px-2.5 py-1 font-ledger text-[0.7rem] text-primary-emphasis sm:inline">PDF</span>
-                  <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={transcriptBusy} onChange={onPickTranscript} />
-                </label>
-              </section>
-
               {/* ── Or pick from the catalogue */}
-              <section className="surface p-5 sm:p-6">
+              <section className="surface flex min-w-0 flex-col p-5 sm:p-6 lg:h-[40rem]">
                 <SectionHeader icon={IconPlus} title={t("courses.add")} />
                 <div className="relative mt-5">
                   <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
@@ -404,7 +404,7 @@ export default function CoursesPage() {
                   />
                 </div>
 
-                <div className="mt-3 max-h-[18rem] space-y-1 overflow-y-auto pr-1 scrollbar-thin">
+                <div className="mt-3 max-h-[24rem] min-h-0 flex-1 space-y-1 lg:max-h-none overflow-y-auto pr-1 scrollbar-thin">
                   {loadingPool ? (
                     <div className="flex items-center gap-2 px-3 py-6 text-sm text-muted-foreground" role="status">
                       <IconSpinner className="h-4 w-4 animate-spin" />
@@ -432,10 +432,10 @@ export default function CoursesPage() {
                             {checked && <IconCheck className="h-3.5 w-3.5" strokeWidth={2.5} />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-ledger text-sm font-semibold text-foreground">{course.code}</span>
+                            <span className="block text-sm font-semibold text-foreground">{course.code}</span>
                             <span className="line-clamp-1 text-caption text-muted-foreground">{course.title}</span>
                           </span>
-                          <span className="shrink-0 font-ledger text-xs tabular text-muted-foreground">{course.su_credits ?? "—"} SU</span>
+                          <span className="shrink-0 text-xs tabular text-muted-foreground">{course.su_credits ?? "—"} SU</span>
                         </label>
                       );
                     })
@@ -447,7 +447,6 @@ export default function CoursesPage() {
                   {dirty ? t("courses.saveCount", { count: selectedIds.size }) : t("common.saved")}
                 </Button>
               </section>
-            </div>
           </div>
         </div>
       </div>

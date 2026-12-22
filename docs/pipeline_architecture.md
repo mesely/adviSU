@@ -185,6 +185,9 @@ validated (`cannot_verify` on a failed validation). No new benchmark this cycle;
 pinned by the Python suite. Suggested-programme rows (`official_advisory`, non-binding) may guide
 sequencing but never override `degree_requirements`.
 
+The question tree runs first: four main questions and their follow-ups have their own computed answers
+([question_tree.md](question_tree.md)). A question it does not know continues with the engines above.
+
 ### 2.6 Retrieval policy (profile scope)
 
 `retrieval_policy.build_metadata_filter(intent, profile)` produces one filter (program x

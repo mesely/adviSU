@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from fastapi import HTTPException, Request
 
+from modules import config
 from modules.auth import AuthenticationError, Principal, bearer_token, verify_token
 
 
@@ -28,4 +29,12 @@ def authorize_admin(request: Request) -> Principal:
     current = principal(request)
     if current.role != "admin":
         raise HTTPException(status_code=403, detail="Administrator access required")
+    return current
+
+
+def authorize_developer(request: Request) -> Principal:
+    """The administrator and the temporary accounts of the development site."""
+    current = principal(request)
+    if current.role != "admin" and current.username not in config.DEV_ACCOUNTS:
+        raise HTTPException(status_code=403, detail="Developer access required")
     return current

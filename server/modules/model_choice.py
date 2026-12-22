@@ -50,6 +50,13 @@ def _registry() -> dict[str, ModelChoice]:
             label=f"{config.GROQ_MODEL_NAME} (Groq)",
             location="hosted",
         )
+    # Comparison models for the development site; never offered in production.
+    if config.OPENROUTER_API_KEY and config.OPENROUTER_EXPERIMENTAL_ENABLED and config.APP_ENV not in {"production", "prod"}:
+        for key, model, label in (
+            ("llama", config.OPENROUTER_LLAMA_MODEL, "Llama 3.1 8B"),
+            ("qwen", config.OPENROUTER_QWEN_MODEL, "Qwen 3.5 35B"),
+        ):
+            choices[key] = ModelChoice(id=key, provider="openrouter", model=model, label=label, location="hosted")
     return choices
 
 
@@ -77,6 +84,11 @@ def current() -> ModelChoice | None:
     """The request's explicit choice, or None outside a request (scripts use LLM_PROVIDER)."""
     key = _current.get()
     return _registry().get(key) if key else None
+
+
+def resolved() -> ModelChoice:
+    """The request's choice, or the default one."""
+    return current() or resolve(None)
 
 
 def local_health(timeout: float = 1.5) -> dict:

@@ -4,6 +4,16 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- Question tree: four main questions and 24 follow-ups answered by code, with a page at `/dev/questions` and a
+  "how was this answer made" section under answers for developer accounts (`docs/question_tree.md`).
+- Term-by-term plan until graduation, checked by the degree audit before it is shown.
+- GPT-OSS-120B may rephrase only the opening sentence of a computed answer; code checks it.
+- Fixed: failed courses counted as earned credit; GPAs ending in exactly half a hundredth were rounded down; a
+  "4 courses" request could give 3; new conversations showed the wrong age outside UTC.
+- Llama 3.1 8B and Qwen 3.5 35B can be offered in the model menu through OpenRouter (never in production). The
+  default Groq model is `openai/gpt-oss-120b`; Groq retired the previous one.
+- Interface: the left menu collapses, the schedule page uses the normal font and clearer grid lines, its panel
+  button no longer looks like "back", and the completed-courses page has two equal columns.
 - Transcripts downloaded from e-Devlet (YÖK "Not Döküm Belgesi") are read, not only the SUIS record. One
   upload fills program, courses, grades and, when the document leaves no doubt, the entry term; after a
   preparatory year or a transfer the student confirms the term with one tap. Phones that send a PDF as

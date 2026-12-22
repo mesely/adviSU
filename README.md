@@ -197,11 +197,13 @@ The first `make dev` creates `.env` from `.env.example` and builds the images. E
 also sees the board at `/scrum`. If a port is taken, set `FRONTEND_PORT`, `BACKEND_PORT` or
 `MONGO_PORT` in `.env`.
 
-Three things to know:
+Four things to know:
 
 - **The local model runs outside Docker.** It needs the Mac's GPU, which containers cannot reach.
   Start it as described in [`local_llm/README.md`](local_llm/README.md); the API container finds it on
   port 8081. Without it, everything that is computed in code still answers.
+- **Answers explain themselves to developers.** Signed in as `admin`, every answer shows the code, data and
+  model behind it, and `/dev/questions` shows the question tree ([docs](docs/question_tree.md)).
 - **The first question is slow.** The API downloads its language models once (about 1.5 GB) and keeps
   them in a volume.
 - **Dense retrieval needs its cache.** Run `make retrieval-cache` once, and again after a corpus

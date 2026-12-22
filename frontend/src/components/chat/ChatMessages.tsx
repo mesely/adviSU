@@ -23,6 +23,8 @@ import { endedUnanswered, stepLabelKey, type ProgressStep } from "@/lib/progress
 import { describeSourceLinks, type DescribedSource } from "@/lib/sources";
 import { CourseHistoryCard, ProfileSetupCard } from "./InlineActions";
 import { usePrefersReducedMotion } from "@/hooks/motion";
+import AnswerTrace from "@/components/chat/AnswerTrace";
+import type { AnswerTraceData } from "@/lib/api";
 
 export interface Message {
   id: string;
@@ -53,6 +55,8 @@ export interface Message {
   needsCourseHistory?: boolean;
   /** Short name of the model that answered (shown under the answer). */
   modelLabel?: string;
+  /** Developer accounts only: what produced this answer. */
+  trace?: AnswerTraceData;
   /** The chosen model could not answer; asking again may work. */
   retryable?: boolean;
 }
@@ -315,6 +319,7 @@ function MessageBubble({
             {!message.pending && message.modelLabel && !message.failed && (
               <p className="mt-3 text-caption text-muted-foreground">{t("model.answeredBy", { model: message.modelLabel })}</p>
             )}
+            {!message.pending && message.trace && <AnswerTrace trace={message.trace} />}
           </div>
         )}
 
@@ -568,7 +573,7 @@ function CopyCrns({ crns }: { crns: string[] }) {
         {copied ? <IconCheck className="h-3.5 w-3.5" /> : <IconCopy className="h-3.5 w-3.5" />}
         {copied ? t("chat.copied") : t("chat.copyCrns")}
       </button>
-      <span className="font-ledger text-[11px] text-muted-foreground">{crns.join(" ")}</span>
+      <span className="text-[11px] text-muted-foreground">{crns.join(" ")}</span>
     </div>
   );
 }

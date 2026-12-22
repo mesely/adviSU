@@ -1,5 +1,6 @@
 from logger import logger
 from modules import pipeline_progress
+from modules.answer_trace import traced
 
 
 def _format_source(metadata: dict) -> str:
@@ -16,6 +17,7 @@ def _format_source(metadata: dict) -> str:
     return ", ".join(p for p in parts if p)
 
 
+@traced("model", "Model, bulunan belgelere dayanarak cevabı yazar", "The model writes the answer from the documents found")
 def query_chain(chain, user_input: str):
     pipeline_progress.stage(pipeline_progress.WRITE)
     try:

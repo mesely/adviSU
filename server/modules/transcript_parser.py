@@ -22,6 +22,7 @@ courses or grades. `parse_transcript` is the single entry point.
 import io
 import re
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 
 from pypdf import PdfReader
 
@@ -31,6 +32,14 @@ GRADE_POINTS: dict[str, float] = {
     "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7,
     "C+": 2.3, "C": 2.0, "C-": 1.7, "D+": 1.3, "D": 1.0, "F": 0.0,
 }
+
+
+def round_gpa(points: float, credits: float) -> float:
+    """Two decimals, halves up (2.695 -> 2.70). Plain round() goes down when the binary value is below."""
+    exact = Decimal(str(round(points, 4))) / Decimal(str(credits))
+    return float(exact.quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
 # The transcript's full grading vocabulary (letter grades + the non-GPA administrative codes from
 # its own "OTHER GRADING CODES" table), shared with modules.mongodb for manual grade-entry
 # validation so the two never drift apart.

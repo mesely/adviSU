@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass
 
 from modules import pipeline_progress
+from modules.answer_trace import traced
 
 
 # code -> (Turkish name, English name)
@@ -241,6 +242,7 @@ def score_answers(text: str) -> tuple[dict[str, float], int, bool]:
     return scores, len(letters), used_keywords
 
 
+@traced("rule", "Bölüm önerisini puanlar", "Scores the major suggestion")
 def evaluate(text: str, *, current_major: str | None = None, language: str = "tr") -> MajorRecommendation:
     pipeline_progress.stage(pipeline_progress.MAJOR)
     scores, answered, used_keywords = score_answers(text)

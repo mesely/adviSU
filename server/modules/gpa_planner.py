@@ -23,7 +23,8 @@ clarification.
 import re
 
 from modules import pipeline_progress
-from modules.transcript_parser import GRADE_POINTS
+from modules.transcript_parser import GRADE_POINTS, round_gpa
+from modules.answer_trace import traced
 
 DEFAULT_COURSE_SU = 3
 DEFAULT_TERM_COURSE_COUNT = 5  # matches the app's own 15-SU-normal-term-load convention
@@ -106,9 +107,10 @@ def course_su_credits(code: str, catalog_lookup) -> float:
 def project_gpa(current_points: float, current_credit: float, additions: list[tuple[float, str]]) -> float | None:
     total_points = current_points + sum(credit * GRADE_POINTS[grade] for credit, grade in additions)
     total_credit = current_credit + sum(credit for credit, _ in additions)
-    return round(total_points / total_credit, 2) if total_credit else None
+    return round_gpa(total_points, total_credit) if total_credit else None
 
 
+@traced("rule", "Yeni GPA'yı hesaplar", "Computes the new GPA")
 def render_projection(
     *,
     current_gpa: float | None,

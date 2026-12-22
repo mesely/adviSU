@@ -34,6 +34,7 @@ Column legend:
 | Generation prompting | `structured_lookup` (unchanged) | Stage B: the 10 cached P2 answers hand-graded without regeneration: 0.70 vs P0 0.70 on the same items ([`local_generation_202612.md`](local_generation_202612.md) §3) | no decision (no difference) |
 | Local generator | Llama 3.1 8B Instruct, MLX 3-bit, `local_compact_v1`, pruning + degeneration guard | test (n = 26, once) acceptable **0.54** [0.35, 0.73], served 0.62, language 1.00; dev 0.72 / 0.80; target 0.90 missed | adopted for dev/test/eval (hand-graded, see report) |
 | Local prompt v2 | three added rules | dev acceptable 0.60 vs 0.72, delta -0.11 [-0.25, 0.00] | rejected |
+| Question tree | word patterns + computed answers, second calculation in code | exact answers **528/528** (33 synthetic students); recognition of unseen wordings **0.75** [0.65, 0.83] (n = 84), unrelated questions 0/20 ([`question_tree.md`](question_tree.md)) | adopted |
 | Deterministic minor and suggested-plan lookups | `minor_lookup`, `suggested_plan` | routing-aware served dev 0.84 (test 0.65, not clean: written after reading test) | adopted |
 | Confidence threshold | none beyond the v2 gate | Youden J selects 0.0 on dev | no threshold (0.0 = current gate) |
 | Safety / security | content safety + guardrails | v2 52/52, endpoint 12/12 | adopted (unchanged) |

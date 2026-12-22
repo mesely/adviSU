@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { IconArrowDown, IconArrowRight, IconChevronDown, IconCornerDownRight, IconFileCode, IconLock, IconShieldX } from "@/components/icons";
 import AppShell, { PageIntro } from "@/components/layout/AppShell";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -315,6 +316,14 @@ export default function DevPage() {
               </div>
             ))}
           </dl>
+
+          <Link href="/dev/questions" className="surface group mb-6 flex items-center justify-between gap-4 px-5 py-4 hover:border-primary/50">
+            <span>
+              <span className="block text-title text-foreground">{t("tree.title")}</span>
+              <span className="mt-0.5 block text-body-sm text-muted-foreground">{t("tree.linkBody")}</span>
+            </span>
+            <IconArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary-emphasis" />
+          </Link>
 
           <Schema scores={scores} />
 

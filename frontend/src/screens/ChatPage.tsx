@@ -184,6 +184,7 @@ export default function ChatPage() {
                 needsProfile: Boolean(res.profile_required),
                 needsCourseHistory: Boolean(res.course_history_required),
                 modelLabel: res.model_choice && res.model_used !== false ? shortModelLabel(res.model_choice.label) : undefined,
+                trace: res.trace,
                 retryable: Boolean(res.error && res.retryable),
                 pending: false,
               }

@@ -348,7 +348,7 @@ def settings_from_config(provider: str | None = None, model: str | None = None) 
         mistral_model=config.MISTRAL_MODEL_NAME,
         mistral_base_url=config.MISTRAL_BASE_URL,
         openrouter_api_key=config.OPENROUTER_API_KEY,
-        openrouter_model=config.OPENROUTER_MODEL_NAME,
+        openrouter_model=(model if provider == "openrouter" and model else config.OPENROUTER_MODEL_NAME),
         openrouter_base_url=config.OPENROUTER_BASE_URL,
         openrouter_http_referer=config.OPENROUTER_HTTP_REFERER,
         openrouter_app_title=config.OPENROUTER_APP_TITLE,

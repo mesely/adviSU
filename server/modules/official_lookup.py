@@ -20,6 +20,7 @@ from typing import Any
 from modules import catalog_prerequisites, course_planner, intents, pipeline_progress
 from modules.config import DEGREE_DATA_DIR
 from modules.requirement_lookup import normalize_course_code
+from modules.answer_trace import traced
 
 
 _COURSE_SUBJECT_PATTERN = (
@@ -883,6 +884,7 @@ def instructor_teaching_lookup(question: str, *, language: str = "tr") -> Offici
     )
 
 
+@traced("rule", "Resmî ders kaydından cevap verir", "Answers from the official course record")
 def answer(question: str, *, language: str = "tr") -> OfficialAnswer | None:
     found = (
         prerequisite_lookup(question, language=language)

@@ -17,6 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from modules.config import DEGREE_DATA_DIR
+from modules.answer_trace import traced
 
 DATA_DIR = Path(DEGREE_DATA_DIR) / "suggested_programs"
 
@@ -111,6 +112,7 @@ class PlanResult:
     corpus_document: str | None = None
 
 
+@traced("rule", "Resmî önerilen plandan ilgili satırları okur", "Reads the rows of the official suggested plan")
 def lookup(program: str, query: PlanQuery) -> PlanResult:
     program = (program or "").strip().upper()
     track = query.track

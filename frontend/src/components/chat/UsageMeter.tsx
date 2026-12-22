@@ -48,7 +48,7 @@ export default function UsageMeter({ usage }: { usage: UsageStatus | null }) {
           className="transition-[stroke-dashoffset] duration-slow ease-decelerate"
         />
       </svg>
-      <span className="flex items-baseline gap-1 font-ledger text-xs tabular">
+      <span className="flex items-baseline gap-1 text-xs tabular">
         <strong className={cn("font-semibold", level === "critical" ? "text-destructive-emphasis" : "text-foreground")}>{remaining}</strong>
         <span className="hidden text-muted-foreground sm:inline">/{limit}</span>
       </span>

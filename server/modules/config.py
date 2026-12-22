@@ -11,7 +11,7 @@ load_dotenv()
 
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "llama-3.3-70b-versatile")
+GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "openai/gpt-oss-120b")
 GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 # Default: the local MLX model on this machine (local_llm/). Hosted providers are used only
 # when chosen explicitly (LLM_PROVIDER, or the per-request model choice in the UI).
@@ -35,6 +35,11 @@ OPENROUTER_MODEL_NAME = os.getenv(
     "OPENROUTER_MODEL",
     os.getenv("OPENROUTER_MODEL_NAME", "deepseek/deepseek-v4-pro"),
 )
+OPENROUTER_LLAMA_MODEL = os.getenv("OPENROUTER_LLAMA_MODEL", "meta-llama/llama-3.1-8b-instruct").strip()
+OPENROUTER_QWEN_MODEL = os.getenv("OPENROUTER_QWEN_MODEL", "qwen/qwen3.5-35b-a3b").strip()
+#: Model choices that may rephrase the opening sentence of a computed answer (modules/lead_writer.py).
+#: Llama 3.1 8B is left out: it broke most sentences (docs/question_tree.md). Empty turns it off.
+LEAD_WRITER_CHOICES = frozenset(c.strip() for c in os.getenv("LEAD_WRITER_CHOICES", "groq").split(",") if c.strip())
 OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 OPENROUTER_HTTP_REFERER = os.getenv("OPENROUTER_HTTP_REFERER", "").strip()
 OPENROUTER_APP_TITLE = os.getenv("OPENROUTER_APP_TITLE", "adviSU").strip()

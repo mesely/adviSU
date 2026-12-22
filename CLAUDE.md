@@ -58,6 +58,7 @@ request validation and authentication
   -> HMAC-keyed atomic admission reservation
   -> profile or course-history command, if present
   -> deterministic follow-up rewrite (conversation_memory.rewrite_standalone)
+  -> question tree: four main questions and their follow-ups, computed (docs/question_tree.md)
   -> canonical intent resolution (intent v2 classifier, keyword guards below tau)
   -> official course/instructor lookup or out-of-scope redirect, if applicable
   -> deterministic major/planner/schedule/GPA/audit path, if applicable
@@ -114,6 +115,12 @@ The order is load-bearing. In particular:
 ### Academic engines
 
 - `server/modules/degree_audit.py`: deterministic graduation allocation
+- `server/modules/question_tree.py` + `data/question_tree/tree.json`: finds the tree node of a question by word
+  patterns; `advising_answers.py`: one function per node; `graduation_roadmap.py`: term-by-term plan, shown only
+  when the audit confirms it (`docs/question_tree.md`). Selman writes the `ideal_answer` fields
+- `server/modules/lead_writer.py`: a model in `LEAD_WRITER_CHOICES` may rephrase the opening sentence; code checks
+  it. Never pass tables or numbers through a model
+- `server/modules/answer_trace.py`: `@traced` engines name themselves in the developer-only `trace` of an answer
 - `server/modules/course_planner.py`: stage-, debt-, and prerequisite-aware recommendations
 - `server/modules/schedule_planner.py`: CRN bundles and conflict-free timetable construction
 - `server/modules/major_advisor.py`: deterministic major-selection flow
@@ -249,6 +256,8 @@ production, so no server components with data, route handlers or middleware.
 - `frontend/src/screens/LandingPage.tsx`: public landing page at `/welcome`; signed-out visitors land here
 - `frontend/src/screens/LoginPage.tsx`: the one "continue" screen (e-mail + password) for sign-in
   and sign-up; `/signup` redirects here
+- `frontend/src/screens/QuestionTreePage.tsx`: `/dev/questions`; `components/chat/AnswerTrace.tsx`: how an answer was
+  made. Both for developer accounts only
 - `frontend/src/screens/DevPage.tsx`: `/dev` developer guide — pipeline schema and technique audit,
   rendered from `frontend/src/data/pipelineAudit.json` and `pipelineStages.ts`
 - `frontend/src/screens/ChatPage.tsx`: streaming conversation surface and usage refresh

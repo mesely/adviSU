@@ -283,7 +283,7 @@ function CourseFacts({ view }: { view: Extract<AcademicView, { type: "whatif" }>
     <ul className="mt-2 space-y-1.5 text-body-sm">
       {view.courses.map((course) => (
         <li key={course.code} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-ledger font-semibold text-foreground">{course.code}</span>
+          <span className="font-semibold text-foreground">{course.code}</span>
           {course.name && <span className="min-w-0 break-words text-muted-foreground">{course.name}</span>}
           {isNumber(course.su_credits) && (
             <span className="whitespace-nowrap rounded-md bg-muted px-1.5 py-px text-[0.72rem] font-semibold tabular text-foreground">
@@ -392,7 +392,7 @@ export function CompareBlock({ view, tables }: { view: Extract<AcademicView, { t
               <th scope="col" className={`${TH} ${STICKY} !bg-muted`}>{t("academic.criterion")}</th>
               {courses.map((course) => (
                 <th key={course.code} scope="col" className={`${TH} min-w-[5.5rem] align-bottom`}>
-                  <span className="block font-ledger text-[0.8rem] font-semibold text-foreground">{course.code}</span>
+                  <span className="block text-[0.8rem] font-semibold text-foreground">{course.code}</span>
                   {course.name && <span className="block break-words font-normal">{course.name}</span>}
                 </th>
               ))}
@@ -541,11 +541,11 @@ function MissingRequired({ content }: { content: StructuredContent }) {
             <li key={item} className="rounded-lg border border-border bg-background px-2 py-1 text-xs">
               {options.length > 1 ? (
                 <>
-                  <span className="font-ledger font-semibold">{options.join(` ${t("academic.or")} `)}</span>
+                  <span className="font-semibold">{options.join(` ${t("academic.or")} `)}</span>
                   <span className="ml-1.5 text-muted-foreground">· {t("academic.oneOf")}</span>
                 </>
               ) : (
-                <span className="font-ledger font-semibold">{item}</span>
+                <span className="font-semibold">{item}</span>
               )}
             </li>
           );

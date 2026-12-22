@@ -35,6 +35,24 @@
         "server/scripts/run_local_mockdb.py"
       ],
       "port": 8000
+    },
+    {
+      "name": "check-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd server && exec env LEAD_WRITER_CHOICES= LLM_PROVIDER=local AUTO_SEED_COURSES=true AUTO_BUILD_VECTOR_INDEX=false ADVISU_LAB_DENSE=false ADVISU_RERANK=off INTENT_V2_CLASSIFIER_PATH=models/intent_v2_light.joblib INTENT_V2_SELECTION_PATH=models/intent_v2_light.json INTENT_BERT_ENABLED=0 DEV_TEST_ACCOUNTS=16 APP_ENV=development PORT=8100 CORS_ALLOWED_ORIGINS=http://localhost:3100,http://127.0.0.1:3100 /Users/selmanyilmaz/dev/advisu/.venv/bin/python scripts/run_local_mockdb.py"
+      ],
+      "port": 8100
+    },
+    {
+      "name": "check-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && NEXT_PUBLIC_API_URL=http://localhost:8100 exec npx next dev -p 3100"
+      ],
+      "port": 3100
     }
   ]
 }

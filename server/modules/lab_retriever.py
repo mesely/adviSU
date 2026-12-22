@@ -29,6 +29,7 @@ from langchain_core.documents import Document
 
 from logger import logger
 from modules import pipeline_progress
+from modules.answer_trace import traced
 
 _LOCK = threading.Lock()
 _STATE: dict[str, Any] = {}
@@ -512,6 +513,7 @@ def _to_document(chunk, score: float, retriever: str) -> Document:
     return Document(page_content=text, metadata=meta)
 
 
+@traced("search", "Belgelerde ilgili parçaları arar", "Searches the documents for relevant passages")
 def lab_search(
     query: str,
     *,

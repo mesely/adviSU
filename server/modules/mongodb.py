@@ -20,6 +20,7 @@ from modules.config import (
     MONGO_DB_NAME,
     MONGO_URI,
 )
+from modules.answer_trace import traced
 
 
 client = AsyncIOMotorClient(MONGO_URI, serverSelectionTimeoutMS=3000)
@@ -172,6 +173,16 @@ async def list_courses(search: str = "", limit: int = 200) -> list[dict[str, Any
 # Course-history status (roadmap section 8). Only these count toward graduation progress.
 COURSE_STATUSES = {"completed", "enrolled", "failed", "withdrawn", "transfer", "exempted"}
 ELIGIBLE_FOR_CREDIT = {"completed", "transfer", "exempted"}
+#: Grades that stay on the transcript (F counts in the GPA) but complete no course.
+NO_CREDIT_GRADES = {"F", "U", "NP", "NA", "I", "IP", "W", "UL"}
+
+
+def earns_credit(course: dict[str, Any]) -> bool:
+    """Whether a course-history row counts as passed: eligible status and no failing grade."""
+    return (
+        str(course.get("status") or "completed").strip().lower() in ELIGIBLE_FOR_CREDIT
+        and str(course.get("grade") or "").strip().upper() not in NO_CREDIT_GRADES
+    )
 
 
 def _norm_status(value: Any) -> str:
@@ -322,7 +333,7 @@ async def mutate_user_courses_by_codes(
     credit_courses = [
         course
         for course in selected
-        if course.get("status", "completed") in ELIGIBLE_FOR_CREDIT
+        if earns_credit(course)
     ]
     return {
         "updates": sorted(updates, key=lambda row: str(row.get("code") or "")),
@@ -334,10 +345,11 @@ async def mutate_user_courses_by_codes(
     }
 
 
+@traced("data", "Geçilen dersleri okur", "Reads the passed courses")
 async def get_completed_course_codes(username: str) -> list[str]:
     """Course codes with a credit-eligible status (completed/transfer/exempted)."""
     selected = await get_user_courses(username)
-    return [c["code"] for c in selected if c.get("status", "completed") in ELIGIBLE_FOR_CREDIT and c.get("code")]
+    return [c["code"] for c in selected if earns_credit(c) and c.get("code")]
 
 
 async def apply_transcript_courses(
@@ -425,7 +437,7 @@ async def get_latest_transcript_summary(username: str) -> dict[str, Any] | None:
     return {
         "id": str(doc["_id"]),
         "filename": doc.get("filename"),
-        "uploaded_at": doc["uploaded_at"].isoformat() if doc.get("uploaded_at") else None,
+        "uploaded_at": f"{doc['uploaded_at'].replace(tzinfo=None).isoformat()}Z" if doc.get("uploaded_at") else None,
         "course_count": doc.get("course_count"),
         "gpa": doc.get("gpa"),
         "total_su_credits": doc.get("total_su_credits"),
@@ -434,6 +446,7 @@ async def get_latest_transcript_summary(username: str) -> dict[str, Any] | None:
     }
 
 
+@traced("rule", "Notlardan güncel GPA'yı hesaplar", "Computes the current GPA from the grades")
 async def compute_gpa(username: str) -> dict[str, Any]:
     """Credit-weighted GPA over the student's current course-history grades -- recomputed from
     ``user_courses`` on every call (never a cached number) so it always reflects the latest manual
@@ -448,7 +461,7 @@ async def compute_gpa(username: str) -> dict[str, Any]:
         transcript_parser.GRADE_POINTS[c["grade"]] * _su_credit_value(c.get("su_credits"))
         for c in gpa_courses
     )
-    gpa = round(total_points / total_credit, 2) if total_credit else None
+    gpa = transcript_parser.round_gpa(total_points, total_credit) if total_credit else None
     return {
         "gpa": gpa,
         "gpa_eligible_course_count": len(gpa_courses),
@@ -552,6 +565,7 @@ def _empty_user_schedule() -> dict[str, Any]:
     return {"schedule": None, "revision": 0, "updated_at": None}
 
 
+@traced("data", "Kayıtlı haftalık programı okur", "Reads the saved weekly timetable")
 async def get_user_schedule(username: str) -> dict[str, Any]:
     """Return the user's editable weekly schedule and optimistic-lock metadata."""
     pipeline_progress.stage(pipeline_progress.PROFILE)
@@ -631,7 +645,7 @@ async def get_user_course_context(username: str | None) -> str:
     total_su_credits = 0.0
     for course in selected:
         status = _norm_status(course.get("status"))
-        if status in ELIGIBLE_FOR_CREDIT:
+        if earns_credit(course):
             total_su_credits += _su_credit_value(course.get("su_credits"))
         fields = [
             f"{course['code']} - {course['title']}",
@@ -658,7 +672,7 @@ async def get_user_course_context(username: str | None) -> str:
         logger.exception("Could not resolve curriculum credit target")
 
     eligible_count = sum(
-        1 for course in selected if _norm_status(course.get("status")) in ELIGIBLE_FOR_CREDIT
+        1 for course in selected if earns_credit(course)
     )
     total_line = f"Authoritative credit-eligible SU total from MongoDB: {_format_credit(total_su_credits)}."
     remaining_line = ""

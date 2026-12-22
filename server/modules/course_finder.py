@@ -31,6 +31,7 @@ from pathlib import Path
 from modules import course_planner as cp
 from modules import degree_audit
 from modules.config import DEGREE_DATA_DIR
+from modules.answer_trace import traced
 
 CATEGORIES: tuple[str, ...] = (
     "basic_science",
@@ -340,6 +341,7 @@ def _rank(course: CategoryCourse) -> tuple:
 # Public entry point
 # ---------------------------------------------------------------------------------------------
 
+@traced("rule", "Kategorideki uygun dersleri listeler", "Lists the eligible courses of a category")
 def find_category_courses(
     program: str,
     curriculum_term: str,

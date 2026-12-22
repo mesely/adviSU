@@ -43,6 +43,25 @@ export interface SourceLink {
   course_id?: string | null;
 }
 
+export interface AnswerTraceData {
+  /** Question-tree node, when the question matched one. */
+  node: string | null;
+  steps: Array<{ kind: string; label: { tr: string; en: string }; file: string; function: string; line: number; count: number }>;
+  model: { role: "none" | "lead" | "lead_rejected" | "lead_unavailable" | "answer"; label: string; model: string };
+  sources: string[];
+}
+
+/** One question of the question tree (`GET /question-tree`, developer accounts only). */
+export interface QuestionNode {
+  id: string;
+  parent: string | null;
+  question: { tr: string; en: string };
+  engine: { file: string; function: string; line: number };
+  sources: string[];
+  model_role: "lead" | "none";
+  ideal_answer: { tr: string; en: string };
+}
+
 export interface AskResponse {
   response: string;
   /** Present whenever the request was metered, so the header can update without a refetch. */
@@ -70,6 +89,8 @@ export interface AskResponse {
   model_choice?: { id: string; label: string; location: "local" | "hosted" };
   /** False when the answer was computed in code without calling the chosen assistant. */
   model_used?: boolean;
+  /** Developer accounts only: the code, data and model behind this answer. */
+  trace?: AnswerTraceData;
   /** Official page for each cited source the server could resolve (sabanciuniv.edu only). */
   source_links?: SourceLink[];
   /** The request ended in an error; `retryable` means asking again may work. */
@@ -726,6 +747,11 @@ export async function fetchGpa(username: string): Promise<GpaResult> {
     headers: authHeaders(),
   });
   return parseJsonOrThrow<GpaResult>(res);
+}
+
+export async function fetchQuestionTree(): Promise<QuestionNode[]> {
+  const res = await fetch(`${API_URL}/question-tree`, { headers: authHeaders() });
+  return (await parseJsonOrThrow<{ nodes: QuestionNode[] }>(res)).nodes;
 }
 
 export async function healthCheck(): Promise<{ message: string }> {

@@ -332,12 +332,21 @@ async def append_turn(
         raise RuntimeError("conversation memory write unavailable") from None
 
 
+def _utc_iso(value: Any) -> str | None:
+    """MongoDB returns UTC times without a zone; say so, or the browser reads them as local time."""
+    if not hasattr(value, "isoformat"):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
+
+
 def _summarise(doc: dict[str, Any]) -> dict[str, Any]:
     updated = doc.get("updatedAt") or doc.get("createdAt")
     return {
         "session_id": doc.get("sessionId"),
         "title": doc.get("title") or "New chat",
-        "updated_at": updated.isoformat() if hasattr(updated, "isoformat") else None,
+        "updated_at": _utc_iso(updated),
         "message_count": len(doc.get("messages") or []),
         "pinned": bool(doc.get("pinned")),
     }
@@ -380,7 +389,7 @@ async def get_conversation(
             "role": m.get("role"),
             "content": m.get("content") or "",
             "sources": m.get("sources") or [],
-            "at": at.isoformat() if hasattr(at, "isoformat") else None,
+            "at": _utc_iso(at),
         })
     return {**_summarise(doc), "messages": messages}
 

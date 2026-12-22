@@ -1,0 +1,733 @@
+{
+ "version": 1,
+ "about": "Question tree of the advising chat. Ideal answers are written by the team; 'code' names the function that computes a node when it is not in modules/advising_answers.py.",
+ "nodes": [
+  {
+   "id": "graduation",
+   "parent": null,
+   "question": {
+    "tr": "Mezuniyete ne kadar kaldı?",
+    "en": "How much is left until I graduate?"
+   },
+   "patterns": [
+    "\\bmezun\\w*( \\w+){0,2} (ne kadar|kac (kredi|su|ders))\\w*( daha)?( \\w+)? ?(kal|var|lazim|gerek|eksi)",
+    "\\bmezuniyet durum",
+    "\\b(ne kadar|kac (kredi|su|ders))\\w*( \\w+){0,2} (kal|gerek|lazim)\\w* .*\\bmezun",
+    "\\bhow (much|far|many \\w+)\\b.*\\bgraduat",
+    "\\bwhat is left\\b.*\\bgraduat",
+    "\\bhow close\\b.*\\bgraduat"
+   ],
+   "code": "modules.degree_audit:audit",
+   "sources": [
+    "degree_requirements",
+    "student_courses"
+   ],
+   "intent": "graduation_status",
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.categories",
+   "parent": "graduation",
+   "question": {
+    "tr": "Hangi kategorilerde eksiğim var?",
+    "en": "Which categories am I still missing?"
+   },
+   "patterns": [
+    "\\beksik\\w*( \\w+)? (alan|kategori|havuz)",
+    "\\b(categor|area|requirement)\\w* .*\\bnot (complete|done|finished)",
+    "\\bhangi (kategori|alan|havuz)\\w* .*(eksi|acig|kal|tamamla)",
+    "\\b(kategori|alan) ?(lere|lara|ye|ya)? gore .*(eksi|kal)",
+    "\\bner(e|el)\\w* .*(eksi|acig)",
+    "\\bneler(im|de)? eksi",
+    "\\beksik(ler)?(im)? (ne|hangi|nerede)",
+    "\\bwhich (categor|area|requirement)\\w* .*(missing|left|open|remain|incomplete)",
+    "\\bwhat (categor|requirement)\\w* .*(missing|left|open|remain)",
+    "\\bkategori baz\\w* .*kal"
+   ],
+   "sources": [
+    "degree_requirements",
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.categories.area",
+   "parent": "graduation.categories",
+   "question": {
+    "tr": "Alan seçmelimi hangi derslerle doldurabilirim?",
+    "en": "Which courses can fill my area electives?"
+   },
+   "patterns": [
+    "\\balan secmeli\\w* .*(hangi|ne|nasil|neler|oner)",
+    "\\b(hangi|ne|neler)\\b.*\\balan secmeli",
+    "\\b(which|what) .*\\barea elective",
+    "\\barea elective\\w* .*(which|what|fill)"
+   ],
+   "code": "modules.course_finder:find_category_courses",
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites"
+   ],
+   "intent": "course_recommendation",
+   "ask": "canonical",
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.required",
+   "parent": "graduation",
+   "question": {
+    "tr": "Hangi zorunlu derslerim kaldı?",
+    "en": "Which required courses do I have left?"
+   },
+   "patterns": [
+    "\\b(still have|any) (required|mandatory)",
+    "\\bzorunlu\\w*( ders\\w*)?.*(kal|eksi|almadi|bitme)",
+    "\\b(kalan|eksik|almadig\\w*|bitirmedig\\w*) zorunlu",
+    "\\b(required|mandatory|compulsory) courses?\\b.*(left|missing|remain|still)",
+    "\\b(remaining|missing) (required|mandatory)"
+   ],
+   "sources": [
+    "degree_requirements",
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.required.now",
+   "parent": "graduation.required",
+   "question": {
+    "tr": "Bunların hangilerini şu an alabilirim?",
+    "en": "Which of these can I take now?"
+   },
+   "patterns": [
+    "\\b(simdi|su an|bu donem|hemen) al(abil|in\\w*bil)\\w* .*(hangi|neler)",
+    "\\bhangi\\w* (simdi|su an|bu donem|hemen) al(abil|in\\w*bil)",
+    "\\b(which|what) (ones?|courses?)? ?(can i|could i) take\\b.*\\b(now|this term|this semester)",
+    "\\b(bunlar|onlar|bu ders|o ders|zorunlu)\\w*.*\\b(hangi|kac)\\w*.*(su an|simdi|bu donem|hemen)?.*\\b(al(abil|ayim|aca|in\\w*bil)|uygun)",
+    "\\b(simdi|su an|bu donem|hemen) (hangi|kac)\\w* .*(al|uygun)",
+    "\\b(simdi|su an|bu donem) (hangi|bunlar)\\w*.*\\balabil",
+    "\\b(which|what|any|can i take)\\b.*\\b(these|them|those)\\b.*\\b(take|now|this term|this semester|available)\\b",
+    "\\bcan i take (any|these|them)\\b",
+    "\\bwhich can i take (now|this term)",
+    "\\b(simdi|su an|bu donem|hemen) al(abil|in\\w*bil)\\w* .*\\b(bunlar|onlar)"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.terms",
+   "parent": "graduation",
+   "question": {
+    "tr": "Kaç dönemde mezun olurum?",
+    "en": "How many terms until I graduate?"
+   },
+   "patterns": [
+    "\\bkac (donem|yil|somestr)\\w*.*\\bmezun",
+    "\\bmezun\\w*.*\\bkac (donem|yil|somestr)",
+    "\\bne zaman mezun",
+    "\\b(how many|in how many) (terms|semesters|years)\\b.*\\bgraduat",
+    "\\bwhen (will|can|do) i graduat",
+    "\\bokul\\w* .*\\bkac (donem|yil)",
+    "\\bhow long (until|before|till)\\b.*\\bgraduat"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "graduation.terms.load",
+   "parent": "graduation.terms",
+   "question": {
+    "tr": "Dönemde 15 kredi alırsam kaç dönem sürer?",
+    "en": "How many terms if I take 15 credits per term?"
+   },
+   "patterns": [
+    "\\b\\d{1,2} (su|kredi)\\w*( \\w+){0,2} (gid|git|devam|ilerle)\\w* .*(ne zaman|kac donem)",
+    "\\b\\d{1,2} (su|kredi)\\w*( \\w+){0,2} al\\w*.*\\bkac donem",
+    "\\bkac donem\\w*.*\\b\\d{1,2} (su|kredi)",
+    "\\bdonem\\w*( \\w+){0,2} \\d{1,2} (su|kredi)\\w* .*(ne zaman|sur|mezun|bit)",
+    "\\b\\d{1,2} (su )?credits?\\b.*\\b(how many|when|how long)",
+    "\\b(when|how long|how many (terms|semesters))\\b.*\\b\\d{1,2} (su )?credit",
+    "\\b\\d{1,2} (su|kredi)\\w* kac donem"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap",
+   "parent": null,
+   "question": {
+    "tr": "Mezun olana kadar hangi dersleri almalıyım?",
+    "en": "Which courses should I take until I graduate?"
+   },
+   "patterns": [
+    "\\bmezun\\w* (olana|olmadan|olmak)\\b.*\\balmam gereken",
+    "\\blist\\b.*\\bcourses?\\b.*\\bgraduat",
+    "\\bmezun (olana|olmak|olabilmek|olmam|olmadan)\\w*( (kadar|dek|icin|once))?( \\w+)? (hangi|ne|neler)\\b(?! kadar)",
+    "\\bmezuniyet(e|ime)? (kadar|dek|icin)( \\w+){0,4} (hangi|ne|neler)\\b(?! kadar)",
+    "\\b(hangi|ne) dersler\\w* .*mezun (olana|olmak)",
+    "\\bkalan( tum| butun)? ders\\w*.*(neler|listele|goster|yaz|hepsi|sirala)",
+    "\\b(which|what) (courses?|classes)?\\b.*\\b(take|need)\\b.*\\b(until|before|to) (i )?graduat",
+    "\\bmezuniyet(e|ime)? kadar al\\w* ders",
+    "\\b(which|what) (courses?|classes)\\b.*\\bleft\\b.*\\bgraduat"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "course_catalog",
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.terms",
+   "parent": "roadmap",
+   "question": {
+    "tr": "Bunları dönemlere nasıl bölerim?",
+    "en": "How do I spread these over terms?"
+   },
+   "patterns": [
+    "\\b(break|lay|map)\\b.*\\b(term|semester)",
+    "\\bhangi donem\\w* (hangi|ne)",
+    "\\b(donem donem|donemlere|donem bazinda|yariyillara)\\b",
+    "\\b(spread|split|divide|plan|arrange)\\b.*\\b(term|semester)s?\\b",
+    "\\b(term by term|semester by semester)\\b",
+    "\\b(semester|term) plan\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.terms.load",
+   "parent": "roadmap.terms",
+   "question": {
+    "tr": "Dönemde en fazla 15 kredi alırsam plan nasıl olur?",
+    "en": "What does the plan look like with at most 15 credits per term?"
+   },
+   "patterns": [
+    "\\b\\d{1,2} (su|kredi)\\w*\\b.*(al|ol|plan|bol|gec)",
+    "\\bplan\\w*.*\\b\\d{1,2} (su|kredi)",
+    "\\b\\d{1,2} (su )?credits?\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.first",
+   "parent": "roadmap",
+   "question": {
+    "tr": "Önce hangisini almalıyım?",
+    "en": "Which one should I take first?"
+   },
+   "patterns": [
+    "\\bhangi\\w*( \\w+){0,2} oncelik",
+    "\\bpriorit",
+    "\\b(once|ilk( olarak| once)?|en once) (hangi|ne)\\w*",
+    "\\bhangi\\w*( ders\\w*)? (once|ilk|oncelik)",
+    "\\boncelig\\w* (hangi|ne)",
+    "\\bhangi\\w* (ile )?(basla|en onemli)",
+    "\\ben onemli\\w* hangi",
+    "\\bnereden basla",
+    "\\b(which|what)\\b.*\\bfirst\\b",
+    "\\ben (acil|once)\\w* hangi",
+    "\\bstart with\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.first.postpone",
+   "parent": "roadmap.first",
+   "question": {
+    "tr": "Onu ertelersem ne olur?",
+    "en": "What happens if I postpone it?"
+   },
+   "patterns": [
+    "\\b(take|do) (it|this|that) later\\b",
+    "\\bertele\\w*",
+    "\\b(sonraya|sonraki doneme|seneye) birak",
+    "\\b(bu donem )?(onu )?almazsam\\b",
+    "\\b(postpone|delay|put (it|this) off|skip (it|this))\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "allows_code": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.interest",
+   "parent": "roadmap",
+   "question": {
+    "tr": "Yapay zekâ ağırlıklı seç",
+    "en": "Focus it on artificial intelligence"
+   },
+   "patterns": [
+    "\\balanin(dan|da)\\b.*\\b(sec|al|olsun)",
+    "\\b(sec|al)\\w*.*\\balanindan\\b",
+    "\\bagirlik",
+    "\\b(ilgi|odak|yonel)\\w*",
+    "\\b(alaninda|uzerine) (sec|olsun|yogunlas)",
+    "\\b(focus\\w*|prefer\\w*|interested|oriented)\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "roadmap.interest.prerequisites",
+   "parent": "roadmap.interest",
+   "question": {
+    "tr": "Bu derslerin önkoşulları neler?",
+    "en": "What are the prerequisites of these courses?"
+   },
+   "patterns": [
+    "\\bon ?sart",
+    "\\b(on ?kosul)\\w*",
+    "\\b(prereq\\w*)\\b"
+   ],
+   "sources": [
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term",
+   "parent": null,
+   "question": {
+    "tr": "Bu dönem hangi dersleri alayım?",
+    "en": "Which courses should I take this term?"
+   },
+   "patterns": [
+    "\\bbu donem\\w*( \\w+){0,3} (ders programi|program) (hazirla|yap|olustur|oner)",
+    "\\bwhat courses should i (register|enroll|sign up)",
+    "\\b(bu|onumuzdeki|gelecek) (donem|somestr|yariyil)\\w* (hangi|ne|neler) (ders\\w* )?(al|sec)",
+    "\\b(hangi|ne) ders\\w* (al\\w* )?(bu donem)",
+    "\\bbu donem\\w* (icin )?(ders|program) (oner|yap|hazirla)",
+    "\\b(which|what)( courses?| classes)? (should|can|do) i take (this|next) (term|semester)",
+    "\\bbu donem\\w* ders sec"
+   ],
+   "code": "modules.schedule_planner:build_timetable_for_load",
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "intent": "weekly_schedule",
+   "ask": "canonical",
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.why",
+   "parent": "term",
+   "question": {
+    "tr": "Neden bu dersleri önerdin?",
+    "en": "Why did you suggest these courses?"
+   },
+   "patterns": [
+    "\\b(neye dayan|ne diye|hangi sebep|hangi mantik)\\w*",
+    "\\breasons? (for|behind)\\b",
+    "\\b(neden|niye|nicin|neye gore) .*(oner|sec|bu ders|bunlar|koy)",
+    "\\b(oner|sec)\\w*.*\\b(neden|niye|nicin|sebeb)",
+    "\\bwhy\\b.*\\b(these|those|this|them|suggest|recommend|choose|pick)"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.why.swap",
+   "parent": "term.why",
+   "question": {
+    "tr": "Birini çıkarırsam yerine ne önerirsin?",
+    "en": "If I drop one, what would you suggest instead?"
+   },
+   "patterns": [
+    "\\byerine\\b.*\\b(oner|koy|al|var mi|baska)",
+    "\\bbaska (secenek|ders)\\b.*\\byerine",
+    "\\b(substitute|alternative|replacement)s?\\b",
+    "\\b(birini|bir dersi|bir tanesini|birisini) (cikar|degistir|al(maz|mak iste))",
+    "\\byerine (ne|hangi)\\w*",
+    "\\balternatif",
+    "\\b(drop|replace|swap) (one|a course)\\b",
+    "\\binstead\\b"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.conflict",
+   "parent": "term",
+   "question": {
+    "tr": "Derslerde çakışma var mı?",
+    "en": "Do any of these courses overlap?"
+   },
+   "patterns": [
+    "\\bust uste\\b",
+    "\\bcakis\\w*",
+    "\\b(conflict|clash|overlap)\\w*"
+   ],
+   "code": "modules.schedule_planner:validate_schedule_payload",
+   "sources": [
+    "schedule"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.conflict.crn",
+   "parent": "term.conflict",
+   "question": {
+    "tr": "Sadece CRN'leri ver",
+    "en": "Give me only the CRNs"
+   },
+   "patterns": [
+    "\\bcrn\\w*"
+   ],
+   "code": "modules.schedule_planner:timetable_payload",
+   "sources": [
+    "schedule"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.total",
+   "parent": "term",
+   "question": {
+    "tr": "Toplam kaç kredi oluyor?",
+    "en": "How many credits is that in total?"
+   },
+   "patterns": [
+    "\\btoplam (kredi|su)\\b",
+    "\\b(toplam|hepsi|bunlar|program)\\w*( \\w+){0,2} kac (kredi|su|ects|akts)",
+    "\\bkac (kredi|su|ects|akts)\\w* (al\\w* )?(ed|ol|tut|yap)",
+    "\\bkac (kredi|su|ects|akts)\\w* al(iyor|mis)",
+    "\\bhow many (su )?credits\\b",
+    "\\btotal\\b.*\\bcredits?\\b",
+    "\\btoplam (kredi|su)\\w* kac"
+   ],
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "term.total.light",
+   "parent": "term.total",
+   "question": {
+    "tr": "Daha hafif olsun, 4 ders yeter",
+    "en": "Make it lighter, 4 courses are enough"
+   },
+   "patterns": [
+    "\\b\\d ders\\w*( \\w+){0,2} (yeter|olsun|dusur|yap|insin)",
+    "\\b(only want|just want|only) (\\d|three|four|five) courses?\\b",
+    "\\b(\\d|three|four|five) courses?,? (only|please|lighter)\\b",
+    "\\b(daha )?hafif\\w*",
+    "\\b\\d (ders|tane) (yeter|olsun|al)",
+    "\\bdaha az ders",
+    "\\b(lighter|fewer)\\b",
+    "\\b(\\d|three|four|five) courses? (is|are) enough",
+    "\\b\\d ders(e|le)?\\b.*\\b(indir|dusur|insin)",
+    "\\b(reduce|cut|bring)\\b.*\\b(\\d|three|four|five) courses?"
+   ],
+   "code": "modules.schedule_planner:build_timetable_for_load",
+   "sources": [
+    "degree_requirements",
+    "schedule",
+    "prerequisites",
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "intent": "weekly_schedule",
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa",
+   "parent": null,
+   "question": {
+    "tr": "Bu dönem GPA'mi ne kadar yükseltebilirim?",
+    "en": "How much can I raise my GPA this term?"
+   },
+   "patterns": [
+    "\\b(gpa|agno|gano|ortalama)\\w*('\\w+)? .*\\b(maksimum|en fazla|kaca)\\b.*\\b(cek|getir)",
+    "\\b(gpa|agno|gano|ortalama|not ortalama)\\w*('\\w+)? .*(ne kadar|kaca|kac|en fazla|en cok|maksimum) .*(yuksel|cikar|cikab|art[ti]|cik|olur|olabilir)",
+    "\\b(ne kadar|en fazla|kaca) .*(gpa|agno|gano|ortalama|not ortalama)\\w*('\\w+)? .*(yuksel|cikar|art[ti])",
+    "\\bhow (much|high|far) (can|could) (i|my)\\b.*\\bgpa\\b",
+    "\\bhighest gpa\\b",
+    "\\b(max|maximum|best)\\w* gpa\\b"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.all_a",
+   "parent": "gpa",
+   "question": {
+    "tr": "Hepsinden A alırsam ne olur?",
+    "en": "What if I get all A's?"
+   },
+   "patterns": [
+    "\\bfull a\\b",
+    "\\b(hepsi|tum|butun)\\w*( ders\\w*)? a (ile|la)\\b",
+    "\\ball (my |of my )?grades (are|were) a\\b",
+    "\\b(hepsi|tumu|tum ders|butun ders|her ders)\\w* (\\w+ )?a (al|gel|ol|getir)",
+    "\\b(all|straight) a(s|'s)?\\b",
+    "\\ba (alirsam|yaparsam) (hepsi|tum)",
+    "\\bhepsi\\w* a (yap|al|gel)",
+    "\\bevery (grade|course|class) (is|was) an? a\\b"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.all_a.all_b",
+   "parent": "gpa.all_a",
+   "question": {
+    "tr": "Hepsinden B alırsam?",
+    "en": "And if I get all B's?"
+   },
+   "patterns": [
+    "\\b(hepsi|tumu|tum ders|butun ders|her ders)\\w* (\\w+ )?[b-df][+-]? (al|gel|ol|getir)",
+    "^(peki |ya )?[b-df][+-]? al(ir|sam)\\w*",
+    "\\b(all|straight) [b-df]\\+?(s|'s)?\\b"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.target",
+   "parent": "gpa",
+   "question": {
+    "tr": "3.50 için bu dönem ortalamam kaç olmalı?",
+    "en": "What average do I need this term for a 3.50?"
+   },
+   "patterns": [
+    "\\bwhat (average|grades?)\\b.*\\b[1-4] \\d{1,2}\\b",
+    "\\b[1-4] \\d{1,2}\\b.*(icin|yapmak|cikar|olmasi|ulas|gerek|kac|olur mu)",
+    "\\b(reach|get to|for a|need)\\b.*\\b[1-4] \\d{1,2}\\b",
+    "\\b[1-4] \\d{1,2}\\b.*\\b(need|reach|average)\\b"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.target.terms",
+   "parent": "gpa.target",
+   "question": {
+    "tr": "Bu dönem yetmezse kaç dönemde ulaşırım?",
+    "en": "If this term is not enough, how many terms will it take?"
+   },
+   "patterns": [
+    "\\b(olmuyor|olmazsa|yetmiyor|yetmez|yetmezse)\\w*( \\w+)? kac donem",
+    "\\bkac donem\\w*.*(ulas|cik|gelir|olur|yap|sur)",
+    "\\b(yetmez|yetismez|olmazsa|yetmiyor)\\w*.*(ne zaman|kac)",
+    "\\bne zaman (ulas|cik|gelir)",
+    "\\bhow (many (terms|semesters)|long)\\b",
+    "\\b(yetmez|yetismez)\\w* ne kadar"
+   ],
+   "sources": [
+    "student_courses",
+    "degree_requirements"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.repeat",
+   "parent": "gpa",
+   "question": {
+    "tr": "Hangi dersi tekrar alırsam en çok yükselir?",
+    "en": "Which course should I repeat to raise it most?"
+   },
+   "patterns": [
+    "\\bhangi ders\\w* .*(yukseltmeli|duzeltmeli)",
+    "\\bhangi ders\\w* .*(tekrar|yeniden)",
+    "\\b(tekrar|yeniden) (hangi|al\\w* .*hangi)",
+    "\\b(which|what) (course|class)\\b.*\\b(repeat|retake)",
+    "\\b(which|what) (course|class)\\b.*\\btake again"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "gpa.repeat.result",
+   "parent": "gpa.repeat",
+   "question": {
+    "tr": "O dersten A alırsam GPA'm kaç olur?",
+    "en": "What will my GPA be if I get an A in it?"
+   },
+   "patterns": [
+    "\\b(tekrar|yeniden) (al\\w*) .*\\b[a-df][+-]? (al|gel|getir|yap)",
+    "\\bwith an? [a-df][+-]? (there|in it|in that)\\b",
+    "\\b(o|bu|onda|ondan|bundan|onu|bunu)( ders\\w*)?( \\w+){0,2} [a-df][+-]? (al|gel|yap)",
+    "\\b[a-df][+-]?('\\w)? (al|get|yap)\\w*.*\\b(o ders|bu ders)",
+    "\\b(get|got) (an? )?[a-df][+-]? (in|on|from) (it|that|this)\\b",
+    "\\b(o|bu) dersi? [a-df][+-]?'?\\w* (cevir|yukselt|yap)"
+   ],
+   "sources": [
+    "student_courses"
+   ],
+   "needs_topic": true,
+   "ideal_answer": {
+    "tr": "",
+    "en": ""
+   }
+  }
+ ]
+}

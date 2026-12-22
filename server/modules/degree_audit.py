@@ -22,6 +22,7 @@ from pathlib import Path
 
 from modules import pipeline_progress
 from modules.config import DEGREE_DATA_DIR
+from modules.answer_trace import traced
 
 
 @lru_cache(maxsize=4)
@@ -329,6 +330,7 @@ def _allocate_choices(model: dict, completed: list[str], required_pool: set[str]
     }
 
 
+@traced("rule", "Ders geçmişini mezuniyet koşullarıyla karşılaştırır", "Compares the course history with the degree requirements")
 def audit(program: str, curriculum_term: str, completed_codes: list[str],
           data_dir: str | Path | None = None) -> dict:
     """Return a structured degree-audit object (authoritative arithmetic in code)."""

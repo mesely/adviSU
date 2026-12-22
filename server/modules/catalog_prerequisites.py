@@ -170,8 +170,10 @@ def expression_string(tree: Any, top: bool = True) -> str:
         return ""
     if isinstance(tree, dict) and "course" in tree:
         return tree["course"]
-    inner = f" {tree['op']} ".join(expression_string(arg, False) for arg in tree["args"])
-    return inner if top else f"({inner})"
+    # The catalog repeats a course per accepted grade scale ("ENS 491 or ENS 491"); once is enough.
+    parts = list(dict.fromkeys(expression_string(arg, False) for arg in tree["args"]))
+    inner = f" {tree['op']} ".join(parts)
+    return inner if top or len(parts) == 1 else f"({inner})"
 
 
 def tree_courses(tree: Any) -> list[str]:

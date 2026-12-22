@@ -32,6 +32,7 @@ from pathlib import Path
 
 from modules.config import DEGREE_DATA_DIR
 from modules import course_planner, pipeline_progress
+from modules.answer_trace import traced
 
 
 _SECONDARY_COMPONENTS = {"Recitation", "Laboratory", "Discussion", "Lab", "Recitation/Discussion"}
@@ -311,6 +312,7 @@ def build_timetable(recommended_codes: list[str], term: str | None = None) -> Ti
     return result
 
 
+@traced("rule", "Çakışmayan haftalık programı kurar", "Builds a weekly timetable without overlaps")
 def build_timetable_for_load(
     candidate_codes: list[str],
     *,
@@ -348,7 +350,14 @@ def build_timetable_for_load(
     # target_courses is a floor on the TOTAL course count, but mandatory courses are never
     # optional to drop -- the search below only needs to add enough further, genuinely optional
     # courses to reach it.
-    optional_target = min(max(0, target_courses - len(mandatory)), len(optional))
+    # A mandatory course that is not offered this term takes no place in the timetable, so it does
+    # not use up one of the requested courses ("4 ders yeter" gives four, not three).
+    baseline = build_timetable(mandatory, term=term) if mandatory else None
+    baseline_not_offered = set(baseline.not_offered) if baseline else set()
+    baseline_unplaced = set(baseline.unplaced) if baseline else set()
+    optional_target = min(
+        max(0, target_courses - (len(mandatory) - len(baseline_not_offered))), len(optional)
+    )
 
     def course_su(code: str) -> int:
         record = course_planner.resolve(code) or {}
@@ -368,9 +377,6 @@ def build_timetable_for_load(
     # happened to maximize total placed SU/count -- silently discarding the preferred elective
     # ordering (POPULAR_LIGHT_ELECTIVES, core/area/free tiering) in favor of unrelated ones with
     # merely luckier lecture times.
-    baseline = build_timetable(mandatory, term=term) if mandatory else None
-    baseline_not_offered = set(baseline.not_offered) if baseline else set()
-    baseline_unplaced = set(baseline.unplaced) if baseline else set()
 
     best = build_timetable(mandatory + optional[:optional_target], term=term)
     for size in range(optional_target, len(optional) + 1):
@@ -604,6 +610,7 @@ def course_sections_payload(
     }
 
 
+@traced("rule", "Kayıtlı programda çakışma arar", "Looks for overlaps in the saved timetable")
 def validate_schedule_payload(payload: dict) -> dict:
     """Validate and canonicalize a manually edited schedule before persistence.
 

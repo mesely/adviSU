@@ -46,6 +46,11 @@ services:
         sync: false
       - key: GROQ_MODEL_NAME
         value: openai/gpt-oss-120b
+      # Llama 3.1 8B and Qwen 3.5 35B appear in the model menu once OPENROUTER_API_KEY is set in Render.
+      - key: OPENROUTER_EXPERIMENTAL_ENABLED
+        value: "true"
+      - key: OPENROUTER_API_KEY
+        sync: false
       - key: MONGO_URI
         sync: false
       - key: MONGO_DB_NAME

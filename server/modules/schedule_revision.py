@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from modules import course_planner, schedule_planner
+from modules.answer_trace import traced
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,7 @@ def schedule_course_codes(schedule: dict[str, Any]) -> list[str]:
     return codes
 
 
+@traced("rule", "Kayıtlı programı isteğe göre değiştirir", "Changes the saved timetable as asked")
 def revise_saved_schedule(
     *,
     saved_schedule: dict[str, Any],

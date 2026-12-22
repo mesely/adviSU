@@ -35,6 +35,7 @@ from pathlib import Path
 
 from modules.config import DEGREE_DATA_DIR
 from modules import catalog_prerequisites, degree_audit, pipeline_progress
+from modules.answer_trace import traced
 
 
 # ---------------------------------------------------------------------------------------------
@@ -478,6 +479,7 @@ def analyze(
     )
 
 
+@traced("rule", "Önkoşula, döneme ve eksiklere göre ders seçer", "Picks courses by prerequisites, stage and open requirements")
 def build_plan(program: str, term: str | None, completed_codes: list[str],
                interest_codes: list[str] | None = None, target: int = 5,
                minimum_su_credits: int = 15, exact_course_count: bool = False,

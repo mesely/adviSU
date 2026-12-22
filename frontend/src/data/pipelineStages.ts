@@ -131,7 +131,7 @@ export const STAGES: StageInfo[] = [
       tr: "Kredi hesabı, ön koşul ve çakışma kontrolü kodla yapılır. Yeterli veri varsa yanıt burada biter; model hiç çağrılmaz.",
       en: "Credit maths, prerequisites and clash checks run in code. With enough data the answer ends here; no model is called.",
     },
-    files: ["server/modules/degree_audit.py", "server/modules/course_planner.py", "server/modules/schedule_planner.py", "server/modules/major_advisor.py"],
+    files: ["server/modules/question_tree.py", "server/modules/advising_answers.py", "server/modules/graduation_roadmap.py", "server/modules/degree_audit.py", "server/modules/course_planner.py", "server/modules/schedule_planner.py", "server/modules/major_advisor.py"],
   },
   {
     id: 10, phase: "online",

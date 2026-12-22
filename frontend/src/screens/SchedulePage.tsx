@@ -6,13 +6,13 @@ import {
   IconCalendar,
   IconCheck,
   IconChevronDown,
-  IconChevronLeft,
   IconChevronRight,
   IconClock,
   IconClose,
   IconCopy,
   IconDownload,
   IconExternal,
+  IconPanel,
   IconPlus,
   IconReset,
   IconSearch,
@@ -567,8 +567,8 @@ export default function SchedulePage() {
             className={`${mobilePane === "pick" ? "flex" : "hidden lg:flex"} min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm`}
           >
             {panelCollapsed ? (
-              // Collapsed: the whole strip is the handle (a large target), with the chevron in
-              // exactly the place the "collapse" chevron occupies when the panel is open.
+              // Collapsed: the whole strip is the handle (a large target). The panel icon, not an
+              // arrow, marks it: an arrow at the left edge reads as "back".
               <button
                 type="button"
                 onClick={togglePanel}
@@ -578,8 +578,8 @@ export default function SchedulePage() {
                 title={`${t("schedule.expandPanel")} · ${t("schedule.panelShortcut")}`}
                 className="group flex h-full w-full flex-col items-center gap-4 p-4 text-left transition-colors duration-fast hover:bg-muted/60"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border-strong bg-card text-foreground shadow-xs transition-colors duration-fast group-hover:border-primary/50 group-hover:text-primary-emphasis">
-                  <IconChevronRight className="h-[18px] w-[18px]" />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-fast group-hover:text-primary-emphasis">
+                  <IconPanel className="h-5 w-5" />
                 </span>
                 <span className="sr-only">{t("schedule.expandPanel")}</span>
                 <span aria-hidden="true" className="rotate-180 text-body-sm font-semibold text-foreground [writing-mode:vertical-rl]">
@@ -595,6 +595,10 @@ export default function SchedulePage() {
             <div className="flex min-h-0 flex-1 flex-col lg:min-w-[300px]">
             <div className="shrink-0 border-b border-border p-4">
               <div className="flex items-start gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-title text-foreground">{t("schedule.pick")}</h2>
+                  <p className="mt-0.5 text-caption text-muted-foreground">{humanizeScheduleTerm(schedule.term, locale)}</p>
+                </div>
                 <button
                   type="button"
                   onClick={togglePanel}
@@ -603,14 +607,10 @@ export default function SchedulePage() {
                   aria-keyshortcuts="["
                   aria-label={t("schedule.collapsePanel")}
                   title={`${t("schedule.collapsePanel")} · ${t("schedule.panelShortcut")}`}
-                  className="hidden h-9 w-9 shrink-0 place-items-center rounded-lg border border-border-strong bg-card text-muted-foreground shadow-xs transition-colors duration-fast hover:border-primary/50 hover:text-primary-emphasis lg:grid"
+                  className="ml-auto hidden h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-fast hover:bg-muted hover:text-foreground lg:grid"
                 >
-                  <IconChevronLeft className="h-[18px] w-[18px]" />
+                  <IconPanel className="h-5 w-5" />
                 </button>
-                <div className="min-w-0">
-                  <h2 className="text-title text-foreground">{t("schedule.pick")}</h2>
-                  <p className="mt-0.5 text-caption text-muted-foreground">{humanizeScheduleTerm(schedule.term, locale)}</p>
-                </div>
               </div>
               <label className="relative mt-2.5 block">
                 <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
@@ -684,7 +684,7 @@ export default function SchedulePage() {
                       >
                         <button type="button" aria-expanded={open} onClick={() => setExpandedCourse(open ? null : group.courseId)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/60">
                           <span className="min-w-0 flex-1">
-                            <span className="block font-ledger text-sm font-semibold text-foreground">{group.courseId}</span>
+                            <span className="block text-sm font-semibold text-foreground">{group.courseId}</span>
                             <span className="mt-0.5 block truncate text-xs text-muted-foreground">{group.title}</span>
                           </span>
                           {selectedCount > 0 && <span className="rounded-full bg-secondary-subtle px-2 py-0.5 text-[0.7rem] font-semibold text-secondary-emphasis">{t("schedule.selected", { count: selectedCount })}</span>}
@@ -705,7 +705,7 @@ export default function SchedulePage() {
                                   <span className="flex items-start gap-2">
                                     <span className="min-w-0 flex-1">
                                       <span className="flex flex-wrap items-center gap-1 text-[11px]">
-                                        <span className="rounded-md bg-muted px-1.5 py-0.5 font-ledger font-semibold">CRN {section.crn}</span>
+                                        <span className="rounded-md bg-muted px-1.5 py-0.5 font-semibold">CRN {section.crn}</span>
                                         <span className="rounded-md bg-muted px-1.5 py-0.5 font-semibold">{t("common.section")} {section.section}</span>
                                         <span className="rounded-md bg-muted px-1.5 py-0.5 font-semibold">{section.component_label || section.component || t("schedule.defaultComponent")}</span>
                                       </span>
@@ -895,22 +895,22 @@ function WeekGrid({
   const { locale, t } = useLocale();
   const weekDays = localizedWeekDays(locale);
   const times = Array.from({ length: 12 }, (_, index) => GRID_START + index * 60);
-  // The grid keeps a minimum height (about 70 px an hour) so a 50-minute class has room for its
+  // The grid keeps a minimum height (about 80 px an hour) so a 50-minute class has room for its
   // code, time, section and room on separate lines; it scrolls rather than squeezing them.
   // An empty week has nothing to squeeze, so the whole day fits the screen.
   return (
     <div className="flex h-full min-h-0 flex-col overflow-auto rounded-xl border border-border bg-card scrollbar-thin">
-      <div className="sticky top-0 z-30 grid h-11 w-full min-w-[680px] shrink-0 grid-cols-[64px_repeat(5,minmax(120px,1fr))] border-b border-border bg-muted">
-        <div className="sticky left-0 z-20 grid place-items-center border-r border-border bg-muted text-caption font-semibold text-muted-foreground">{t("schedule.time")}</div>
-        {weekDays.map((day) => <div key={day.code} className="grid place-items-center border-r border-border px-2 text-center font-display text-sm font-semibold text-foreground last:border-r-0">{day.label}</div>)}
+      <div className="sticky top-0 z-30 grid h-11 w-full min-w-[584px] shrink-0 grid-cols-[64px_repeat(5,minmax(104px,1fr))] border-b border-border-strong bg-muted">
+        <div className="sticky left-0 z-20 grid place-items-center border-r border-border-strong bg-muted text-caption font-semibold text-muted-foreground">{t("schedule.time")}</div>
+        {weekDays.map((day) => <div key={day.code} className="grid place-items-center border-r border-border-strong px-2 text-center font-display text-sm font-semibold text-foreground last:border-r-0">{day.label}</div>)}
       </div>
-      <div className={`grid ${items.length ? "min-h-[48rem]" : "min-h-[30rem]"} w-full min-w-[680px] flex-1 grid-cols-[64px_repeat(5,minmax(120px,1fr))]`}>
-        <div className="sticky left-0 z-20 border-r border-border bg-card">
+      <div className={`grid ${items.length ? "min-h-[56rem]" : "min-h-[30rem]"} w-full min-w-[584px] flex-1 grid-cols-[64px_repeat(5,minmax(104px,1fr))]`}>
+        <div className="sticky left-0 z-20 border-r border-border-strong bg-card">
           {times.map((time, index) => {
             const top = ((time - GRID_START) / GRID_DURATION) * 100;
             const transform = index === 0 ? "translateY(6px)" : index === times.length - 1 ? "translateY(calc(-100% - 6px))" : "translateY(-50%)";
             return (
-              <span key={time} className="absolute inset-x-0 z-10 px-2 text-right font-ledger text-[0.78rem] font-semibold tabular-nums text-foreground/75" style={{ top: `${top}%`, transform }}>
+              <span key={time} className="absolute inset-x-0 z-10 px-2 text-right text-[0.78rem] font-semibold tabular-nums text-foreground/75" style={{ top: `${top}%`, transform }}>
                 {String(Math.floor(time / 60)).padStart(2, "0")}:{String(time % 60).padStart(2, "0")}
               </span>
             );
@@ -919,8 +919,8 @@ function WeekGrid({
         {weekDays.map((day) => {
           const dayEvents = layoutDay(items, day.code, conflicts);
           return (
-            <div key={day.code} className="relative min-w-0 border-r border-border bg-card last:border-r-0">
-              {times.map((time, index) => <span key={time} className={`pointer-events-none absolute inset-x-0 border-t ${index % 2 ? "border-dashed border-border/60" : "border-border"}`} style={{ top: `${((time - GRID_START) / GRID_DURATION) * 100}%` }} />)}
+            <div key={day.code} className="relative min-w-0 border-r border-border-strong bg-card last:border-r-0">
+              {times.map((time) => <span key={time} className="pointer-events-none absolute inset-x-0 border-t border-border-strong" style={{ top: `${((time - GRID_START) / GRID_DURATION) * 100}%` }} />)}
               {dayEvents.map((event) => {
                 const top = ((event.start - GRID_START) / GRID_DURATION) * 100;
                 const height = ((event.end - event.start) / GRID_DURATION) * 100;
@@ -945,9 +945,9 @@ function WeekGrid({
                       backgroundSize: event.conflict ? "12px 12px" : undefined,
                     }}
                   >
-                    <button type="button" onClick={() => void onFocus(event.item)} className="h-full w-full min-w-0 px-2 py-1.5 pr-7 text-left leading-tight">
+                    <button type="button" onClick={() => void onFocus(event.item)} className="flex h-full w-full min-w-0 flex-col items-start justify-start px-2.5 py-1 pr-7 text-left leading-tight">
                       <span className="block truncate text-[0.875rem] font-bold">{event.item.courseCode}</span>
-                      <span className="mt-0.5 block whitespace-nowrap font-ledger text-[0.75rem] font-semibold tabular-nums">
+                      <span className="mt-0.5 block whitespace-nowrap text-[0.75rem] font-semibold tabular-nums">
                         {event.meeting.start}–{event.meeting.end}
                       </span>
                       <span className="mt-0.5 block break-words text-[0.75rem] font-semibold">
@@ -1014,7 +1014,7 @@ function DayList({
                     style={{ backgroundColor: event.conflict ? "hsl(var(--cat-conflict))" : colourFor(event.item.courseCode) }}
                   />
                   <button type="button" onClick={() => onFocus(event.item)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left">
-                    <span className="w-[4.25rem] shrink-0 font-ledger text-sm font-semibold leading-tight tabular-nums text-foreground">
+                    <span className="w-[4.25rem] shrink-0 text-sm font-semibold leading-tight tabular-nums text-foreground">
                       {event.meeting.start}
                       <span className="block text-caption font-medium text-muted-foreground">{event.meeting.end}</span>
                     </span>

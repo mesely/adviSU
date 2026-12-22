@@ -102,7 +102,7 @@ export function ProfileSetupCard({ username, onDone, entryTerm }: { username: st
           <div className="grid gap-2 sm:grid-cols-2">
             {programs.map(({ code, name }) => (
               <button key={code} type="button" className={cn(optionClass, "justify-start gap-2.5 text-left")} onClick={() => setProgram(code)}>
-                <span className="font-ledger text-[0.72rem] font-semibold text-primary-emphasis">{code}</span>
+                <span className="text-[0.72rem] font-semibold text-primary-emphasis">{code}</span>
                 <span className="line-clamp-2 leading-snug">{name}</span>
               </button>
             ))}

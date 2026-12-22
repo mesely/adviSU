@@ -12,6 +12,7 @@ import {
   IconChat,
   IconListCheck,
   IconMore,
+  IconPanel,
   IconPipeline,
   IconSignOut,
   type IconComponent,
@@ -82,12 +83,24 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+/** The rail stays open unless this browser closed it. */
+const RAIL_OPEN_KEY = "advisu-rail-open";
+
 export default function AppShell({ title, subtitle, leading, actions, banner, fill = false, children }: AppShellProps) {
   const { user, signOut } = useAuth();
   const { t } = useLocale();
   const items = NAV.filter(
     (item) => (!item.adminOnly || user?.role === "admin") && (!item.developerOnly || user?.role === "admin" || user?.developer),
   );
+
+  const [railOpen, setRailOpen] = useState(() => localStorage.getItem(RAIL_OPEN_KEY) !== "false");
+  const toggleRail = () => {
+    localStorage.setItem(RAIL_OPEN_KEY, String(!railOpen));
+    setRailOpen(!railOpen);
+  };
+  // Closed, the rail keeps its icons: the destinations stay one click away and get a tooltip.
+  const railLabel = railOpen ? "text-center" : "sr-only";
+  const railIcon = railOpen ? "w-14" : "w-10";
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
@@ -101,15 +114,30 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
       {/* ── Desktop rail */}
       <nav
         aria-label={t("nav.primary")}
-        className="relative hidden w-rail shrink-0 flex-col items-center bg-shell pb-4 pt-4 text-shell-foreground md:flex"
+        id="primary-rail"
+        className={cn(
+          "relative hidden shrink-0 flex-col items-center bg-shell pb-4 pt-4 text-shell-foreground transition-[width] duration-moderate ease-standard md:flex",
+          railOpen ? "w-rail" : "w-14",
+        )}
       >
-        <Link href="/" aria-label="adviSU" className="mark-press grid h-14 w-14 place-items-center rounded-2xl">
-          <LogoMark tone="inverse" interactive className="h-10 w-10" title="" />
+        <Link href="/" aria-label="adviSU" className={cn("mark-press grid place-items-center rounded-2xl", railOpen ? "h-14 w-14" : "h-10 w-10")}>
+          <LogoMark tone="inverse" interactive className={railOpen ? "h-10 w-10" : "h-8 w-8"} title="" />
         </Link>
-        <span aria-hidden="true" className="mt-4 h-px w-8 bg-shell-border" />
+        <button
+          type="button"
+          onClick={toggleRail}
+          aria-expanded={railOpen}
+          aria-controls="primary-rail"
+          aria-label={t(railOpen ? "shell.collapseRail" : "shell.expandRail")}
+          title={t(railOpen ? "shell.collapseRail" : "shell.expandRail")}
+          className="mt-3 grid h-9 w-10 place-items-center rounded-xl text-shell-muted transition-colors duration-fast hover:bg-white/[0.07] hover:text-white"
+        >
+          <IconPanel className="h-5 w-5" />
+        </button>
+        <span aria-hidden="true" className="mt-3 h-px w-8 bg-shell-border" />
         <ul className="mt-4 flex w-full flex-1 flex-col items-center gap-1 px-2">
           {items.map(({ to, icon: Icon, label }) => (
-            <li key={to} className="w-full">
+            <li key={to} className="w-full" title={railOpen ? undefined : t(label)}>
               <NavItemLink
                 to={to}
                 end={to === "/"}
@@ -131,13 +159,14 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
                     />
                     <span
                       className={cn(
-                        "grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-base ease-standard group-active:scale-95",
+                        "grid h-8 place-items-center rounded-full transition-[background-color,transform] duration-base ease-standard group-active:scale-95",
+                        railIcon,
                         isActive ? "bg-white/[0.14]" : "group-hover:bg-white/[0.07]",
                       )}
                     >
                       <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2 : 1.75} />
                     </span>
-                    <span className="text-center">{t(label)}</span>
+                    <span className={railLabel}>{t(label)}</span>
                   </>
                 )}
               </NavItemLink>
@@ -151,13 +180,13 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
           <button
             type="button"
             onClick={signOut}
-            title={user?.username || undefined}
+            title={railOpen ? user?.username || undefined : t("sidebar.signOut")}
             className="group flex w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2 text-[0.6875rem] font-medium leading-tight text-shell-muted transition-colors duration-fast hover:text-white"
           >
-            <span className="grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-base ease-standard group-hover:bg-white/[0.07] group-active:scale-95">
+            <span className={cn("grid h-8 place-items-center rounded-full transition-[background-color,transform] duration-base ease-standard group-hover:bg-white/[0.07] group-active:scale-95", railIcon)}>
               <IconSignOut className="h-[20px] w-[20px]" />
             </span>
-            <span className="text-center">{t("sidebar.signOut")}</span>
+            <span className={railLabel}>{t("sidebar.signOut")}</span>
           </button>
         </div>
       </nav>

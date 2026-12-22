@@ -84,7 +84,7 @@ const noOrphan = "[&:last-child:nth-child(odd)]:col-span-2";
 const noOrphanOnPhone = "max-sm:[&:last-child:nth-child(odd)]:col-span-2";
 
 const badgeClass =
-  "grid h-8 min-w-[2.25rem] shrink-0 place-items-center rounded-lg bg-primary-subtle px-1.5 font-ledger text-[0.7rem] font-semibold text-primary-emphasis transition-colors duration-base group-hover:bg-primary group-hover:text-primary-foreground";
+  "grid h-8 min-w-[2.25rem] shrink-0 place-items-center rounded-lg bg-primary-subtle px-1.5 text-[0.7rem] font-semibold text-primary-emphasis transition-colors duration-base group-hover:bg-primary group-hover:text-primary-foreground";
 
 function Thinking() {
   const { t } = useLocale();
@@ -246,7 +246,7 @@ export default function Onboarding({ username, onSend, onProfileSaved, onDismiss
             />
           ))}
         </div>
-        <p className="font-ledger text-[0.7rem] text-muted-foreground" aria-live="polite">
+        <p className="text-[0.7rem] text-muted-foreground" aria-live="polite">
           {step === "ready" ? <IconCheck className="h-4 w-4 text-secondary-emphasis" strokeWidth={2.5} /> : t("onboarding.progress", { step: stepIndex + 1, total: STEPS.length })}
         </p>
         {step !== "ready" && (

@@ -1,0 +1,132 @@
+{"question": "Mezun olabilmem için ne kadar daha gitmem lazım, ne kadar kaldı?", "node": "graduation", "language": "tr"}
+{"question": "mezuniyetime kac kredim kaldi", "node": "graduation", "language": "tr"}
+{"question": "Ne kadar kredi kaldı mezun olmama?", "node": "graduation", "language": "tr"}
+{"question": "How much do I have left before graduation?", "node": "graduation", "language": "en"}
+{"question": "Hangi kategoriler eksik?", "node": "graduation.categories", "language": "tr"}
+{"question": "hangi havuzlarda acigim var", "node": "graduation.categories", "language": "tr"}
+{"question": "Eksik kaldığım alanları göster", "node": "graduation.categories", "language": "tr"}
+{"question": "Which categories are not complete yet?", "node": "graduation.categories", "language": "en"}
+{"question": "Alan seçmelisi için önerin var mı, hangileri uyar?", "node": "graduation.categories.area", "language": "tr"}
+{"question": "alan secmeli derslerim neler olabilir", "node": "graduation.categories.area", "language": "tr"}
+{"question": "Alan seçmeli açığımı ne ile kapatırım?", "node": "graduation.categories.area", "language": "tr"}
+{"question": "Which area electives can I take?", "node": "graduation.categories.area", "language": "en"}
+{"question": "Zorunlu derslerden hangilerini almadım?", "node": "graduation.required", "language": "tr"}
+{"question": "hangi zorunlular eksik", "node": "graduation.required", "language": "tr"}
+{"question": "Zorunlu derslerimden geriye ne kaldı?", "node": "graduation.required", "language": "tr"}
+{"question": "Do I still have required courses to take?", "node": "graduation.required", "language": "en"}
+{"question": "Bunlardan şimdi alabileceklerim hangileri?", "node": "graduation.required.now", "language": "tr"}
+{"question": "bu donem bunlarin hangilerini alabiliyorum", "node": "graduation.required.now", "language": "tr"}
+{"question": "Hangilerini hemen alabilirim?", "node": "graduation.required.now", "language": "tr"}
+{"question": "Which ones can I take right now?", "node": "graduation.required.now", "language": "en"}
+{"question": "Kaç yılda biter okulum, ne zaman mezun olurum?", "node": "graduation.terms", "language": "tr"}
+{"question": "kac somestr sonra mezunum", "node": "graduation.terms", "language": "tr"}
+{"question": "Mezun olmam kaç dönem alır?", "node": "graduation.terms", "language": "tr"}
+{"question": "In how many semesters can I graduate?", "node": "graduation.terms", "language": "en"}
+{"question": "Dönemde 12 SU alırsam kaç dönem kalır?", "node": "graduation.terms.load", "language": "tr"}
+{"question": "her donem 18 kredi alsam kac donemde biter", "node": "graduation.terms.load", "language": "tr"}
+{"question": "20 krediyle gidersem ne zaman mezun olurum?", "node": "graduation.terms.load", "language": "tr"}
+{"question": "With 18 credits a term, when do I graduate?", "node": "graduation.terms.load", "language": "en"}
+{"question": "Mezun olmak için geriye hangi dersler kaldı, neleri almalıyım?", "node": "roadmap", "language": "tr"}
+{"question": "mezun olana kadar almam gerekenler neler", "node": "roadmap", "language": "tr"}
+{"question": "Mezuniyet için hangi dersleri almam gerekiyor?", "node": "roadmap", "language": "tr"}
+{"question": "List the courses I need until graduation", "node": "roadmap", "language": "en"}
+{"question": "Bunu dönemlere yayar mısın?", "node": "roadmap.terms", "language": "tr"}
+{"question": "donem donem goster", "node": "roadmap.terms", "language": "tr"}
+{"question": "Hangi dönemde ne almalıyım?", "node": "roadmap.terms", "language": "tr"}
+{"question": "Break it down by semester", "node": "roadmap.terms", "language": "en"}
+{"question": "Dönemlik 12 krediyi geçmesin", "node": "roadmap.terms.load", "language": "tr"}
+{"question": "18 krediye gore planla", "node": "roadmap.terms.load", "language": "tr"}
+{"question": "Her dönem 15 kredi olsun", "node": "roadmap.terms.load", "language": "tr"}
+{"question": "Limit it to 12 credits per term", "node": "roadmap.terms.load", "language": "en"}
+{"question": "Bunlardan en önce hangisi alınmalı?", "node": "roadmap.first", "language": "tr"}
+{"question": "ilk hangi ders", "node": "roadmap.first", "language": "tr"}
+{"question": "Hangisi daha öncelikli?", "node": "roadmap.first", "language": "tr"}
+{"question": "Which course has priority?", "node": "roadmap.first", "language": "en"}
+{"question": "Onu seneye bıraksam?", "node": "roadmap.first.postpone", "language": "tr"}
+{"question": "erteleyebilir miyim onu", "node": "roadmap.first.postpone", "language": "tr"}
+{"question": "Sonraki döneme bıraksam bir şey kaybeder miyim?", "node": "roadmap.first.postpone", "language": "tr"}
+{"question": "What if I take it later?", "node": "roadmap.first.postpone", "language": "en"}
+{"question": "Yapay zekâya ilgim var, ona göre düzenle", "node": "roadmap.interest", "language": "tr"}
+{"question": "siber guvenlik odakli olsun", "node": "roadmap.interest", "language": "tr"}
+{"question": "Seçmelileri veri bilimi alanından seç", "node": "roadmap.interest", "language": "tr"}
+{"question": "Prefer web development courses", "node": "roadmap.interest", "language": "en"}
+{"question": "Bunların ön şartları neler?", "node": "roadmap.interest.prerequisites", "language": "tr"}
+{"question": "onkosulu olan var mi aralarinda", "node": "roadmap.interest.prerequisites", "language": "tr"}
+{"question": "Önkoşulları tamam mı bende?", "node": "roadmap.interest.prerequisites", "language": "tr"}
+{"question": "Are the prerequisites fulfilled?", "node": "roadmap.interest.prerequisites", "language": "en"}
+{"question": "Bu dönem için bana ders programı hazırla", "node": "term", "language": "tr"}
+{"question": "bu donem ne alsam", "node": "term", "language": "tr"}
+{"question": "Hangi dersleri alayım bu dönem?", "node": "term", "language": "tr"}
+{"question": "What courses should I register for this term?", "node": "term", "language": "en"}
+{"question": "Neye dayanarak bunları seçtin?", "node": "term.why", "language": "tr"}
+{"question": "niye bu dersleri verdin", "node": "term.why", "language": "tr"}
+{"question": "Seçme sebebin ne?", "node": "term.why", "language": "tr"}
+{"question": "What is the reason for these courses?", "node": "term.why", "language": "en"}
+{"question": "Bunlardan birini değiştirmek istesem ne alırım?", "node": "term.why.swap", "language": "tr"}
+{"question": "baska secenek var mi yerine", "node": "term.why.swap", "language": "tr"}
+{"question": "Birinin yerine başka ders önerir misin?", "node": "term.why.swap", "language": "tr"}
+{"question": "Can you suggest a substitute?", "node": "term.why.swap", "language": "en"}
+{"question": "Çakışan saat var mı?", "node": "term.conflict", "language": "tr"}
+{"question": "dersler ust uste geliyor mu", "node": "term.conflict", "language": "tr"}
+{"question": "Program çakışmasız mı?", "node": "term.conflict", "language": "tr"}
+{"question": "Are there overlapping hours?", "node": "term.conflict", "language": "en"}
+{"question": "Sadece CRN lazım", "node": "term.conflict.crn", "language": "tr"}
+{"question": "crn numaralari ne", "node": "term.conflict.crn", "language": "tr"}
+{"question": "CRN'leri alt alta yaz", "node": "term.conflict.crn", "language": "tr"}
+{"question": "Just the CRNs please", "node": "term.conflict.crn", "language": "en"}
+{"question": "Kaç SU tutuyor hepsi?", "node": "term.total", "language": "tr"}
+{"question": "toplam kredi ne kadar", "node": "term.total", "language": "tr"}
+{"question": "Bu program kaç kredi?", "node": "term.total", "language": "tr"}
+{"question": "How many credits in total?", "node": "term.total", "language": "en"}
+{"question": "4 dersle daha hafif bir şey olsun", "node": "term.total.light", "language": "tr"}
+{"question": "yuk fazla 4 derse dusur", "node": "term.total.light", "language": "tr"}
+{"question": "4 ders bana yeter", "node": "term.total.light", "language": "tr"}
+{"question": "I only want 4 courses", "node": "term.total.light", "language": "en"}
+{"question": "Bu dönem ortalamamı maksimum kaça çekebilirim?", "node": "gpa", "language": "tr"}
+{"question": "bu donem gpa ne kadar yukselir", "node": "gpa", "language": "tr"}
+{"question": "GPA'm bu dönem en fazla kaç olabilir?", "node": "gpa", "language": "tr"}
+{"question": "By how much could my GPA go up this term?", "node": "gpa", "language": "en"}
+{"question": "Full A yaparsam?", "node": "gpa.all_a", "language": "tr"}
+{"question": "hepsinden a gelirse", "node": "gpa.all_a", "language": "tr"}
+{"question": "Bütün dersleri A ile geçersem ne olur?", "node": "gpa.all_a", "language": "tr"}
+{"question": "If all my grades are A?", "node": "gpa.all_a", "language": "en"}
+{"question": "Hepsinden C+ alırsam?", "node": "gpa.all_a.all_b", "language": "tr"}
+{"question": "ya hepsi b- olursa", "node": "gpa.all_a.all_b", "language": "tr"}
+{"question": "Tüm dersler B gelirse?", "node": "gpa.all_a.all_b", "language": "tr"}
+{"question": "And all B+?", "node": "gpa.all_a.all_b", "language": "en"}
+{"question": "3.40'a çıkmak için bu dönem kaç yapmalıyım?", "node": "gpa.target", "language": "tr"}
+{"question": "3.0 ustu icin ne almam lazim", "node": "gpa.target", "language": "tr"}
+{"question": "Hedefim 3.60, kaç ortalama tutturmalıyım?", "node": "gpa.target", "language": "tr"}
+{"question": "What average gets me to 3.40?", "node": "gpa.target", "language": "en"}
+{"question": "Tek dönemde olmuyorsa kaç dönem lazım?", "node": "gpa.target.terms", "language": "tr"}
+{"question": "kac donemde cikar oraya", "node": "gpa.target.terms", "language": "tr"}
+{"question": "Oraya ne zaman ulaşırım?", "node": "gpa.target.terms", "language": "tr"}
+{"question": "How many terms until I reach it?", "node": "gpa.target.terms", "language": "en"}
+{"question": "Tekrar alırsam GPA'mı en çok hangi ders artırır?", "node": "gpa.repeat", "language": "tr"}
+{"question": "hangi dersi yeniden alsam", "node": "gpa.repeat", "language": "tr"}
+{"question": "Hangi dersimi yükseltmeliyim?", "node": "gpa.repeat", "language": "tr"}
+{"question": "Which class would help my GPA the most if I retake it?", "node": "gpa.repeat", "language": "en"}
+{"question": "O derste A yaparsam ne olur?", "node": "gpa.repeat.result", "language": "tr"}
+{"question": "o dersten b+ gelirse", "node": "gpa.repeat.result", "language": "tr"}
+{"question": "Tekrar alıp A getirirsem GPA kaç olur?", "node": "gpa.repeat.result", "language": "tr"}
+{"question": "What would my GPA be with an A there?", "node": "gpa.repeat.result", "language": "en"}
+{"question": "CS 303'ü kim anlatıyor?", "node": null, "language": "tr"}
+{"question": "CS 415'in ön koşulları ne?", "node": null, "language": "tr"}
+{"question": "CS 408 kaç SU?", "node": null, "language": "tr"}
+{"question": "Kayıt haftası ne zaman?", "node": null, "language": "tr"}
+{"question": "Çift anadal için GPA kaç olmalı?", "node": null, "language": "tr"}
+{"question": "Psikoloji yan dalında hangi zorunlular var?", "node": null, "language": "tr"}
+{"question": "Selam", "node": null, "language": "tr"}
+{"question": "Çok sağ ol", "node": null, "language": "tr"}
+{"question": "MATH 201'den B alırsam ortalamam ne olur?", "node": null, "language": "tr"}
+{"question": "DSA 210 alırsam çekirdek seçmelim biter mi?", "node": null, "language": "tr"}
+{"question": "Who teaches CS 412?", "node": null, "language": "tr"}
+{"question": "What are the learning outcomes of CS 301?", "node": null, "language": "tr"}
+{"question": "Is there a psychology minor?", "node": null, "language": "tr"}
+{"question": "Değişim programı şartları neler?", "node": null, "language": "tr"}
+{"question": "Machine learning nedir?", "node": null, "language": "tr"}
+{"question": "CS önerilen ders planında 2. sınıfta ne var?", "node": null, "language": "tr"}
+{"question": "Canım sıkkın", "node": null, "language": "tr"}
+{"question": "Hangi bölüm bana uygun?", "node": null, "language": "tr"}
+{"question": "CS 445 zor mu?", "node": null, "language": "tr"}
+{"question": "Kütüphane kaça kadar açık?", "node": null, "language": "tr"}

@@ -31,9 +31,10 @@ from modules import pipeline_progress
 from modules.intent_detector import IntentDecision, get_intent, get_intent_decision
 from modules.llm import answer_without_context_with_telemetry, detect_language, get_llm_chain
 from modules.llm_providers import LLMProviderError, ProviderRateLimitError
+from modules import advising_answers, answer_trace, lead_writer, question_tree
 from modules import academic_tools, minor_lookup, model_choice, source_links, suggested_plan, syllabus_facts
 from modules.auth import Principal, issue_token
-from routes import scrum
+from routes import question_tree as question_tree_routes, scrum
 from routes.deps import authorize_admin as _authorize_admin, authorize_user as _authorize_user, principal as _principal
 from modules.claim_coverage import (
     is_degenerate,
@@ -73,6 +74,7 @@ from modules.config import (
     ADMIN_USERNAME,
     APP_ENV,
     DEV_ACCOUNTS,
+    LEAD_WRITER_CHOICES,
     AUTO_INGEST_SOURCES,
     AUTO_SEED_COURSES,
     CATALOG_DATA_DIR,
@@ -1930,6 +1932,7 @@ app.add_middleware(
 
 
 app.include_router(scrum.router)
+app.include_router(question_tree_routes.router)
 
 
 async def startup_event():
@@ -2766,6 +2769,108 @@ async def _academic_tool_answer(call, *, username: str | None, language: str) ->
     }
 
 
+_TREE_TOPIC = {"graduation": "graduation_planning", "roadmap": "graduation_roadmap", "term": "weekly_schedule", "gpa": "gpa_planning"}
+_TREE_INTENT = {
+    "graduation": intents.GRADUATION_STATUS, "roadmap": intents.COURSE_RECOMMENDATION,
+    "term": intents.WEEKLY_SCHEDULE, "gpa": intents.GPA_PROJECTION,
+}
+
+
+_INTEREST_TR = {"ai": "yapay zekâ", "data": "veri bilimi", "nlp": "doğal dil işleme", "security": "güvenlik", "systems": "sistem", "web": "web"}
+
+
+def _is_developer(username: str | None) -> bool:
+    return bool(username) and (username in DEV_ACCOUNTS or username == ADMIN_USERNAME)
+
+
+async def _question_tree_answer(
+    node, *, question: str, username: str, language: str, working_context: dict
+) -> tuple[dict | None, dict]:
+    """A computed answer for one tree node, or None to let the older branches answer."""
+    intent = _TREE_INTENT[node.root]
+
+    def missing(status: str, **flags) -> tuple[dict, dict]:
+        return {
+            "response": _confidence_abstention_message(status, language), "sources": [], "source_chunk_ids": [],
+            "intent": intent, "confidence": _confidence_public(status), "trace_lead": "off", **flags,
+        }, {}
+
+    pipeline_progress.stage(pipeline_progress.PROFILE)
+    profile = await get_academic_profile(username)
+    program = (profile.get("major") or "").strip().upper()
+    term = str(profile.get("curriculum_term") or "")
+    needs_program = node.root != "gpa" or node.id == "gpa.target.terms"
+    if needs_program and not (program and term):
+        return missing("profile_required", profile_required=True)
+    completed = await get_completed_course_codes(username)
+    grades = await compute_gpa(username) if node.root == "gpa" else {"courses": [], "gpa": None}
+    no_history = not grades["courses"] if node.root == "gpa" else (not completed and profile.get("academic_year") != 1)
+    if no_history:
+        return {**_needs_course_history_payload(intent, language), "trace_lead": "off"}, {}
+    schedule = None
+    if node.root == "term":
+        stored = await get_user_schedule(username)
+        schedule = _schedule_payload_from_store(stored)
+    preferences = await get_user_preferences(username)
+    student = advising_answers.Student(
+        program=program, term=term, completed=completed, gpa=grades, academic_year=profile.get("academic_year"),
+        schedule=schedule, excluded=sorted(_preference_excluded_codes(preferences)),
+    )
+    context = dict(working_context or {})
+    if node.id == "roadmap.interest":
+        keys = _extract_interest_keys(question_tree.fold(question)) or _extract_interest_keys(question)
+        context["interest_codes"] = _interest_codes_for_keys(keys)
+        context["interest_label"] = " / ".join(
+            _INTEREST_TR.get(key, INTEREST_ALIASES[key][0]) if language == "tr" else INTEREST_ALIASES[key][0] for key in keys
+        )
+    try:
+        result = await _pipeline_blocking(advising_answers.answer, node.id, student, question, context, language)
+    except LookupError as gap:
+        logger.info("question tree node=%s not answered: %s", node.id, gap)
+        if str(gap) == "'roadmap_not_verified'" or str(gap) == "roadmap_not_verified":
+            return missing("cannot_verify")
+        return None, {}
+    lead = lead_writer.Lead(result.lead, False, "off")
+    if model_choice.resolved().id in LEAD_WRITER_CHOICES:
+        from modules.llm import _build_llm
+
+        pipeline_progress.stage(pipeline_progress.WRITE)
+        try:
+            lead = await asyncio.wait_for(
+                asyncio.to_thread(
+                    lead_writer.write, result.lead, language, lambda prompt: _build_llm().invoke(prompt)
+                ),
+                timeout=lead_writer.TIMEOUT_SECONDS,
+            )
+        except asyncio.TimeoutError:
+            lead = lead_writer.Lead(result.lead, False, "unavailable")
+    logger.info("question tree node=%s lead=%s", node.id, lead.status)
+    result.lead = lead.text
+    return {
+        "response": result.body, "summary": "", "sources": result.sources, "source_chunk_ids": [], "intent": intent,
+        "tool": {"name": "question_tree", "chosen_by": "parser", "status": "ok"},
+        "confidence": _confidence_public("verified"), "trace_lead": lead.status, "_lead_telemetry": lead.telemetry,
+    }, {"active_topic": _TREE_TOPIC[node.root], **result.context}
+
+
+def _answer_trace_payload(node, payload: dict, provider_attempted: bool, model) -> dict:
+    """What produced this answer; sent to developer accounts only."""
+    lead = payload.get("trace_lead", "off")
+    if lead == "accepted":
+        role = "lead"  # the model rewrote the opening sentence; code checked it
+    elif lead in {"rejected", "unavailable"}:
+        role = f"lead_{lead}"
+    else:
+        role = "answer" if provider_attempted else "none"
+    steps = answer_trace.collect()
+    return {
+        "node": node.id if node is not None else None,
+        "steps": [step for step in steps if step["kind"] != answer_trace.MODEL or role == "answer"],
+        "model": {"role": role, "label": model.label, "model": model.model},
+        "sources": list(payload.get("sources") or []),
+    }
+
+
 async def _suggested_plan_answer(query, *, question: str, username: str | None, language: str) -> dict | None:
     """Rows of the program's official suggested plan for the asked year, semester or course."""
 
@@ -2980,8 +3085,13 @@ async def ask_question(
     stopped_by_client = False
     admission = None
 
+    answer_trace.begin()
+    tree_node = None
+
     def _stamp(payload: dict) -> dict:
         """Every /ask response reports the configuration that produced it (needed by Section 5)."""
+        if _is_developer(username):
+            payload.setdefault("trace", _answer_trace_payload(tree_node, payload, provider_attempted, chosen_model))
         payload.setdefault("mode", retrieval_mode)
         payload.setdefault("top_k", context_top_k)
         payload.setdefault("prompt_strategy", prompt_strategy)
@@ -3346,6 +3456,33 @@ async def ask_question(
             logger.info("follow-up rewritten (rule=%s)", standalone.rule)
             question = standalone.text
 
+        # The question tree (modules/question_tree.py): the main advising questions and their usual
+        # follow-ups are computed in code. A node without its own engine keeps the branch below.
+        tree_node = question_tree.match(original_question, working_context)
+        if tree_node is not None and username and tree_node.id in advising_answers.HANDLERS:
+            pipeline_progress.stage(pipeline_progress.UNDERSTAND)
+            tree_payload, tree_context = await _question_tree_answer(
+                tree_node, question=original_question, username=username, language=language,
+                working_context=working_context,
+            )
+            if tree_payload is not None:
+                lead_telemetry = tree_payload.pop("_lead_telemetry", None)
+                if tree_payload["trace_lead"] in {"accepted", "rejected"}:
+                    usage_total_tokens = (lead_telemetry or {}).get("total_tokens") or len(original_question) + 600
+                    usage_cost_usd = (lead_telemetry or {}).get("cost_usd")
+                    tree_payload["model_used"] = tree_payload["trace_lead"] == "accepted"
+                await conversation_memory.append_turn(
+                    session_id, username=username, question=original_question,
+                    answer=tree_payload["response"], intent=tree_payload["intent"],
+                    sources=tree_payload["sources"], working_context_updates=tree_context,
+                )
+                tree_payload = _stamp(tree_payload)
+                tree_payload.pop("trace_lead", None)
+                return tree_payload
+        tree_item = question_tree.item(tree_node.id) if tree_node is not None else {}
+        if tree_item.get("ask") == "canonical":
+            question = tree_item["question"][language if language in {"tr", "en"} else "tr"]
+
         intent_decision = await _pipeline_blocking(_detect_intent, question)
         detected_intent = intent_decision.intent
         classifier_confident = intent_decision.confident
@@ -3359,6 +3496,9 @@ async def ask_question(
             base=(detected_intent, intent_decision.confidence),
         )
         intent = resolved_intent if resolved_intent == intents.MINOR else route.intent
+        if tree_item.get("intent"):
+            resolved_intent = intent = tree_item["intent"]
+            classifier_confident = True
         logger.info(
             "detected intent=%s (source=%s confident=%s) resolved intent=%s route intent=%s "
             "document_types=%s confidence=%.3f",
@@ -3526,9 +3666,11 @@ async def ask_question(
         # Response-contract follow-ups over the latest persisted schedule. These are not fresh
         # schedule-generation requests: "only CRNs" and "is there a conflict?" must answer from
         # the already revised schedule and must not resurrect an older timetable.
+        crn_only = tree_item.get("id") == "term.conflict.crn" or _is_crn_only_request(original_question, working_context)
+        conflict_check = tree_item.get("id") == "term.conflict" or _is_schedule_conflict_request(original_question, working_context)
         if username and (
-            _is_crn_only_request(original_question, working_context)
-            or _is_schedule_conflict_request(original_question, working_context)
+            crn_only
+            or conflict_check
             or _is_schedule_replacement_request(original_question, working_context)
             or _is_schedule_summary_request(original_question, working_context)
         ):
@@ -3547,9 +3689,9 @@ async def ask_question(
                 summary = body
                 followup_intent = (
                     intents.SCHEDULE_CRN_LOOKUP
-                    if _is_crn_only_request(original_question, working_context)
+                    if crn_only
                     else intents.SCHEDULE_CONFLICT_LOOKUP
-                    if _is_schedule_conflict_request(original_question, working_context)
+                    if conflict_check
                     else intents.WEEKLY_SCHEDULE
                 )
                 return _stamp({
@@ -3560,14 +3702,14 @@ async def ask_question(
                     "intent": followup_intent,
                     "confidence": _confidence_public("cannot_verify"),
                 })
-            if _is_crn_only_request(original_question, working_context):
+            if crn_only:
                 body, summary = _schedule_crns_only_response(saved_payload, language=language)
                 followup_intent = intents.SCHEDULE_CRN_LOOKUP
                 structured_followup = {
                     "kind": "schedule_crns",
                     "crns": body.split() if body and re.fullmatch(r"(?:\d+\s*)+", body) else [],
                 }
-            elif _is_schedule_conflict_request(original_question, working_context):
+            elif conflict_check:
                 body, summary = _schedule_conflict_response(saved_payload, language=language)
                 followup_intent = intents.SCHEDULE_CONFLICT_LOOKUP
                 structured_followup = {

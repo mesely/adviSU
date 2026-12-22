@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from modules import course_planner, degree_audit
+from modules.answer_trace import traced
 
 TOOLS = ("whatif_add_courses", "category_fit", "compare_courses")
 
@@ -241,6 +242,7 @@ def _where_counted(after: dict, code: str) -> str | None:
     return None
 
 
+@traced("rule", "“Alırsam ne olur” hesabını yapar", "Computes a what-if on the record")
 def run_tool(call: ToolCall, program: str, curriculum_term: str, completed: list[str]) -> ToolResult:
     """Execute an allowlisted tool on a copy of the student's record (never persisted)."""
 
