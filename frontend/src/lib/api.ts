@@ -8,7 +8,7 @@ import {
 import { getStoredLocale, translate } from "@/localization/resources";
 
 export const API_URL: string =
-  (import.meta.env.VITE_API_URL as string) || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 /**
  * Retrieval modes (CLAUDE.md Section 3).
@@ -304,7 +304,7 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+export function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
   try {
     const raw = localStorage.getItem("su-gpt-auth");
     const auth = raw ? (JSON.parse(raw) as { accessToken?: string }) : null;

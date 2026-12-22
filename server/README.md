@@ -1,34 +1,29 @@
-- Create Virtual Environment: python -m venv myenv
-- Activate myenv : myenv/scripts/activate
-- pip install -r requirements.txt
+# adviSU API
 
-## Containers and Render
+FastAPI application. Setup, commands and checks: [`../DEVELOPERS.md`](../DEVELOPERS.md).
+Architecture and rules: [`../CLAUDE.md`](../CLAUDE.md).
 
-Build the backend from the **repository root**, not from `server/`, because the image bundles both
-the application and the official `data/` corpus:
+| Path | Content |
+|---|---|
+| `main.py` | Most routes and the request orchestration |
+| `routes/` | Newer routers and shared auth checks |
+| `modules/` | Academic engines, retrieval, providers, safety, persistence |
+| `retrieval_lab/` | The retrieval pipeline shared by production and benchmarks |
+| `evaluation/`, `scripts/`, `tests/` | Benchmarks, data and maintenance scripts, pytest suite |
+| `requirements.txt`, `requirements-dev.txt` | Pinned runtime packages; the same plus test tools |
+
+## Image
+
+Build from the **repository root**, because the image bundles the application and `data/`:
 
 ```bash
 docker build -f server/Dockerfile -t advisu-backend .
-docker run --rm -p 8000:8000 -e PORT=8000 --env-file .env advisu-backend
 ```
 
-The container binds to `0.0.0.0:${PORT:-8000}`. On Render use Dockerfile Path
-`server/Dockerfile`, Docker Build Context Directory `.`, and Health Check Path `/test`.
-`AUTO_BUILD_VECTOR_INDEX` is opt-in in a raw container because startup embedding can exceed a
-512 MB instance; local `docker compose` explicitly enables it and persists the result.
+The default stage is the production image; `--target dev` adds Git and the test tools. The container
+listens on `0.0.0.0:${PORT:-8000}`. On Render use Dockerfile Path `server/Dockerfile`, Docker Build
+Context Directory `.` and Health Check Path `/test`; see
+[`../docs/deployment-render.md`](../docs/deployment-render.md).
 
-See [`../docs/deployment-render.md`](../docs/deployment-render.md) for production settings.
-
-## Catalog JSONL ingest
-
-The university catalog data under `~/data` is structured JSONL, not PDF-like
-free text. Convert it into self-contained RAG knowledge cards and write vectors
-to the local Chroma store with:
-
-```bash
-python scripts/ingest_catalog_data.py --data-dir ~/data --reset
-```
-
-Use the same command after the yearly data refresh. The command does not need a
-Groq API key because embedding is done locally with SentenceTransformers. Asking
-questions through `/ask/` still needs `GROQ_API_KEY` in `server/.env`.
+`AUTO_BUILD_VECTOR_INDEX` is off in a raw container because startup embedding can exceed a 512 MB
+instance; `make up` turns it on and keeps the result in a volume.

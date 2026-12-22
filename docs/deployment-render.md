@@ -2,14 +2,14 @@
 
 Bu proje bir monorepo'dur. Backend image'ı hem `server/` kodunu hem de `data/` altındaki resmi
 veriyi içerir; bu nedenle backend Docker build context'i mutlaka repository kökü olmalıdır.
-Frontend ise Vite çıktısı üreten bir Render Static Site olarak dağıtılır.
+Frontend, Next.js'in ürettiği statik dosyalardan oluşan bir Render Static Site olarak dağıtılır.
 
 ## Önerilen yöntem: Blueprint
 
 Repository kökündeki [`render.yaml`](../render.yaml) iki servisi tanımlar:
 
 - `advisu-backend`: `server/Dockerfile` kullanan Docker Web Service
-- `advisu-frontend`: Node 22 ve pnpm ile oluşturulan Static Site
+- `advisu-frontend`: Node 22 ve npm ile oluşturulan Static Site
 
 Render Dashboard'da **New > Blueprint** seçip bu repository'yi ve `render.yaml` dosyasını bağlayın.
 İlk kurulumda Render, `sync: false` olarak işaretlenen şu gizli değerleri ister:
@@ -20,7 +20,7 @@ Render Dashboard'da **New > Blueprint** seçip bu repository'yi ve `render.yaml`
 - `STUDENT_PASSWORD`
 
 Bu değerleri hiçbir zaman `.env`, `render.yaml`, ekran görüntüsü veya Git commit'i içine koymayın.
-Blueprint `advisu-v2-dev` branch'ini izler ve her commit'ten sonra otomatik deploy başlatır.
+Blueprint `main` branch'ini izler. Otomatik deploy kapalıdır; yayına elle alınır.
 
 > Var olan Render servisleri Blueprint'e bağlı değilse `render.yaml` push edilmesi onların Dashboard
 > ayarlarını otomatik olarak değiştirmez. Bu durumda aşağıdaki manuel ayarları bir kez uygulayın veya
@@ -32,14 +32,14 @@ Render Backend > Settings:
 
 | Alan | Değer |
 |---|---|
-| Branch | `advisu-v2-dev` |
+| Branch | `main` |
 | Language / Runtime | `Docker` |
 | Root Directory | boş |
 | Dockerfile Path | `server/Dockerfile` |
 | Docker Build Context Directory | `.` |
 | Docker Command | boş; image'ın `CMD` satırı kullanılır |
 | Health Check Path | `/test` |
-| Auto-Deploy | açık (`On Commit`) |
+| Auto-Deploy | kapalı |
 
 `server/` bir klasördür ve Dockerfile Path olamaz. Context'i `server/` yapmak da hatalıdır; bu durumda
 Docker `COPY server/...` ve `COPY data/...` kaynaklarını göremez.
@@ -92,34 +92,19 @@ Frontend'i **Static Site** olarak oluşturun:
 
 | Alan | Değer |
 |---|---|
-| Branch | `advisu-v2-dev` |
+| Branch | `main` |
 | Root Directory | `frontend` |
-| Build Command | `corepack enable && corepack prepare pnpm@10.28.0 --activate && pnpm install --frozen-lockfile && pnpm build` |
-| Publish Directory | `dist` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `out` |
 | `NODE_VERSION` | `22.23.1` |
-| `VITE_API_URL` | `https://advisu-backend.onrender.com` |
+| `NEXT_PUBLIC_API_URL` | `https://advisu-backend.onrender.com` |
 
-Redirects/Rewrites bölümüne React Router için şu kuralı ekleyin:
+Yönlendirme kuralı eklemeyin; eski `/*` → `/index.html` kuralı varsa silin. Next.js her sayfa için ayrı
+bir HTML dosyası üretir (`schedule.html`, `profile.html`). `NEXT_PUBLIC_API_URL` derleme sırasında
+okunur; değiştirdikten sonra frontend'i yeniden deploy etmek gerekir.
 
-| Action | Source | Destination |
-|---|---|---|
-| Rewrite | `/*` | `/index.html` |
-
-Bu kural olmadan `/schedule`, `/profile` gibi bir client-side route doğrudan yenilendiğinde Render
-404 döndürür. `VITE_API_URL` build-time değişkendir; değiştirdikten sonra frontend'i yeniden deploy
-etmek gerekir.
-
-Render pnpm lockfile gördüğünde CI modunda frozen lockfile uygular. `package.json` değiştiğinde her
-zaman aşağıdakini çalıştırıp **hem** manifesti hem lockfile'ı commit edin:
-
-```powershell
-cd frontend
-corepack pnpm install
-corepack pnpm build
-git add package.json pnpm-lock.yaml
-```
-
-`--no-frozen-lockfile` kullanmak kalıcı çözüm değildir; dağıtımın tekrar üretilebilirliğini bozar.
+`package.json` değiştiğinde `package-lock.json` dosyasını da commit edin; `npm ci` ikisi uyuşmazsa
+durur.
 
 ## Deploy sonrası doğrulama
 
@@ -137,14 +122,12 @@ Yanıt HTTP 200 ve `Testing successfull...` içeren JSON olmalıdır. Ardından 
 4. Browser Network panelinde API isteklerinin backend URL'sine gittiğini
 
 kontrol edin. Docker/path ayarı değiştirildiyse ilk sefer **Clear build cache & deploy** kullanın;
-normal kod commit'lerinde standart auto-deploy yeterlidir.
+normal kod değişikliklerinde standart deploy yeterlidir.
 
 ## Yerel eşdeğer
 
-```powershell
-Copy-Item .env.example .env
-# .env içindeki gerçek provider anahtarını ekleyin
-docker compose up --build
+```bash
+make up
 ```
 
 - Frontend: <http://localhost:5173>

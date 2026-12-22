@@ -1,7 +1,7 @@
 # Project hand-off: adviSU v1.1 "Bilge"
 
 Read this after `CLAUDE.md`. It tells a new developer or agent what we are doing, where everything
-is and what to do next. Last updated: 21 Dec 2026 (v1.0.1).
+is and what to do next. Last updated: 22 Dec 2026.
 
 ## In one paragraph
 
@@ -19,7 +19,8 @@ released before February at the latest. The team is Selman and Korhan (design de
 | File | Read it for |
 |---|---|
 | [ROADMAP_v1.1.md](ROADMAP_v1.1.md) | Goal, architecture C and A (diagrams), target architecture, success criteria |
-| [BACKLOG.md](BACKLOG.md) / [backlog.csv](backlog.csv) | Every task with owner, sprint, points, dependencies, "done when" |
+| `/scrum` in the web app / [board.json](../../data/project/board.json) | Every task with owner, sprint, points, dependencies, "done when"; also the architecture and technology guide |
+| [BACKLOG.md](BACKLOG.md) | Who does what, definition of done, epics, critical path |
 | [SPRINTS.md](SPRINTS.md) | Friday-to-Friday calendar, the Friday ritual, how to hand a task to Claude |
 | [DECISIONS.md](DECISIONS.md) | Decisions taken and still open |
 | [BRANCHING.md](BRANCHING.md) | The six branches, versions, how to push |
@@ -40,12 +41,13 @@ released before February at the latest. The team is Selman and Korhan (design de
 | Serving machine | Selman's 8 GB M2 Mac (`local_llm/advisuctl.sh`, MLX server on 127.0.0.1:8081) |
 | Course notes | `docs/handbook/` in Git; originals and sources on Drive `adviSU-bilge/handbook/` |
 
-## State on 21 Dec 2026
+## State on 22 Dec 2026
 
 - Done (Sprint 0, v1.0.1): plan, branches, backlog, sprint calendar, decision log, notes in the repo.
 - S0-04 done: weights, handbook sources and a docs snapshot are on Drive `adviSU-bilge/`
   (see [DRIVE.md](DRIVE.md)).
-- No code has changed since v1.0.0. The `training/` folder does not exist yet; task C-101 creates it.
+- In review: web app on Next.js, the `/scrum` board, Docker for development and tests, dead-code
+  removal (C-502, C-601, C-602, C-402). The answer pipeline is unchanged. The `training/` folder does not exist yet; task C-101 creates it.
 
 ## Next steps (Sprint 1, Fri 25 Dec → Fri 1 Jan)
 
@@ -60,8 +62,8 @@ Decisions first, because the code depends on them:
 
 ## Prompt for a new agent
 
-> Read `CLAUDE.md` and `docs/project/README.md` on branch `dev`. Then read BACKLOG.md and
-> DECISIONS.md. Tell me which tasks of the current sprint are open, which decisions block them, and
+> Read `CLAUDE.md` and `docs/project/README.md` on branch `dev`. Then read data/project/board.json,
+> BACKLOG.md and DECISIONS.md. Tell me which tasks of the current sprint are open, which decisions block them, and
 > propose the order. Do not start coding until I name a task. Work only on the `claude` branch and
 > open a PR into `dev` per task.
 

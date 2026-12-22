@@ -15,8 +15,8 @@ Read `docs/project/README.md` next; it is the hand-off for this phase and links 
 - **Dates:** one-week sprints, Friday to Friday, from Fri 25 Dec 2026. MVP target 15 Jan 2027,
   hard deadline 31 Jan 2027 (`docs/project/SPRINTS.md`).
 - **Team:** Selman and Korhan research and take design decisions; Claude takes `iteration` tasks
-  from `docs/project/BACKLOG.md`, one task per PR into `dev`, and waits for approval before the
-  next one. Claude never closes a `decision` task (`docs/project/DECISIONS.md`).
+  from the sprint board (`/scrum`, Git copy `data/project/board.json`), one task per PR into `dev`,
+  and waits for approval before the next one. Rules: `docs/project/BACKLOG.md`. Claude never closes a `decision` task (`docs/project/DECISIONS.md`).
 - **Branches:** `main` = working release (v1.0.0, Llama + Groq), `llama` = frozen v1.0.0, `dev` =
   integration, `selman` / `korhan` / `claude` = personal. Claude pushes only to `claude`
   (`docs/project/BRANCHING.md`). Version: `VERSION` file.
@@ -218,20 +218,38 @@ validation, provider availability, output schema/language, citations, and safety
 This is a course-only, consent-based numeric feature. Do not revive legacy private-chat or named
 instructor-review ingestion. Aggregates remain suppressed below the configured minimum cohort.
 
+### Sprint board
+
+- `server/routes/scrum.py`: admin-only `/scrum` API; `server/routes/deps.py`: shared auth checks
+- `server/modules/project_board.py`: validation, storage (`boardTasks`, `boardSprints`) and the
+  one-time seed from `data/project/board.json`. A `decision` task cannot be assigned to Claude
+- `server/scripts/board_sync.py`: `make board-export` / `make board-import`
+
+New routes go into their own router under `server/routes/`, not into `main.py` (task C-403).
+
 ### Frontend
 
+Next.js App Router, exported as static files (`output: "export"`): there is no Node server in
+production, so no server components with data, route handlers or middleware.
+
+- `frontend/src/app/`: one `page.tsx` per route; a page only picks the guard and the screen
+- `frontend/src/components/layout/guards.tsx`: signed-in / admin-only / signed-out redirects
+- `frontend/src/hooks/hydrated.ts`: the only way to read browser state (token, locale, theme) so the
+  prerendered HTML and the first client render match
+- `frontend/src/screens/ScrumPage.tsx`: `/scrum` (board, backlog, sprints, technology guide from
+  `frontend/src/data/techStack.ts`; a test checks that every path in it exists). `/backlog` redirects
 - `frontend/src/contexts/LocaleContext.tsx`: the only interface-locale state
 - `frontend/src/localization/resources.ts`: the only typed UI translation catalogue
 - `frontend/src/contexts/AuthContext.tsx`: authentication state and token lifecycle
 - `frontend/src/components/brand/Logo.tsx`: the only logo; vector mark and wordmark (`docs/brand.md`)
 - `frontend/src/components/layout/AppShell.tsx`: the one frame for signed-in pages (rail, title bar,
   phone tab bar); pages must not draw their own header or navigation
-- `frontend/src/pages/LandingPage.tsx`: public landing page at `/welcome`; signed-out visitors land here
-- `frontend/src/pages/LoginPage.tsx`: the one "continue" screen (e-mail + password) for sign-in
+- `frontend/src/screens/LandingPage.tsx`: public landing page at `/welcome`; signed-out visitors land here
+- `frontend/src/screens/LoginPage.tsx`: the one "continue" screen (e-mail + password) for sign-in
   and sign-up; `/signup` redirects here
-- `frontend/src/pages/DevPage.tsx`: `/dev` developer guide — pipeline schema and technique audit,
+- `frontend/src/screens/DevPage.tsx`: `/dev` developer guide — pipeline schema and technique audit,
   rendered from `frontend/src/data/pipelineAudit.json` and `pipelineStages.ts`
-- `frontend/src/pages/ChatPage.tsx`: streaming conversation surface and usage refresh
+- `frontend/src/screens/ChatPage.tsx`: streaming conversation surface and usage refresh
 - `frontend/src/components/chat/AcademicTables.tsx`: the one semantic renderer for academic
   answers (what-if, comparison, graduation audit, generic tables). Numbers come only from
   `structured_content.view` / `tables` computed by the server tools, never from the answer text;
@@ -244,9 +262,9 @@ instructor-review ingestion. Aggregates remain suppressed below the configured m
 - `frontend/src/components/chat/InlineActions.tsx`: in-answer program/term picker and transcript
   upload when the server reports `profile_required` / `course_history_required`; re-asks afterwards
 - `frontend/src/lib/sources.ts`: plain-language source names (wire identifiers stay unchanged)
-- `frontend/src/pages/CoursesPage.tsx`: course history and admin upload
-- `frontend/src/pages/ProfilePage.tsx`: curriculum profile and account (the degree audit is asked in chat)
-- `frontend/src/pages/SchedulePage.tsx`: schedule workspace and export
+- `frontend/src/screens/CoursesPage.tsx`: course history and admin upload
+- `frontend/src/screens/ProfilePage.tsx`: curriculum profile and account (the degree audit is asked in chat)
+- `frontend/src/screens/SchedulePage.tsx`: schedule workspace and export
 
 Do not add a second language context or translation dictionary. The answer language and interface
 locale are intentionally separate concepts.
@@ -394,10 +412,13 @@ ASGI lifespan hook.
 Minimum gate for any behavior change:
 
 ```bash
-.venv/bin/pytest -q
-cd frontend && npm test && npm run build
-cd mobile && flutter analyze && flutter test   # when mobile/ changed
+make test          # in Docker: pytest, web tests, type check, production build
+make test-mobile   # when mobile/ changed
 ```
+
+Without Docker: `.venv/bin/pytest -q`; `cd frontend && npm test && npm run typecheck && npm run build`.
+Open a changed page in `make dev` as well: a missing `"use client"` passes the web tests and breaks
+only there and in the build.
 
 When the configured MongoDB is unreachable, `python server/scripts/run_local_mockdb.py` runs the
 API on an in-memory database for local UI work only (needs `pip install mongomock-motor`).
@@ -406,9 +427,8 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 916 Python tests passing (2026-12-09)
-- Frontend: 130 Vitest tests and the TypeScript/Vite production build passing (no large-chunk
-  warning)
+- 938 Python tests passing (2026-12-22)
+- Frontend: 145 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases
 - 42-case layered input benchmark: recall 1.0, F1 1.0, false-refusal rate 0.0
@@ -506,7 +526,8 @@ security, reproducible evaluation, and reversible provider experiments.
 Local runtime: `local_llm/advisuctl.sh install` runs MongoDB 7 (native, `127.0.0.1:27017`), the
 MLX model server (`127.0.0.1:8081`), the API (`127.0.0.1:8000`) and the web build
 (`http://127.0.0.1:5173`) as user launchd agents; `docker compose up mongo` is the alternative
-MongoDB. The compose backend reads `DOCKER_MONGO_URI` (default `mongodb://mongo:27017`), never the
+MongoDB. Developers use `docker-compose.dev.yml` through `make dev`; it finds the MLX server on the
+host as `host.docker.internal:8081`. The compose backend reads `DOCKER_MONGO_URI` (default `mongodb://mongo:27017`), never the
 host `MONGO_URI`. Generator: local Llama 3.1 8B Instruct (MLX 3-bit) for development, tests and
 evaluation; `openai/gpt-oss-120b` (Groq) as the production target, used only when chosen
 explicitly. On an 8 GB host run heavy jobs through `local_llm/heavy.sh` and `memguard.sh`. The API process loads multilingual-e5-small and the mmarco reranker at

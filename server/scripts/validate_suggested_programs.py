@@ -9,7 +9,6 @@ in the production image after the checked-in JSONL/PDF artifacts have been copie
 import argparse
 import hashlib
 import json
-import re
 from collections import Counter
 from pathlib import Path
 from typing import Any

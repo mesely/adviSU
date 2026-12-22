@@ -31,7 +31,7 @@ command_for() {
     mongo) echo "exec '$MONGOD' --dbpath '$RUNTIME/mongo-data' --bind_ip 127.0.0.1 --port 27017 --wiredTigerCacheSizeGB 0.25" ;;
     llm)   echo "exec '$MLX_PY' '$REPO/local_llm/mlx_server.py' --model-path '$MODEL' --port 8081" ;;
     api)   echo "cd '$REPO/server' && exec ../.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000" ;;
-    web)   echo "cd '$REPO/frontend' && exec npm run preview -- --host 127.0.0.1 --port 5173 --strictPort" ;;
+    web)   echo "cd '$REPO/frontend' && exec npm run preview" ;;
   esac
 }
 

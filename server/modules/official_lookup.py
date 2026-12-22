@@ -160,19 +160,11 @@ def is_instructor_teaching_question(question: str) -> bool:
     return bool(_TEACHING_QUESTION_RE.search(text) and _extract_instructor_name(text))
 
 
-def is_instructor_fact_question(question: str) -> bool:
-    return is_instructor_teaching_question(question)
-
-
 def is_instructor_profile_question(question: str) -> bool:
     text = question or ""
     if _INSTRUCTOR_OPINION_RE.search(text):
         return False
     return bool(_PROFILE_QUESTION_RE.search(text) and _extract_instructor_name(text))
-
-
-def is_course_fact_question(question: str) -> bool:
-    return is_course_overview_question(question)
 
 
 def is_prerequisite_question(question: str) -> bool:
@@ -864,14 +856,3 @@ def answer(question: str, *, language: str = "tr") -> OfficialAnswer | None:
         # Reported only when an official record actually answered the question.
         pipeline_progress.stage(pipeline_progress.SEARCH)
     return found
-
-
-def render_instructor_fact_answer(question: str, *, language: str = "tr") -> OfficialAnswer | None:
-    return instructor_teaching_lookup(question, language=language) or instructor_profile_lookup(
-        question,
-        language=language,
-    )
-
-
-def render_course_fact_answer(question: str, *, language: str = "tr") -> OfficialAnswer | None:
-    return course_overview(question, language=language)

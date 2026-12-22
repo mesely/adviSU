@@ -5,17 +5,17 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_locale_provider_and_language_switch_cover_every_user_facing_surface():
-    main_source = (REPO_ROOT / "frontend/src/main.tsx").read_text(encoding="utf-8")
+    providers_source = (REPO_ROOT / "frontend/src/app/providers.tsx").read_text(encoding="utf-8")
     resources = (REPO_ROOT / "frontend/src/localization/resources.ts").read_text(encoding="utf-8")
-    assert "<LocaleProvider>" in main_source
+    assert "<LocaleProvider>" in providers_source
     assert 'export type Locale = "tr" | "en"' in resources
     assert "const en: Record<keyof typeof tr, string>" in resources
 
     # Pages outside the signed-in shell own their language switch.
     standalone = [
-        "frontend/src/pages/LandingPage.tsx",
-        "frontend/src/pages/LoginPage.tsx",
-        "frontend/src/pages/CourseReviewPolicyPage.tsx",
+        "frontend/src/screens/LandingPage.tsx",
+        "frontend/src/screens/LoginPage.tsx",
+        "frontend/src/screens/CourseReviewPolicyPage.tsx",
     ]
     for relative_path in standalone:
         source = (REPO_ROOT / relative_path).read_text(encoding="utf-8")
@@ -26,11 +26,12 @@ def test_locale_provider_and_language_switch_cover_every_user_facing_surface():
     shell = (REPO_ROOT / "frontend/src/components/layout/AppShell.tsx").read_text(encoding="utf-8")
     assert "<LanguageToggle" in shell and "useLocale" in shell
     shell_pages = [
-        "frontend/src/pages/ChatPage.tsx",
-        "frontend/src/pages/ProfilePage.tsx",
-        "frontend/src/pages/CoursesPage.tsx",
-        "frontend/src/pages/SchedulePage.tsx",
-        "frontend/src/pages/DevPage.tsx",
+        "frontend/src/screens/ChatPage.tsx",
+        "frontend/src/screens/ProfilePage.tsx",
+        "frontend/src/screens/CoursesPage.tsx",
+        "frontend/src/screens/SchedulePage.tsx",
+        "frontend/src/screens/DevPage.tsx",
+        "frontend/src/screens/ScrumPage.tsx",
     ]
     for relative_path in shell_pages:
         source = (REPO_ROOT / relative_path).read_text(encoding="utf-8")
@@ -39,7 +40,7 @@ def test_locale_provider_and_language_switch_cover_every_user_facing_surface():
 
 
 def test_course_review_form_is_feature_gated_accessible_and_fully_localized():
-    page = (REPO_ROOT / "frontend/src/pages/CourseReviewPolicyPage.tsx").read_text(encoding="utf-8")
+    page = (REPO_ROOT / "frontend/src/screens/CourseReviewPolicyPage.tsx").read_text(encoding="utf-8")
     resources = (REPO_ROOT / "frontend/src/localization/resources.ts").read_text(encoding="utf-8")
     api = (REPO_ROOT / "frontend/src/lib/api.ts").read_text(encoding="utf-8")
 

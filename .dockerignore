@@ -17,9 +17,15 @@ server/uploaded_pdfs
 sources
 
 frontend/node_modules
-frontend/dist
+
 outputs
 
 *.log
 .DS_Store
 Thumbs.db
+
+mobile
+docs
+report
+frontend/.next
+frontend/out

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/brand/Logo";
 import HelpButton from "@/components/HelpButton";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -9,6 +10,7 @@ import {
   IconCalendar,
   IconCap,
   IconChat,
+  IconListCheck,
   IconMore,
   IconPipeline,
   IconSignOut,
@@ -39,8 +41,30 @@ export const NAV: NavItem[] = [
   { to: "/schedule", icon: IconCalendar, label: "nav.schedule" },
   { to: "/courses", icon: IconBook, label: "nav.courses" },
   { to: "/profile", icon: IconCap, label: "nav.profile" },
+  { to: "/scrum", icon: IconListCheck, label: "nav.scrum", adminOnly: true },
   { to: "/dev", icon: IconPipeline, label: "nav.dev", adminOnly: true },
 ];
+
+/** A destination link that knows whether it is the current page (`end`: exact match only). */
+function NavItemLink({
+  to,
+  end = false,
+  className,
+  children,
+}: {
+  to: string;
+  end?: boolean;
+  className: (state: { isActive: boolean }) => string;
+  children: (state: { isActive: boolean }) => ReactNode;
+}) {
+  const pathname = usePathname();
+  const isActive = pathname === to || (!end && pathname.startsWith(`${to}/`));
+  return (
+    <Link href={to} aria-current={isActive ? "page" : undefined} className={className({ isActive })}>
+      {children({ isActive })}
+    </Link>
+  );
+}
 
 interface AppShellProps {
   title: string;
@@ -75,14 +99,14 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
         aria-label={t("nav.primary")}
         className="relative hidden w-rail shrink-0 flex-col items-center bg-shell pb-4 pt-4 text-shell-foreground md:flex"
       >
-        <NavLink to="/" aria-label="adviSU" className="mark-press grid h-14 w-14 place-items-center rounded-2xl">
+        <Link href="/" aria-label="adviSU" className="mark-press grid h-14 w-14 place-items-center rounded-2xl">
           <LogoMark tone="inverse" interactive className="h-10 w-10" title="" />
-        </NavLink>
+        </Link>
         <span aria-hidden="true" className="mt-4 h-px w-8 bg-shell-border" />
         <ul className="mt-4 flex w-full flex-1 flex-col items-center gap-1 px-2">
           {items.map(({ to, icon: Icon, label }) => (
             <li key={to} className="w-full">
-              <NavLink
+              <NavItemLink
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
@@ -112,7 +136,7 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
                     <span className="text-center">{t(label)}</span>
                   </>
                 )}
-              </NavLink>
+              </NavItemLink>
             </li>
           ))}
         </ul>
@@ -139,9 +163,9 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
         <header className="z-20 shrink-0 border-b border-border bg-background/85 backdrop-blur-xl">
           <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 md:h-title-bar md:px-6">
             {leading}
-            <NavLink to="/" aria-label="adviSU" className={cn("mark-press md:hidden", leading && "max-[399px]:hidden")}>
+            <Link href="/" aria-label="adviSU" className={cn("mark-press md:hidden", leading && "max-[399px]:hidden")}>
               <LogoMark className="h-8 w-8" interactive title="" />
-            </NavLink>
+            </Link>
             <div className="min-w-0 flex-1">
               <h1 className="truncate font-display text-[1.0625rem] font-semibold leading-tight tracking-[-0.015em] md:text-title-lg">
                 {title}
@@ -177,7 +201,7 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
           <ul className="flex h-tab-bar items-stretch justify-around px-1">
             {items.map(({ to, icon: Icon, label }) => (
               <li key={to} className="flex-1">
-                <NavLink
+                <NavItemLink
                   to={to}
                   end={to === "/"}
                   className={({ isActive }) =>
@@ -207,7 +231,7 @@ export default function AppShell({ title, subtitle, leading, actions, banner, fi
                       {t(label)}
                     </>
                   )}
-                </NavLink>
+                </NavItemLink>
               </li>
             ))}
           </ul>

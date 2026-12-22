@@ -478,10 +478,6 @@ def ingest_text_source(
         raise
 
 
-def _ingest_paths(file_paths: list[str]) -> int:
-    return ingest_file_paths(file_paths, document_type="course")
-
-
 def load_vectorstore(uploaded_files) -> int:
     file_paths = _save_uploaded(uploaded_files, UPLOAD_DIR, allowed_extensions={".pdf"})
     return ingest_file_paths(file_paths, document_type="exam")

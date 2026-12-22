@@ -1,7 +1,11 @@
+# Stages: `dev` (tests and live reload, source mounted by docker-compose.dev.yml) and `runtime`
+# (default: the image that is deployed).
 FROM python:3.12-slim AS builder
 
+# The CPU index keeps the image free of CUDA libraries on x86 machines.
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -9,8 +13,27 @@ RUN apt-get update \
     && python -m venv /opt/venv
 
 COPY server/requirements.txt /tmp/requirements.txt
-RUN /opt/venv/bin/pip install --upgrade pip setuptools wheel \
-    && /opt/venv/bin/pip install --prefer-binary -r /tmp/requirements.txt
+RUN /opt/venv/bin/pip install --prefer-binary -r /tmp/requirements.txt
+
+
+FROM builder AS dev
+
+ENV PATH=/opt/venv/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TOKENIZERS_PARALLELISM=false
+
+# Two tests ask Git which files are tracked; the mounted repository belongs to the host user.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --system --add safe.directory /workspace
+
+COPY server/requirements-dev.txt /tmp/requirements-dev.txt
+RUN pip install --prefer-binary -r /tmp/requirements-dev.txt
+
+WORKDIR /workspace
+EXPOSE 8000
 
 
 FROM python:3.12-slim AS runtime

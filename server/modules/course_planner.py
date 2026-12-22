@@ -269,11 +269,6 @@ class StageAnalysis:
     eligible_foundations: list[PlanItem] = field(default_factory=list)
     blocked_foundations: list[tuple[str, str]] = field(default_factory=list)
 
-    @property
-    def freshman_complete(self) -> bool:
-        return not (self.missing_university_sem1 or self.missing_university_sem2)
-
-
 def _completed_su_total(completed: set[str]) -> int:
     return sum(_su(c, 0) for c in completed)
 

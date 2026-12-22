@@ -32,7 +32,9 @@ from modules.intent_detector import IntentDecision, get_intent, get_intent_decis
 from modules.llm import answer_without_context_with_telemetry, detect_language, get_llm_chain
 from modules.llm_providers import LLMProviderError, ProviderRateLimitError
 from modules import academic_tools, minor_lookup, model_choice, source_links, suggested_plan, syllabus_facts
-from modules.auth import AuthenticationError, Principal, bearer_token, issue_token, verify_token
+from modules.auth import Principal, issue_token
+from routes import scrum
+from routes.deps import authorize_admin as _authorize_admin, authorize_user as _authorize_user, principal as _principal
 from modules.claim_coverage import (
     is_degenerate,
     prune_unsupported,
@@ -47,7 +49,7 @@ from modules.guardrails import (
     retrieved_content_is_safe,
     validate_output,
 )
-from modules import content_safety, intents
+from modules import content_safety, intents, project_board
 from modules.language import analyze_language, detect_language_in_context, has_language_signal
 from modules.resource_controls import (
     CONVERSATION_CREATIONS_PER_MINUTE,
@@ -134,7 +136,6 @@ from modules.response_formatter import (
     audit_structured_content,
     course_update_structured_content,
     audit_answer,
-    graduation_plan_answer,
     ensure_summary_section,
     merge_structured_content,
     sanitize_student_answer,
@@ -562,28 +563,6 @@ def _is_crn_only_request(question: str, working_context: dict | None = None) -> 
 def _is_schedule_conflict_request(question: str, working_context: dict | None = None) -> bool:
     text = question or ""
     if not (CONFLICT_CHECK_RE.search(text) and CONFLICT_QUESTION_RE.search(text)):
-        return False
-    return bool(
-        SCHEDULE_REFERENCE_RE.search(text)
-        or (working_context or {}).get("active_topic") == "weekly_schedule"
-        or (working_context or {}).get("last_intent") == intents.WEEKLY_SCHEDULE
-    )
-
-
-def _is_schedule_replacement_lookup(question: str, working_context: dict | None = None) -> bool:
-    text = question or ""
-    if not SCHEDULE_REPLACEMENT_LOOKUP_RE.search(text):
-        return False
-    return bool(
-        SCHEDULE_REFERENCE_RE.search(text)
-        or (working_context or {}).get("active_topic") == "weekly_schedule"
-        or (working_context or {}).get("last_intent") == intents.WEEKLY_SCHEDULE
-    )
-
-
-def _is_schedule_summary_followup(question: str, working_context: dict | None = None) -> bool:
-    text = question or ""
-    if not SCHEDULE_SUMMARY_FOLLOWUP_RE.search(text):
         return False
     return bool(
         SCHEDULE_REFERENCE_RE.search(text)
@@ -1949,6 +1928,9 @@ app.add_middleware(
 )
 
 
+app.include_router(scrum.router)
+
+
 async def startup_event():
     validate_provider_activation()
     validate_production_security()
@@ -1956,6 +1938,7 @@ async def startup_event():
         await ensure_database()
         if AUTO_SEED_COURSES:
             await seed_courses_from_catalog()
+        await project_board.seed_if_empty()
     except Exception:
         logger.exception("MongoDB startup initialization failed")
         if APP_ENV in {"production", "prod"}:
@@ -2004,27 +1987,6 @@ async def catch_exception_middleware(request:Request,call_next):
     except Exception as exc:
         logger.error("unhandled request failure (error_class=%s)", type(exc).__name__)
         return JSONResponse(status_code=500,content={"error":"Internal server error"})
-
-
-def _principal(request: Request) -> Principal:
-    try:
-        return verify_token(bearer_token(request.headers.get("authorization")))
-    except AuthenticationError as exc:
-        raise HTTPException(status_code=401, detail="Authentication required") from exc
-
-
-def _authorize_user(request: Request, username: str) -> Principal:
-    principal = _principal(request)
-    if principal.role != "admin" and principal.username != username:
-        raise HTTPException(status_code=403, detail="Access denied")
-    return principal
-
-
-def _authorize_admin(request: Request) -> Principal:
-    principal = _principal(request)
-    if principal.role != "admin":
-        raise HTTPException(status_code=403, detail="Administrator access required")
-    return principal
 
 
 def _is_limit_exempt_username(username: str | None) -> bool:

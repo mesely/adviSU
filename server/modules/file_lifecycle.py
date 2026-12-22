@@ -21,25 +21,6 @@ from modules.source_of_truth import (
 )
 
 
-def create_pending_whatsapp_batch(upload: UploadFile, uploaded_by: str = "admin") -> dict[str, Any]:
-    del upload, uploaded_by
-    raise RuntimeError(
-        "Private chat ingestion is permanently disabled; use the consent-based course-only review service."
-    )
-
-
-def confirm_whatsapp_batch(
-    batch_id: str,
-    *,
-    approved: bool = True,
-    approved_by: str = "admin",
-) -> dict[str, Any]:
-    del batch_id, approved, approved_by
-    raise RuntimeError(
-        "Private chat and instructor-review ingestion is permanently disabled."
-    )
-
-
 def ingest_exam_upload(
     upload: UploadFile,
     *,

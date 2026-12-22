@@ -1,87 +1,41 @@
-# SU-GPT Frontend (React + Vite + shadcn/ui)
+# adviSU web app
 
-A React frontend for SU-GPT that talks to the existing FastAPI backend.
-Mirrors what the Streamlit `client/` does, but with proper login, signup, and
-chat pages built on shadcn/ui + Tailwind.
+Next.js (App Router), React, TypeScript, Tailwind. Setup and commands for the whole project:
+[`../DEVELOPERS.md`](../DEVELOPERS.md). Design rules: [`../docs/design_system.md`](../docs/design_system.md).
 
-## Stack
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on <http://localhost:5173> |
+| `npm test` | Vitest |
+| `npm run typecheck` | Route types and TypeScript |
+| `npm run build` | Static site in `out/` |
+| `npm run preview` | Serves `out/` on port 5173 |
 
-- Vite + React 18 + TypeScript
-- Tailwind CSS (dark theme tuned to Sabancı navy)
-- shadcn/ui primitives (Button, Input, Label, Card, Checkbox, Separator)
-- React Router v6 (`/login`, `/signup`, `/`)
-- `sonner` for toasts, `lucide-react` for icons
-- `AuthContext` backed by `localStorage` (visual-only auth — any non-empty
-  credentials sign you in)
+`NEXT_PUBLIC_API_URL` sets the API address at build time (default `http://127.0.0.1:8000`; the nginx
+image uses `/api`).
 
-## Setup
+## Layout
 
-```bash
-cd frontend
-corepack pnpm install --frozen-lockfile
-cp .env.example .env       # only if you want to point at a non-default backend
-corepack pnpm dev
+```text
+src/app/            routes: one page.tsx per address; (app)/ holds the signed-in pages
+src/screens/        the pages themselves
+src/components/     ui/ (primitives), layout/ (frame, guards), chat/, scrum/, brand/
+src/contexts/       sign-in state and interface language
+src/hooks/          shared hooks; hydrated.ts reads browser state safely
+src/lib/            API client and pure helpers
+src/data/           content of /dev and of the technology guide on /scrum
+src/localization/   resources.ts, the only translation file (Turkish and English)
+src/design/         tokens.json, the source of colours, type and motion
+src/test/           Vitest suite
 ```
 
-Open <http://localhost:5173>.
+## Rules that keep the build working
 
-## Backend
-
-Run the FastAPI server as before, from `server/`:
-
-```bash
-python -m uvicorn main:app --reload
-```
-
-The frontend hits `http://127.0.0.1:8000` by default. Override via
-`VITE_API_URL` in `.env`.
-
-Node is pinned in `.node-version`; pnpm is pinned by the build configuration. CI and Render must
-use `pnpm install --frozen-lockfile`, so every dependency change must commit the matching
-`pnpm-lock.yaml` update. For Render Static Site settings and the required React Router rewrite,
-see [`../docs/deployment-render.md`](../docs/deployment-render.md).
-
-CORS is already wide open on the backend (`allow_origins=["*"]`) so no
-changes are needed there.
-
-## Endpoints used
-
-- `POST /upload_documents/` — multi-format upload (PDF/PPTX/DOCX/MD/TXT)
-- `POST /ask/` — chat question, returns `{ response, sources }`
-- `GET /test` — health check
-
-## Routes
-
-| Path      | Component    | Notes                                          |
-| --------- | ------------ | ---------------------------------------------- |
-| `/login`  | `LoginPage`  | Campus background, username + password         |
-| `/signup` | `SignupPage` | Campus background, name + email + password + ToS |
-| `/`       | `ChatPage`   | Sidebar + chat shell, requires auth            |
-
-Logging out clears the `su-gpt-auth` localStorage key and bounces you back to
-`/login`.
-
-## Files
-
-```
-frontend/
-├── public/assets/        # campus.jpg, sabanci_logo.png, sugptlogo.png
-├── src/
-│   ├── components/
-│   │   ├── ui/           # shadcn primitives
-│   │   └── chat/         # Sidebar, ChatHeader, ChatMessages, ChatInput
-│   ├── contexts/AuthContext.tsx
-│   ├── lib/{api,utils}.ts
-│   ├── pages/{LoginPage,SignupPage,ChatPage}.tsx
-│   ├── App.tsx           # Router + guards
-│   ├── main.tsx
-│   └── index.css         # Tailwind base + theme tokens
-├── index.html
-├── package.json
-├── tailwind.config.js
-├── tsconfig.json
-└── vite.config.ts
-```
+- The site is a static export. Every page runs in the browser with a token from the API, so there are
+  no route handlers, server actions or middleware.
+- A file that uses a React hook and is imported from `src/app/` needs `"use client"` at the top.
+- Read the token, language and theme through `src/hooks/hydrated.ts`, not directly from
+  `localStorage` during render.
 
 ## Design acknowledgement
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { IconChevronRight, IconClose, IconHelp } from "@/components/icons";
 import { useLocale } from "@/contexts/LocaleContext";
 import { startNewSession } from "@/lib/api";
@@ -19,8 +19,8 @@ const ITEMS: Array<{ label: TranslationKey; to: string; newChat?: boolean }> = [
  */
 export default function HelpButton({ className = "", inverse = false }: { className?: string; inverse?: boolean }) {
   const { t } = useLocale();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -45,12 +45,12 @@ export default function HelpButton({ className = "", inverse = false }: { classN
     if (item.newChat) {
       // A fresh conversation when the chat opens from elsewhere. On the chat page itself the
       // open conversation is kept (its session is already mounted), so only focus moves there.
-      if (location.pathname !== "/") startNewSession();
-      navigate("/");
+      if (pathname !== "/") startNewSession();
+      router.push("/");
       window.requestAnimationFrame(() => document.querySelector<HTMLElement>("#main textarea")?.focus());
       return;
     }
-    navigate(item.to);
+    router.push(item.to);
   }
 
   return (

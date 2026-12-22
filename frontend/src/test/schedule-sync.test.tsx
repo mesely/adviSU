@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import SchedulePage from "@/pages/SchedulePage";
+import SchedulePage from "@/screens/SchedulePage";
 import { ScheduleConflictError, saveUserSchedule } from "@/lib/api";
 import { createScheduleDocument, scheduleStorageKey, type ScheduleItem } from "@/lib/schedule";
 import { renderApp } from "./render";

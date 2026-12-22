@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
-import App from "@/App";
+import App from "./App";
 import AppShell from "@/components/layout/AppShell";
-import LandingPage from "@/pages/LandingPage";
-import DevPage from "@/pages/DevPage";
+import LandingPage from "@/screens/LandingPage";
+import DevPage from "@/screens/DevPage";
 import { renderApp } from "./render";
 
 describe("AppShell navigation", () => {

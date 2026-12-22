@@ -61,5 +61,5 @@ but no simulator device is installed on this machine, so it was not run on a dev
 
 - No image-generation tools were used; the identity is hand-authored vector so it stays crisp
   and themeable. Photography is limited to the existing campus photo on sign-in.
-- The retired raster logos remain in `frontend/public/assets/` (about 12 MB, unreferenced).
+- The retired raster logos remain in `docs/brand_archive/` (about 12 MB, unreferenced).
 - `/dev` technique detail text is English only; stage explanations are bilingual.

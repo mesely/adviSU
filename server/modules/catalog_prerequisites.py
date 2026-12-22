@@ -293,7 +293,3 @@ def load_prerequisites(data_dir: str | None = None) -> dict[str, dict]:
 def verified_record(code: str, data_dir: str | None = None) -> dict | None:
     record = load_prerequisites(data_dir).get(_key(code))
     return record if record and record.get("status") == "verified" else None
-
-
-def record_for(code: str, data_dir: str | None = None) -> dict | None:
-    return load_prerequisites(data_dir).get(_key(code))

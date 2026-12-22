@@ -3,7 +3,7 @@ from __future__ import annotations
 """Parse explicit course-history mutations from natural-language chat messages."""
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 COURSE_RE = re.compile(r"\b([A-Z]{2,5})\s*-?\s*(\d{3,5}[A-Z]?)\b", re.IGNORECASE)

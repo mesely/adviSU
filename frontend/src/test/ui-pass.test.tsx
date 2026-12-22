@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import AppShell from "@/components/layout/AppShell";
 import ThemeToggle from "@/components/ThemeToggle";
-import LoginPage from "@/pages/LoginPage";
-import ProfilePage from "@/pages/ProfilePage";
-import CoursesPage from "@/pages/CoursesPage";
-import CourseReviewPolicyPage from "@/pages/CourseReviewPolicyPage";
-import SchedulePage from "@/pages/SchedulePage";
+import LoginPage from "@/screens/LoginPage";
+import ProfilePage from "@/screens/ProfilePage";
+import CoursesPage from "@/screens/CoursesPage";
+import CourseReviewPolicyPage from "@/screens/CourseReviewPolicyPage";
+import SchedulePage from "@/screens/SchedulePage";
 import { clearCourseCreditCache } from "@/lib/course-credits";
 import {
   createScheduleDocument,

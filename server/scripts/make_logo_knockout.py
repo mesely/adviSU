@@ -1,6 +1,6 @@
 """Regenerate the dark-ground (knockout) variant of the adviSU lockup.
 
-The supplied lockup (`frontend/public/assets/big.png`) is drawn in navy ink for a light
+The supplied lockup (`docs/brand_archive/big.png`) is drawn in navy ink for a light
 ground. Its background is already transparent, but on the navy login panel the descriptor
 type ("SABANCI UNIVERSITY / ACADEMIC ADVISOR") and the "SU" glyphs disappear into the
 background. Painting a white plate behind the logo hides the problem and looks cheap.
@@ -11,8 +11,8 @@ surface. Alpha is preserved untouched, so anti-aliased edges stay clean.
 
     python server/scripts/make_logo_knockout.py
 
-Input : frontend/public/assets/big.png
-Output: frontend/public/assets/adviSU-logo-knockout.png
+Input : docs/brand_archive/big.png
+Output: docs/brand_archive/adviSU-logo-knockout.png
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ from pathlib import Path
 from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-SOURCE = PROJECT_ROOT / "frontend" / "public" / "assets" / "big.png"
-TARGET = PROJECT_ROOT / "frontend" / "public" / "assets" / "adviSU-logo-knockout.png"
+SOURCE = PROJECT_ROOT / "docs" / "brand_archive" / "big.png"
+TARGET = PROJECT_ROOT / "docs" / "brand_archive" / "adviSU-logo-knockout.png"
 
 # A pixel is "navy ink" when it is dark AND at least as blue as it is red. That keeps the
 # brand accents intact: gold (214,161,58) is red-dominant, teal (96,144,144) and the light

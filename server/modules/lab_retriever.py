@@ -301,12 +301,6 @@ def get_state() -> dict[str, Any]:
     return _STATE
 
 
-def reset_state() -> None:
-    """Drop the cached index (used by tests that rebuild the corpus)."""
-    with _LOCK:
-        _STATE.clear()
-
-
 # --- Chroma `where` -> in-memory predicate ------------------------------------------------
 
 def _matches(meta: dict[str, Any], where: dict[str, Any] | None) -> bool:

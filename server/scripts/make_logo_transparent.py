@@ -1,6 +1,6 @@
 """Remove the black matte from a supplied lockup, producing a transparent PNG.
 
-`frontend/public/assets/new.png` arrived as RGB with no alpha: the artwork is white and brand
+`docs/brand_archive/new.png` arrived as RGB with no alpha: the artwork is white and brand
 colours composited onto solid black. Placing it on the sign-in panel as-is would paste a black
 rectangle over the background, so the matte has to come out.
 
@@ -11,8 +11,8 @@ outer glow therefore come through as genuine partial transparency instead of a h
 
     python server/scripts/make_logo_transparent.py
 
-Input : frontend/public/assets/new.png
-Output: frontend/public/assets/adviSU-logo-dark.png   (for dark grounds; white type is baked in)
+Input : docs/brand_archive/new.png
+Output: docs/brand_archive/adviSU-logo-dark.png   (for dark grounds; white type is baked in)
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ from pathlib import Path
 from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-SOURCE = PROJECT_ROOT / "frontend" / "public" / "assets" / "new.png"
-TARGET = PROJECT_ROOT / "frontend" / "public" / "assets" / "adviSU-logo-dark.png"
+SOURCE = PROJECT_ROOT / "docs" / "brand_archive" / "new.png"
+TARGET = PROJECT_ROOT / "docs" / "brand_archive" / "adviSU-logo-dark.png"
 
 # Below this, a pixel is matte rather than artwork. Kept low so the outer glow survives; raising
 # it starts biting into the soft edges of the descriptor type.
@@ -80,8 +80,8 @@ def remove_black_matte(source: Path = SOURCE, target: Path = TARGET) -> Path:
 WORDMARK_BOTTOM = 500
 MARK_RIGHT = 618
 
-WORDMARK_TARGET = PROJECT_ROOT / "frontend" / "public" / "assets" / "adviSU-wordmark-dark.png"
-MARK_TARGET = PROJECT_ROOT / "frontend" / "public" / "assets" / "adviSU-mark-dark.png"
+WORDMARK_TARGET = PROJECT_ROOT / "docs" / "brand_archive" / "adviSU-wordmark-dark.png"
+MARK_TARGET = PROJECT_ROOT / "docs" / "brand_archive" / "adviSU-mark-dark.png"
 
 
 def derive_compact_variants(source: Path = TARGET) -> None:

@@ -1,5 +1,5 @@
 /* Colour, shadow, radius and motion variables are generated from src/design/tokens.json and
-   imported first in main.tsx (`virtual:advisu-tokens.css`). This file only composes them. */
+   inlined by the root layout (src/app/layout.tsx). This file only composes them. */
 
 @tailwind base;
 @tailwind components;
@@ -11,8 +11,7 @@
   }
 
   html,
-  body,
-  #root {
+  body {
     height: 100%;
   }
 
