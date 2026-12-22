@@ -71,7 +71,10 @@ _ROW_RE = re.compile(
 )
 _STOP_RE = re.compile(r"^(\*\s*The Term GPA calculation|SABANCI UNIVERSITY ACADEMIC RECORDS GUIDE)")
 _NORMALIZE_CODE_RE = re.compile(r"\s+")
-_PROGRAM_LINE_RE = re.compile(r"^Program\s*:\s*(?P<name>.+?)\s*$")
+# On its own line, or at the end of the term heading ("Fall 2023-2024 Status : ... Program : X").
+_PROGRAM_LINE_RE = re.compile(
+    r"^(?:(?:Fall|Spring|Summer)\s+\d{4}-\d{4}\s*Status\s*:.*?\s)?Program\s*:\s*(?P<name>.+?)\s*$"
+)
 
 
 def _normalize_code(code: str) -> str:
@@ -232,6 +235,20 @@ def _official_attempts(lines: list[str]) -> list[TranscriptAttempt]:
                 credit=float(row["credit"]), ects=float(row["ects"]), term=term, status=row["status"],
             ))
     return attempts
+
+
+def _page_kinds(data: bytes) -> tuple[int, int]:
+    """(pages with a font, pages with a picture): tells a scan from text that cannot be extracted."""
+    fonts = pictures = 0
+    try:
+        for page in PdfReader(io.BytesIO(data)).pages:
+            resources = page.get("/Resources")
+            resources = resources.get_object() if resources is not None else {}
+            fonts += bool(resources.get("/Font"))
+            pictures += bool(resources.get("/XObject"))
+    except Exception:  # only for the log line; the upload is already refused
+        pass
+    return fonts, pictures
 
 
 def _extract_pages_text(data: bytes) -> list[str]:
@@ -453,6 +470,7 @@ def parse_transcript(data: bytes) -> ParsedTranscript:
     if not result.courses:
         # Enough to recognise a new layout later; never a line of the student's document.
         logger.warning(
-            "transcript without courses: pages=%s characters=%s", len(pages_text), sum(map(len, pages_text)),
+            "transcript without courses: pages=%s characters=%s pages_with_fonts=%s pages_with_pictures=%s",
+            len(pages_text), sum(map(len, pages_text)), *_page_kinds(data),
         )
     return result

@@ -308,3 +308,16 @@ def test_a_scan_is_told_apart_from_an_unknown_layout():
     blank = io.BytesIO()
     writer.write(blank)
     assert parse_transcript(blank.getvalue()).has_text is False
+
+
+def test_program_is_read_from_the_end_of_the_term_heading():
+    page = """Fall 2022-2023 Status : Active / Level : Undergraduate Program : Programs of Management (SBS)
+COURSE CODE COURSE TITLE LEVEL GRADE CREDIT ECTS STATUS
+CS 201 Introduction to Computing UG B+ 3.00 6.00
+Fall 2023-2024 Status : Active / Level : Undergraduate Program : Computer Science and Engineering (FENS)
+COURSE CODE COURSE TITLE LEVEL GRADE CREDIT ECTS STATUS
+CS 204 Advanced Programming UG A 3.00 6.00
+"""
+    parsed = parse_transcript_text([page])
+    assert parsed.program_hint == "Computer Science and Engineering (FENS)"
+    assert [c.course_code for c in parsed.courses] == ["CS 201", "CS 204"]
