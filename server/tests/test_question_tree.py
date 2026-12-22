@@ -12,7 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import main as main_module
 from evaluation import question_tree_eval
-from modules import advising_answers, answer_trace, conversation_memory, lead_writer, mongodb, question_tree
+from modules import (
+    advising_answers, answer_trace, conversation_memory, graduation_roadmap, lead_writer, mongodb, question_tree, schedule_planner,
+)
 from modules.auth import issue_token
 from modules.transcript_parser import round_gpa
 
@@ -95,6 +97,31 @@ LEAD = "Bu dönem **3.50** olmuyor: 15 SU'nun hepsinden A alsan bile GPA'n **2.7
 def test_an_unfaithful_opening_sentence_is_not_shown(rewrite):
     lead = lead_writer.write(LEAD, "tr", lambda prompt: rewrite)
     assert (lead.text, lead.by_model, lead.status) == (LEAD, False, "rejected")
+
+
+@pytest.mark.parametrize(("computed", "rewrite"), [  # all three were shown on the live site once
+    ("**3** seçmeli dersin yerine, krediyi değiştirmeyen ve çakışmayan birer ders buldum.",
+     "**3** seçmeli dersin yerine, krediyi değiştirmeyen ve çakışmayan birer ders bulursan."),
+    ("Kalan zorunlu derslerinden **2** tanesini bu dönem alabilirsin, **3** tanesi için beklemen gerekiyor.",
+     "Kalan zorunlu derslerinden **2** tanesini bu dönem alırsan, **3** tanesi için beklemen gerekiyor."),
+    ("Bu 5 dersi, saatleri çakışmayan dersler arasından seçtim. **2** tanesi zorunlu.",
+     "Bu 5 dersi, saatleri çakışmayan dersler arasından alırsan, **2** tanesi zorunlu."),
+])
+def test_a_changed_condition_or_verb_is_not_shown(computed, rewrite):
+    assert lead_writer.write(computed, "tr", lambda prompt: rewrite).status == "rejected"
+
+
+def test_the_plan_starts_with_the_courses_recommended_for_this_term():
+    record = (
+        "AL 102,CIP 101N,CS 201,CS 204,CS 300,CS 303,CS 306,HIST 191,HIST 192,HUM 201,IF 100,MATH 101,MATH 102,MATH 201,"
+        "MATH 203,MATH 204,NS 101,NS 102,PROJ 201,SPS 101,SPS 102,TLL 101,TLL 102"
+    ).split(",")
+    _, timetable = schedule_planner.plan_term("CS", "202301", record)
+    plan = graduation_roadmap.build("CS", "202301", record)
+    this_term = [lecture.course_id for lecture, _ in timetable.placed]
+    first = [code for code, _ in plan.terms[0].courses]
+    assert first[:len(this_term)] == this_term
+    assert not schedule_planner.build_timetable(first).unplaced
 
 
 def test_a_faithful_opening_sentence_is_shown_and_a_failure_is_not():

@@ -38,8 +38,8 @@ OPENROUTER_MODEL_NAME = os.getenv(
 OPENROUTER_LLAMA_MODEL = os.getenv("OPENROUTER_LLAMA_MODEL", "meta-llama/llama-3.1-8b-instruct").strip()
 OPENROUTER_QWEN_MODEL = os.getenv("OPENROUTER_QWEN_MODEL", "qwen/qwen3.5-35b-a3b").strip()
 #: Model choices that may rephrase the opening sentence of a computed answer (modules/lead_writer.py).
-#: Llama 3.1 8B is left out: it broke most sentences (docs/question_tree.md). Empty turns it off.
-LEAD_WRITER_CHOICES = frozenset(c.strip() for c in os.getenv("LEAD_WRITER_CHOICES", "groq").split(",") if c.strip())
+#: Empty, the default, shows the computed sentence: no model improved it (docs/question_tree.md).
+LEAD_WRITER_CHOICES = frozenset(c.strip() for c in os.getenv("LEAD_WRITER_CHOICES", "").split(",") if c.strip())
 OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 OPENROUTER_HTTP_REFERER = os.getenv("OPENROUTER_HTTP_REFERER", "").strip()
 OPENROUTER_APP_TITLE = os.getenv("OPENROUTER_APP_TITLE", "adviSU").strip()

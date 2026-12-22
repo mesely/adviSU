@@ -107,11 +107,15 @@ def _choice_from_rule(row: dict) -> dict | None:
 
 
 def load_requirements(program: str, curriculum_term: str, data_dir: str | Path | None = None) -> dict | None:
-    """Parse one official requirement file into a compact model, or None if missing."""
+    """One official requirement file as a compact model, or None if missing. Shared: do not change it."""
     path = requirement_path(program, curriculum_term, data_dir)
     if not path.exists():
         return None
+    return _parse_requirements(str(program), str(curriculum_term), path, path.stat().st_mtime_ns)
 
+
+@lru_cache(maxsize=12)
+def _parse_requirements(program: str, curriculum_term: str, path: Path, _modified: int) -> dict:
     profile: dict = {}
     pools: dict[str, list[str]] = {}       # requirement_category -> [course_id]
     su_of: dict[str, int] = {}             # course_id -> su_credits

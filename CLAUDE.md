@@ -118,8 +118,8 @@ The order is load-bearing. In particular:
 - `server/modules/question_tree.py` + `data/question_tree/tree.json`: finds the tree node of a question by word
   patterns; `advising_answers.py`: one function per node; `graduation_roadmap.py`: term-by-term plan, shown only
   when the audit confirms it (`docs/question_tree.md`). Selman writes the `ideal_answer` fields
-- `server/modules/lead_writer.py`: a model in `LEAD_WRITER_CHOICES` may rephrase the opening sentence; code checks
-  it. Never pass tables or numbers through a model
+- `server/modules/lead_writer.py`: optional rephrasing of the opening sentence, off by default (it changed
+  meanings). Never pass tables or numbers through a model
 - `server/modules/answer_trace.py`: `@traced` engines name themselves in the developer-only `trace` of an answer
 - `server/modules/course_planner.py`: stage-, debt-, and prerequisite-aware recommendations
 - `server/modules/schedule_planner.py`: CRN bundles and conflict-free timetable construction

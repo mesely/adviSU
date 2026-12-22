@@ -4336,26 +4336,16 @@ async def ask_question(
                         )
                         return sched_result
             target_courses, minimum_su, strict_count = _recommendation_preferences(question)
-            # Build a bounded candidate pool, then let the timetable solver choose the smallest
-            # conflict-free subset that still satisfies the requested 15/18-SU load. This avoids
-            # silently losing credits when one otherwise-good course combination has no compatible
-            # section assignment. The pool itself is deliberately wide and not subject-balanced:
-            # the final schedule is still shaped by target_courses/minimum_su below, but a
-            # pre-filtered "max 2 per subject" candidate list was starving the conflict solver of
-            # real alternatives whenever a couple of those two had a time clash with each other,
-            # reporting an unmet 15-SU floor even when a wider, still-eligible pool would clear it.
-            plan = course_planner.build_plan(
+            plan, timetable = schedule_planner.plan_term(
                 program,
                 profile["curriculum_term"],
                 completed,
-                interest_codes,
-                target=max(target_courses, 15),
+                interest_codes=interest_codes,
+                target_courses=target_courses,
                 minimum_su_credits=minimum_su,
-                exact_course_count=False,
-                max_courses=20,
-                balance_by_subject=False,
                 academic_year=profile.get("academic_year"),
-                excluded_codes=sorted(excluded_codes),
+                excluded_codes=excluded_codes,
+                keep_interest=bool(interest_key),
             )
             scheduled_candidates = [
                 item for item in plan.recommended
@@ -4385,25 +4375,6 @@ async def ask_question(
                     "sources": [], "source_chunk_ids": [], "intent": intents.WEEKLY_SCHEDULE,
                     "confidence": _confidence_public("cannot_verify"),
                 })
-            # Mandatory first-year University-course debt (TLL 101/102, CIP 101N, AL 102, ...) and
-            # currently-eligible program-required courses must never be swapped out by the
-            # timetable solver's "smallest combination that reaches the SU floor" search just
-            # because a different, unrelated combination also clears the floor.
-            mandatory_codes = list(plan.university_debt) + [
-                item.code
-                for item in plan.recommended
-                if item.category == "required" or (interest_key and item.category == "interest")
-            ]
-            mandatory_codes = [
-                code for code in mandatory_codes
-                if course_planner.normalize_code(code) not in excluded_codes
-            ]
-            timetable = schedule_planner.build_timetable_for_load(
-                [i.code for i in scheduled_candidates],
-                target_courses=target_courses,
-                minimum_su_credits=minimum_su,
-                mandatory_codes=mandatory_codes,
-            )
             body, summary = schedule_planner.render_timetable(timetable, language=language)
             if interest_keys:
                 interest_label = _interest_display_label(interest_keys) or "the requested area"

@@ -18,7 +18,7 @@ Four main questions and their follow-ups, answered by code. Page: `/dev/question
 | Finds the node of a question | `server/modules/question_tree.py` |
 | Computes the answer of a node | `server/modules/advising_answers.py` (`HANDLERS`: node → function) |
 | Term-by-term plan until graduation | `server/modules/graduation_roadmap.py` |
-| Lets a model rephrase the first sentence | `server/modules/lead_writer.py` |
+| Lets a model rephrase the first sentence (off) | `server/modules/lead_writer.py` |
 | Records which code, data and model made an answer | `server/modules/answer_trace.py` |
 | Serves the tree to the page | `server/routes/question_tree.py` |
 
@@ -32,9 +32,12 @@ new follow-up is one entry. `ideal_answer` is empty until the team writes it.
    conversation is on its main question. No match: the older branches answer, as before.
 3. The node's function computes the answer from the student's record and the official data. Missing profile or
    courses: the student is asked for them. A plan that the degree audit does not confirm is not shown.
-4. GPT-OSS-120B may rephrase the opening sentence. Code compares it with the computed one: same figures and
-   course codes in the same order, same direction, nothing added, addressed to the student. If anything
-   differs, the computed sentence is shown. Tables and lists never pass through the model.
+4. The computed sentence is shown as it is. `LEAD_WRITER_CHOICES` can let a model rephrase the opening
+   sentence; code then compares the two and keeps the computed one when figures, course codes, conditions or
+   the closing verbs differ. It is empty by default, for the reasons below. Tables never pass through a model.
+
+The first term of the plan until graduation starts with the courses that "Bu dönem hangi dersleri alayım?"
+gives, so the two answers agree, and its courses do not overlap.
 
 Developer accounts see "Bu cevap nasıl oluştu?" under every answer: the functions that ran with file and line,
 the sources, and what the model did. The server does not send this to students.
@@ -45,7 +48,7 @@ Command: `cd server && python -m evaluation.question_tree_eval`
 
 | Measure | Result |
 |---|---|
-| Exact answers: 16 kinds of question, 33 synthetic students in 11 programs | 528 / 528 (95% CI 0.993 to 1.000) |
+| Exact answers: 16 kinds of question, 66 synthetic students in 11 programs | 1,056 / 1,056 (95% CI 0.996 to 1.000) |
 | Recognition, first try on wordings not seen before (third set) | 63 / 84 (0.75, CI 0.65 to 0.83) |
 | Unrelated questions taken for a tree question, same set | 0 / 20 |
 | Recognition after the misses were added to the patterns, all three sets | 364 / 364 |
@@ -64,13 +67,14 @@ Command: `cd server && python -m evaluation.question_tree_eval`
 
 | Tried | Result |
 |---|---|
-| Letting Llama 3.1 8B pick the node when no pattern matches | 33 / 53 right; 7 unrelated questions were taken for a tree question |
-| Letting Llama 3.1 8B (local, 3-bit) rephrase the opening sentence | 5 of 26 passed the check, and those read badly |
+| Llama 3.1 8B picks the node when no pattern matches | 33 / 53 right; 7 unrelated questions were taken for a tree question |
+| Llama 3.1 8B (local, 3-bit) rephrases the opening sentence | 5 of 26 passed the check, and those read badly |
+| GPT-OSS-120B rephrases the opening sentence | about two thirds passed, but on the live site some changed the meaning: "ders buldum" became "ders bulursan", "alabilirsin" became "al". It also added 1 to 12 seconds, because the free Groq limit is shared |
 
-GPT-OSS-120B passed 10 of 15 with the final prompt and check, usually in about one second; the rejected ones were
-small wording changes ("uzuyor" became "uzarsın"), and the computed sentence was shown instead. `LEAD_WRITER_CHOICES` lists the models
-that may rephrase; Llama is not in it, so a Llama answer to a tree question is computed text only. Qwen 3.5 35B
-and hosted Llama are not measured yet: the OpenRouter account has no credit (HTTP 402).
+The check now also compares conditions and closing verbs, so those rewrites are refused. What passes is almost
+the computed sentence again, so the step is switched off. The ideal answers are the better way to improve the
+wording: they go into the code as they are. Qwen 3.5 35B and hosted Llama are not measured yet: the OpenRouter
+account has no credit (HTTP 402).
 
 ## Limits
 

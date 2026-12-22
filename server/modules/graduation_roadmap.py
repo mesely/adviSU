@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from modules import catalog_prerequisites, course_planner, degree_audit
+from modules import catalog_prerequisites, course_planner, degree_audit, schedule_planner
 from modules.config import DEGREE_DATA_DIR
 
 DEFAULT_MAX_SU = 18
@@ -217,7 +217,18 @@ def build(
     postponed: str | None = None,
     academic_year: int | None = None,
 ) -> Roadmap | None:
-    """The term-by-term plan. ``postponed`` keeps one course out of the first term."""
+    """The term-by-term plan. ``postponed`` keeps one course out of the first term. Shared: do not change it."""
+    return _build(
+        program, curriculum_term, tuple(completed), tuple(interest_codes or ()), max_su, postponed, academic_year,
+        str(DEGREE_DATA_DIR),
+    )
+
+
+@lru_cache(maxsize=128)  # follow-ups ask for the same plan again
+def _build(
+    program: str, curriculum_term: str, completed: tuple[str, ...], interest_codes: tuple[str, ...],
+    max_su: int, postponed: str | None, academic_year: int | None, data_dir: str,
+) -> Roadmap | None:
     model = degree_audit.load_requirements(program, curriculum_term)
     if model is None:
         return None
@@ -225,11 +236,11 @@ def build(
     offered, newest = _offerings(str(DEGREE_DATA_DIR))
     ever_offered = frozenset().union(*offered.values()) if offered else frozenset()
     catalog = degree_audit._course_credit_catalog(str(DEGREE_DATA_DIR))
-    interest = [norm(c) for c in interest_codes or []]
+    interest = {norm(c) for c in interest_codes}
     popular = course_planner.POPULAR_LIGHT_ELECTIVES
     advising = [c for key in ("required_courses", "core_electives") for c in pools.get(key, [])]
     stage_cap = course_planner._STAGE_LEVEL_CAP.get(
-        course_planner.analyze(program, completed, curriculum_term, academic_year).stage, 300
+        course_planner.analyze(program, list(completed), curriculum_term, academic_year).stage, 300
     )
     chain_length: dict[str, int] = {}
 
@@ -239,6 +250,13 @@ def build(
             chain_length[code] = sum(norm(code) in _prerequisite_courses(c) for c in advising)
         return chain_length[code]
 
+    # The first term starts with the courses "what should I take this term?" gives, so the two answers agree.
+    # With an interest the electives differ by design, and the plan chooses them itself.
+    first_choice: list[str] = []
+    if not interest:
+        _, timetable = schedule_planner.plan_term(program, curriculum_term, list(completed), academic_year=academic_year)
+        first_choice = [norm(lecture.course_id) for lecture, _ in timetable.placed]
+    published = offered.get((newest or "")[-2:], frozenset())
     done = [display(c) for c in completed]
     terms: list[RoadmapTerm] = []
     unverified: list[str] = []
@@ -249,13 +267,15 @@ def build(
     while len(terms) < MAX_TERMS and not _is_complete(audit, program, done) and idle < 2:
         season = offered.get(code_of_term[-2:], frozenset())
         before = {norm(c) for c in done}
+        before_su = sum(course_planner._su(c, 0) for c in before)
+        taken = set(before)
         cap = min(400, stage_cap + 100 * (len(terms) // 2 + (1 if terms else 0)))
         term = RoadmapTerm(*term_label(code_of_term))
         subjects: dict[str, int] = {}
 
         def allowed(code: str, category: str, subject_cap: int | None) -> bool:
             n = norm(code)
-            if n in {norm(c) for c in done} or (n == "PHYS113" and category not in must) or (category not in must and course_planner.resolve(n) is None):
+            if n in taken or (n == "PHYS113" and category not in must) or (category not in must and course_planner.resolve(n) is None):
                 return False
             if postponed and not terms and n == norm(postponed):
                 return False
@@ -270,11 +290,16 @@ def build(
             subject = n.rstrip("0123456789NRDLP")
             if subject_cap and subjects.get(subject, 0) >= subject_cap:
                 return False
-            if n == "ENS491" and sum(course_planner._su(c, 0) for c in before) < SENIOR_SU:
+            if n == "ENS491" and before_su < SENIOR_SU:
                 return False
-            if category in must:
-                return _ready(n, before, program)  # an unverified rule is reported, not guessed
-            return course_planner._prereqs_met(n, before)
+            # An unverified rule of a required course is reported, not guessed.
+            if not (_ready(n, before, program) if category in must else course_planner._prereqs_met(n, before)):
+                return False
+            # The first term is the published one: its hours are known, so its courses must not overlap.
+            if not terms and n in published:
+                together = [norm(c) for c, _ in term.courses if norm(c) in published] + [n]
+                return len(schedule_planner.build_timetable(together).placed) == len(together)
+            return True
 
         def rank(code: str) -> tuple:
             n = norm(code)
@@ -290,8 +315,14 @@ def build(
 
         while True:
             pick = None
-            for subject_cap in (SUBJECT_CAP, None):
-                for category, pool in _open_needs(audit, model, {norm(c) for c in done}, program):
+            needs = _open_needs(audit, model, taken, program)
+            while not terms and first_choice and pick is None:
+                code = first_choice.pop(0)
+                category = next((k for k, pool in needs if code in {norm(c) for c in pool}), None)
+                if category and allowed(code, category, None):
+                    pick = (display(code), category)
+            for subject_cap in () if pick else (SUBJECT_CAP, None):
+                for category, pool in needs:
                     ordered = pool if category == "university_courses" else sorted(pool, key=rank)
                     pick = next(((display(c), category) for c in ordered if allowed(c, category, subject_cap)), None)
                     if pick:
@@ -302,6 +333,7 @@ def build(
                 break
             term.courses.append(pick)
             done.append(pick[0])
+            taken.add(norm(pick[0]))
             if not _rule_known(pick[0], program):
                 unverified.append(pick[0])
             subject = norm(pick[0]).rstrip("0123456789NRDLP")

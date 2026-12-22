@@ -149,6 +149,8 @@
     "\\bne zaman mezun",
     "\\b(how many|in how many) (terms|semesters|years)\\b.*\\bgraduat",
     "\\bwhen (will|can|do) i graduat",
+    "\\bhow many (more |other )?(semesters|terms)\\b.*\\b(need|left|remain|have)",
+    "\\bkac (donem|yil)\\w* (daha |kal|gerek|lazim)",
     "\\bokul\\w* .*\\bkac (donem|yil)",
     "\\bhow long (until|before|till)\\b.*\\bgraduat"
    ],

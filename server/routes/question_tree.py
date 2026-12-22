@@ -11,6 +11,7 @@ import importlib
 from fastapi import APIRouter, Request
 
 from modules import advising_answers, answer_trace, question_tree
+from modules.config import LEAD_WRITER_CHOICES
 from routes.deps import authorize_developer
 
 router = APIRouter(prefix="/question-tree", tags=["question-tree"])
@@ -38,8 +39,8 @@ def payload() -> dict:
         nodes.append({
             "id": item["id"], "parent": item["parent"], "question": item["question"],
             "engine": _engine(item), "sources": [SOURCE_PATHS[s] for s in item["sources"]],
-            # Only these answers hand their opening sentence to the model.
-            "model_role": "lead" if item["id"] in advising_answers.HANDLERS else "none",
+            # Only these answers may hand their opening sentence to a model, and only when that is switched on.
+            "model_role": "lead" if LEAD_WRITER_CHOICES and item["id"] in advising_answers.HANDLERS else "none",
             "ideal_answer": item["ideal_answer"],
         })
     return {"nodes": nodes}

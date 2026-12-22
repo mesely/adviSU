@@ -398,6 +398,41 @@ def build_timetable_for_load(
     return best
 
 
+def plan_term(
+    program: str,
+    curriculum_term: str,
+    completed: list[str],
+    *,
+    interest_codes: list[str] | None = None,
+    target_courses: int = 5,
+    minimum_su_credits: int = 15,
+    academic_year: int | None = None,
+    excluded_codes: set[str] | frozenset[str] = frozenset(),
+    keep_interest: bool = False,
+) -> tuple[course_planner.PlanResult, TimetableResult]:
+    """The recommended courses of the newest published term and their conflict-free timetable.
+
+    The candidate pool is deliberately wide and not balanced by subject: the timetable search then
+    chooses the smallest conflict-free subset that still reaches the asked load.
+    """
+    plan = course_planner.build_plan(
+        program, curriculum_term, completed, interest_codes,
+        target=max(target_courses, 15), minimum_su_credits=minimum_su_credits, exact_course_count=False,
+        max_courses=20, balance_by_subject=False, academic_year=academic_year, excluded_codes=sorted(excluded_codes),
+    )
+    candidates = [i.code for i in plan.recommended if course_planner.normalize_code(i.code) not in excluded_codes]
+    # First-year university courses that are still open and program-required courses must never be
+    # swapped out just because another combination also reaches the credit floor.
+    mandatory = list(plan.university_debt) + [
+        i.code for i in plan.recommended if i.category == "required" or (keep_interest and i.category == "interest")
+    ]
+    timetable = build_timetable_for_load(
+        candidates, target_courses=target_courses, minimum_su_credits=minimum_su_credits,
+        mandatory_codes=[c for c in mandatory if course_planner.normalize_code(c) not in excluded_codes],
+    )
+    return plan, timetable
+
+
 # ---------------------------------------------------------------------------------------------
 # Rendering
 # ---------------------------------------------------------------------------------------------

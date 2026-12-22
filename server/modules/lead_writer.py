@@ -14,7 +14,7 @@ from typing import Any, Callable
 from modules.question_tree import fold
 
 PROMPT_VERSION = "lead_v2"
-TIMEOUT_SECONDS = 12.0
+TIMEOUT_SECONDS = 4.0
 
 # The student's question is left out on purpose: a small model repeats it or answers in the first person.
 _PROMPT = {
@@ -46,6 +46,7 @@ _POLARITY = (
     r"drop", r"longer", r"shorter", r"at most", r"at least", r"required", r"already", r"out of reach",
 )
 _WORD = re.compile(r"[a-z]{4,}")
+_CONDITION = re.compile(r"\b\w+(?:sa|se|san|sen)\b|\bif\b")
 #: The advisor speaks to one student: "alırsam", "biliyorum", "alırsanız" are the wrong person.
 _WRONG_PERSON = re.compile(r"\b\w{2,}(?:sam|sem|sim|yorum|yoruz|siniz|sunuz|saniz|seniz|miyim|meliyim|maliyim)\b|\b(?:benim|my|our)\b")
 
@@ -71,6 +72,12 @@ def is_faithful(lead: str, rewrite: str) -> bool:
         return False
     before, after = fold(lead), fold(rewrite)
     if any(bool(re.search(p, before)) != bool(re.search(p, after)) for p in _POLARITY):
+        return False
+    # What each sentence says stands in its last word: "buldum" must not become "bulursan" or "al".
+    kept = set(re.findall(r"[a-z0-9]+", after))
+    if any(words and words[-1] not in kept for words in (re.findall(r"[a-z0-9]+", part) for part in re.split(r"[.;:] ", before))):
+        return False
+    if len(_CONDITION.findall(before)) != len(_CONDITION.findall(after)):
         return False
     if set(_WRONG_PERSON.findall(after)) - set(_WRONG_PERSON.findall(before)):
         return False

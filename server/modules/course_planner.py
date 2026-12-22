@@ -42,6 +42,7 @@ from modules.answer_trace import traced
 # Canonical course identity (names come from here, never from the LLM)
 # ---------------------------------------------------------------------------------------------
 
+@lru_cache(maxsize=16384)
 def normalize_code(code: str) -> str:
     """'cs 201' / 'CS201' / 'CIP 101N' -> 'CS201' / 'CIP101N' (no space, upper)."""
     return re.sub(r"\s+", "", (code or "")).upper()
