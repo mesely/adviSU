@@ -124,6 +124,23 @@ def test_daily_quota_is_per_student_and_only_the_operator_is_exempt(monkeypatch)
     assert ask(main_module.ADMIN_USERNAME, "admin").status_code == 200
 
 
+def test_only_the_first_development_account_has_no_question_limit(monkeypatch):
+    # Test accounts are off by default, so the name alone must not lift the limit.
+    assert not main_module._is_limit_exempt_username("admin1")
+
+    monkeypatch.setattr(main_module, "DEV_UNLIMITED_ACCOUNTS", frozenset({"admin1"}))
+    assert main_module._is_limit_exempt_username("admin1")
+    assert not main_module._is_limit_exempt_username("admin2")
+    assert not main_module._is_limit_exempt_username("admin10")
+
+    token, _ = issue_token("admin1", "student")
+    usage = TestClient(main_module.app).get(
+        "/users/admin1/usage", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert usage.status_code == 200
+    assert usage.json()["exempt"] is True
+
+
 def test_crisis_gate_runs_before_prompt_guardrail_and_provider(monkeypatch):
     main_module.resource_controller.reset_for_tests()
 

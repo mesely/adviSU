@@ -4,6 +4,7 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- The test account `admin1` has no question limits; the other test accounts keep the daily quota.
 - The chat suggests the next questions of the tree as buttons, so all 28 can be reached by clicking.
 - Fixed: "Bu dönem hangi dersleri alayım?" asked after a graduation question got the answer about required courses.
 - Question tree: four main questions and 24 follow-ups answered by code, with a page at `/dev/questions` and a

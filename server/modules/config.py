@@ -102,9 +102,12 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin")
 STUDENT_USERNAME = os.getenv("STUDENT_USERNAME", "student")
 STUDENT_PASSWORD = os.getenv("STUDENT_PASSWORD", "student")
 # Temporary test accounts of the development site: admin1..adminN, password = username. Anyone can
-# use them, so they carry student rights and the daily quota; production refuses to start with them.
+# use them, so they carry student rights and, except admin1, the daily quota; production refuses to
+# start with them.
 DEV_TEST_ACCOUNTS = max(0, min(50, int(os.getenv("DEV_TEST_ACCOUNTS", "0") or 0)))
 DEV_ACCOUNTS = {f"admin{n}": (f"admin{n}", "student") for n in range(1, DEV_TEST_ACCOUNTS + 1)}
+# The one test account without question limits, for walking the whole question tree in one sitting.
+DEV_UNLIMITED_ACCOUNTS = frozenset({"admin1"} & DEV_ACCOUNTS.keys())
 SOURCES_DIR = os.getenv("SOURCES_DIR", str(PROJECT_ROOT / "sources"))
 REVIEWS_DIR = os.getenv("REVIEWS_DIR", str(PROJECT_ROOT / "sources" / "reviews"))
 EXAMS_DIR = os.getenv("EXAMS_DIR", str(PROJECT_ROOT / "sources" / "exams"))

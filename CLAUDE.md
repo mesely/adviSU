@@ -449,7 +449,7 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 1,034 Python tests passing (2026-12-23)
+- 1,035 Python tests passing (2026-12-23)
 - Frontend: 168 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases

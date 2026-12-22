@@ -50,7 +50,7 @@ message localised through `server/modules/localization.py` in the requested lang
   through this route (and through the unchanged `/auth/login`). They never get a Mongo password
   document; a legacy `users` document without a hash cannot be claimed through this route.
 - **Daily allowance**: every student account, including newly created ones, has the per-student
-  daily question allowance. Only `ADMIN_USERNAME` is exempt.
+  daily question allowance. Only `ADMIN_USERNAME` and the test account `admin1` (below) are exempt.
 - Passwords and hashes are never logged, returned, or echoed in errors.
 
 ## Known limitations (must be closed before production)
@@ -72,5 +72,6 @@ message localised through `server/modules/localization.py` in the requested lang
 
 `DEV_TEST_ACCOUNTS=16` (set only in `render.yaml`) opens `admin1` … `admin16`, password equal to the
 username. The site is public and the names are easy to guess, so they have student rights and the normal
-daily quota; do not upload a real transcript to them. `APP_ENV=production` refuses to start while the
+daily quota; do not upload a real transcript to them. `admin1` is the exception: it has no question limits, so the
+whole question tree can be walked in one sitting (`DEV_UNLIMITED_ACCOUNTS` in `config.py`). `APP_ENV=production` refuses to start while the
 setting is on. To remove them, delete the setting from `render.yaml`.

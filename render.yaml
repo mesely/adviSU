@@ -64,6 +64,7 @@ services:
       - key: STUDENT_PASSWORD
         generateValue: true
       # Temporary: admin1..admin16 for testing, password = username, student rights only.
+      # admin1 has no question limits.
       - key: DEV_TEST_ACCOUNTS
         value: "16"
       - key: CATALOG_DATA_DIR

@@ -74,6 +74,7 @@ from modules.config import (
     ADMIN_USERNAME,
     APP_ENV,
     DEV_ACCOUNTS,
+    DEV_UNLIMITED_ACCOUNTS,
     LEAD_WRITER_CHOICES,
     AUTO_INGEST_SOURCES,
     AUTO_SEED_COURSES,
@@ -2000,7 +2001,7 @@ async def catch_exception_middleware(request:Request,call_next):
 
 
 def _is_limit_exempt_username(username: str | None) -> bool:
-    """Only the operator account is unlimited; every student account carries the daily quota.
+    """Only the operator and the test account admin1 are unlimited; every student has the daily quota.
 
     The student demo account used to be exempt alongside the admin, which meant the quota was
     never enforced for the one role it exists to protect and `UsageMeter` — which renders
@@ -2013,7 +2014,7 @@ def _is_limit_exempt_username(username: str | None) -> bool:
     """
 
     clean = str(username or "").strip()
-    return clean == ADMIN_USERNAME
+    return clean == ADMIN_USERNAME or clean in DEV_UNLIMITED_ACCOUNTS
 
 
 def _resource_limit_http_exception(
