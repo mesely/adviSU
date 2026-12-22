@@ -124,6 +124,29 @@ def test_the_plan_starts_with_the_courses_recommended_for_this_term():
     assert not schedule_planner.build_timetable(first).unplaced
 
 
+_FIRST_YEAR = (
+    "MATH 101,NS 101,SPS 101,IF 100,TLL 101,HIST 191,AL 102,CIP 101N,MATH 102,NS 102,SPS 102,TLL 102,HIST 192"
+).split(",")
+
+
+@pytest.mark.parametrize("record", [[], ["CS 201", "HIST 191", "MATH 101"], _FIRST_YEAR[:5], _FIRST_YEAR[:11]])
+def test_a_first_year_student_gets_one_terms_load_without_a_long_search(record, monkeypatch):
+    # Every section of every first-year course used to be combined: the live site went down.
+    builds = []
+    build = schedule_planner.build_timetable
+    monkeypatch.setattr(schedule_planner, "build_timetable", lambda *a, **k: builds.append(1) or build(*a, **k))
+    _, timetable = schedule_planner.plan_term("CS", "202301", record)
+    assert 15 <= timetable.placed_su_credits <= schedule_planner.MAX_TERM_SU
+    assert len(builds) < 100
+    sections = timetable.all_sections
+    assert not any(a.conflicts_with(b) for i, a in enumerate(sections) for b in sections[i + 1:])
+
+
+def test_four_courses_means_four_for_a_first_year_student_too():
+    _, timetable = schedule_planner.plan_term("CS", "202301", [], target_courses=4, minimum_su_credits=0)
+    assert len(timetable.placed) == 4
+
+
 def test_a_faithful_opening_sentence_is_shown_and_a_failure_is_not():
     better = "Bu dönem **3.50** ne yazık ki olmuyor; 15 SU'nun hepsinden A alsan bile GPA'n **2.76** olur."
     assert lead_writer.write(LEAD, "tr", lambda prompt: better).text == better

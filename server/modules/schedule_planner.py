@@ -190,6 +190,7 @@ class TimetableResult:
     not_offered: list[str] = field(default_factory=list)       # recommended but no section this term
     unplaced: list[str] = field(default_factory=list)          # offered but no conflict-free slot
     minimum_su_credits: int = 0
+    deferred: list[str] = field(default_factory=list)          # needed, but this term's load is full
 
     @property
     def all_sections(self) -> list[Section]:
@@ -256,13 +257,66 @@ def _block_conflicts(block: Block, placed: list[Section]) -> bool:
     return any(s.conflicts_with(p) for s in _block_sections(block) for p in placed)
 
 
+#: The usual ceiling of one term, the same as in the plan until graduation.
+MAX_TERM_SU = 18
+MAX_COMBINATIONS = 2000
+
+_DAY_INDEX = {day: index for index, day in enumerate("MTWRFSU")}
+
+
+def _occupied(block: Block) -> int:
+    """The minutes of the week a block takes, one bit each, so an overlap test is one ``&``."""
+    minutes = 0
+    for section in _block_sections(block):
+        for slot in section.slots:
+            minutes |= ((1 << (slot.end - slot.start)) - 1) << (_DAY_INDEX.get(slot.day, 7) * 1440 + slot.start)
+    return minutes
+
+
+@lru_cache(maxsize=4096)
+def _choices(term: str, code: str) -> tuple[tuple[Block, int], ...]:
+    """A course's blocks with different hours. Parallel sections at the same hours cannot change the
+    outcome of the search, so only the first of them is kept."""
+    distinct: dict[int, Block] = {}
+    for block in _candidate_blocks(_sections_by_course(term).get(code, [])):
+        distinct.setdefault(_occupied(block), block)
+    return tuple((block, minutes) for minutes, block in distinct.items())
+
+
+@lru_cache(maxsize=4096)
+def _block_count(term: str, code: str) -> int:
+    return len(_candidate_blocks(_sections_by_course(term).get(code, [])))
+
+
+def _place_all(options: list[tuple[tuple[Block, int], ...]]) -> list[Block] | None:
+    """The first way to place every course without an overlap, or None when there is none."""
+    dead_ends: set[tuple[int, int]] = set()
+
+    def search(i: int, taken: int) -> list[Block] | None:
+        if i == len(options):
+            return []
+        if (i, taken) in dead_ends:
+            return None
+        # A later course with no free block left makes this branch hopeless.
+        if all(any(not minutes & taken for _, minutes in later) for later in options[i:]):
+            for block, minutes in options[i]:
+                if not minutes & taken:
+                    rest = search(i + 1, taken | minutes)
+                    if rest is not None:
+                        return [block, *rest]
+        dead_ends.add((i, taken))
+        return None
+
+    return search(0, 0)
+
+
 def build_timetable(recommended_codes: list[str], term: str | None = None) -> TimetableResult:
     pipeline_progress.stage(pipeline_progress.SCHEDULE)
     term = term or latest_term() or "202601"
     catalog = _sections_by_course(term)
     codes = [course_planner.normalize_code(c) for c in recommended_codes if c]
 
-    course_blocks: dict[str, list[Block]] = {}
+    course_blocks: dict[str, tuple[tuple[Block, int], ...]] = {}
     not_offered: list[str] = []
     term_label = term
     for code in codes:
@@ -271,36 +325,24 @@ def build_timetable(recommended_codes: list[str], term: str | None = None) -> Ti
             not_offered.append(code)
             continue
         term_label = secs[0].term_label or term_label
-        course_blocks[code] = _candidate_blocks(secs)
+        course_blocks[code] = _choices(term, code)
 
-    # Joint back-tracking over whole blocks: lectures AND recitations/labs are placed together so
-    # a later lecture can never overlap an earlier course's lab (the bug a two-phase pass hides).
-    order = sorted(course_blocks, key=lambda c: len(course_blocks[c]))
-
-    def backtrack(i: int, chosen: dict[str, Block], placed: list[Section]) -> dict[str, Block] | None:
-        if i == len(order):
-            return dict(chosen)
-        code = order[i]
-        for block in course_blocks[code]:
-            if not _block_conflicts(block, placed):
-                chosen[code] = block
-                got = backtrack(i + 1, chosen, placed + _block_sections(block))
-                if got is not None:
-                    return got
-                del chosen[code]
-        return None
-
-    assignment = backtrack(0, {}, [])
+    # Lectures AND recitations/labs are placed together so a later lecture can never overlap an
+    # earlier course's lab (the bug a two-phase pass hides).
+    order = sorted(course_blocks, key=lambda c: _block_count(term, c))
+    complete = _place_all([course_blocks[code] for code in order])
     unplaced: list[str] = []
-    if assignment is None:
+    if complete is not None:
+        assignment = dict(zip(order, complete))
+    else:
         # No fully conflict-free timetable: greedily place what fits, report the rest.
         assignment = {}
-        placed: list[Section] = []
+        taken = 0
         for code in order:
-            block = next((b for b in course_blocks[code] if not _block_conflicts(b, placed)), None)
-            if block is not None:
-                assignment[code] = block
-                placed += _block_sections(block)
+            choice = next(((block, minutes) for block, minutes in course_blocks[code] if not minutes & taken), None)
+            if choice is not None:
+                assignment[code] = choice[0]
+                taken |= choice[1]
             else:
                 unplaced.append(code)
 
@@ -330,8 +372,9 @@ def build_timetable_for_load(
     ``mandatory_codes`` (e.g. a freshman's still-missing first-year University courses like
     TLL 101/102, CIP 101N, AL 102) are never part of the subset search: a smaller combination
     that merely reaches the SU floor without them is not an acceptable substitute for a course the
-    student is required to take regardless of load. They are always included in every candidate
-    combination tried; only the remaining, genuinely optional courses vary.
+    student is required to take regardless of load. In their order they are taken as long as they
+    fit one term's load and hours; the others wait for a later term. Only the remaining, genuinely
+    optional courses vary.
     """
     pipeline_progress.stage(pipeline_progress.SCHEDULE)
     codes = list(dict.fromkeys(course_planner.normalize_code(code) for code in candidate_codes if code))
@@ -347,6 +390,31 @@ def build_timetable_for_load(
 
     target_courses = max(1, int(target_courses))
     minimum_su_credits = max(0, int(minimum_su_credits))
+
+    def course_su(code: str) -> int:
+        record = course_planner.resolve(code) or {}
+        value = record.get("su_credits")
+        return int(value) if isinstance(value, (int, float)) else 0
+
+    # A first-year student still owes both semesters' courses: far more than one term can hold.
+    maximum_su = max(MAX_TERM_SU, minimum_su_credits + 2 if minimum_su_credits >= MAX_TERM_SU else 0)
+    kept: list[str] = []
+    clashing: list[str] = []
+    deferred: list[str] = []
+    for code in mandatory:
+        so_far = build_timetable([*kept, code], term=term)
+        if code in so_far.not_offered:
+            kept.append(code)  # takes no place, and the answer says that it is not offered
+        elif sum(course_su(c) for c in kept if c not in so_far.not_offered) + course_su(code) > maximum_su or (
+            minimum_su_credits == 0 and len(kept) - len(so_far.not_offered) >= target_courses
+        ):
+            deferred.append(code)
+        elif so_far.unplaced:
+            clashing.append(code)
+        else:
+            kept.append(code)
+    mandatory = kept
+
     # target_courses is a floor on the TOTAL course count, but mandatory courses are never
     # optional to drop -- the search below only needs to add enough further, genuinely optional
     # courses to reach it.
@@ -358,11 +426,9 @@ def build_timetable_for_load(
     optional_target = min(
         max(0, target_courses - (len(mandatory) - len(baseline_not_offered))), len(optional)
     )
-
-    def course_su(code: str) -> int:
-        record = course_planner.resolve(code) or {}
-        value = record.get("su_credits")
-        return int(value) if isinstance(value, (int, float)) else 0
+    mandatory_su = sum(course_su(code) for code in mandatory if code not in baseline_not_offered)
+    if 0 < minimum_su_credits <= mandatory_su and target_courses <= 5 and mandatory_su + 3 > maximum_su:
+        optional_target = 0  # the load is already full; five courses is only a usual number
 
     def placed_score(result: TimetableResult) -> tuple[int, int]:
         placed_codes = [course_planner.normalize_code(lecture.course_id) for lecture, _ in result.placed]
@@ -378,9 +444,20 @@ def build_timetable_for_load(
     # ordering (POPULAR_LIGHT_ELECTIVES, core/area/free tiering) in favor of unrelated ones with
     # merely luckier lecture times.
 
+    def finished(result: TimetableResult) -> TimetableResult:
+        result.minimum_su_credits = minimum_su_credits
+        result.unplaced += [code for code in clashing if code not in result.unplaced]
+        placed_now = {course_planner.normalize_code(lecture.course_id) for lecture, _ in result.placed}
+        result.deferred = [code for code in deferred if code not in placed_now]
+        return result
+
     best = build_timetable(mandatory + optional[:optional_target], term=term)
+    tried = 0
     for size in range(optional_target, len(optional) + 1):
         for chosen in combinations(optional, size):
+            tried += 1
+            if tried > MAX_COMBINATIONS:  # twenty candidates have a million subsets
+                return finished(best)
             combo = mandatory + list(chosen)
             if sum(course_su(code) for code in combo) < minimum_su_credits:
                 continue
@@ -392,10 +469,8 @@ def build_timetable_for_load(
                 and not (set(result.unplaced) - baseline_unplaced)
                 and placed_score(result)[0] >= minimum_su_credits
             ):
-                result.minimum_su_credits = minimum_su_credits
-                return result
-    best.minimum_su_credits = minimum_su_credits
-    return best
+                return finished(result)
+    return finished(best)
 
 
 def plan_term(
@@ -836,6 +911,14 @@ def render_timetable(result: TimetableResult, *, language: str = "tr") -> tuple[
             f"Çakışma nedeniyle otomatik yerleştiremediğim dersler (alternatif section seçmelisin): {names}."
             if tr else
             f"Could not auto-place without a clash (pick an alternative section): {names}."
+        )
+
+    if result.deferred:
+        names = ", ".join(course_planner.display_code(c) for c in result.deferred)
+        lines.append("")
+        lines.append(
+            f"Bu dönemin yükü dolduğu için sonraki dönemlere kalan zorunlu dersler: {names}." if tr else
+            f"Required courses left for a later term, because this term's load is full: {names}."
         )
 
     # The 15/18-SU floor is a product invariant (see course_planner.build_plan's docstring), but

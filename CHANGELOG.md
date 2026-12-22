@@ -7,6 +7,8 @@ Versions are explained in `docs/project/BRANCHING.md`.
 - Question tree: four main questions and 24 follow-ups answered by code, with a page at `/dev/questions` and a
   "how was this answer made" section under answers for developer accounts (`docs/question_tree.md`).
 - Term-by-term plan until graduation, checked by the degree audit before it is shown.
+- Timetable search: students with few courses could make the server hang; it is now immediate, and a term's
+  recommendation stays within 18 SU instead of listing every open first-year course.
 - A model may rephrase the opening sentence of a computed answer (`LEAD_WRITER_CHOICES`); measured and off by
   default, because it changed meanings.
 - Fixed: failed courses counted as earned credit; GPAs ending in exactly half a hundredth were rounded down; a

@@ -790,7 +790,9 @@ def test_weekly_timetable_never_drops_mandatory_university_debt_for_a_smaller_co
     assert {"CIP101N", "TLL101"} <= placed_codes
     # Every currently-eligible University course must be attempted -- either placed, or honestly
     # reported as unplaced/not-offered, never silently absent from all three.
-    accounted_for = placed_codes | set(timetable.unplaced) | set(timetable.not_offered)
+    accounted_for = (
+        placed_codes | set(timetable.unplaced) | set(timetable.not_offered) | set(timetable.deferred)
+    )
     assert eligible_debt <= accounted_for
 
 
@@ -816,8 +818,13 @@ def test_weekly_timetable_includes_eligible_required_course_alongside_debt():
         mandatory_codes=mandatory,
     )
     placed_codes = {course_planner.normalize_code(lecture.course_id) for lecture, _ in timetable.placed}
-    accounted_for = placed_codes | set(timetable.unplaced) | set(timetable.not_offered)
-    assert "CS201" in accounted_for  # placed, or honestly reported as conflicting -- never silent
+    accounted_for = (
+        placed_codes | set(timetable.unplaced) | set(timetable.not_offered) | set(timetable.deferred)
+    )
+    assert "CS201" in accounted_for  # placed, or honestly reported as conflicting or waiting -- never silent
+    # Exactly the second semester of the official suggested plan (17 SU).
+    assert placed_codes == {"MATH102", "NS102", "AL102", "HIST192", "SPS102", "TLL102"}
+    assert "CS 201" in schedule_planner.render_timetable(timetable)[0]
 
 
 def test_weekly_timetable_still_respects_elective_preference_when_a_mandatory_course_is_not_offered():
