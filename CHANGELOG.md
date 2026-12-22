@@ -9,6 +9,7 @@ Versions are explained in `docs/project/BRANCHING.md`.
 - Term-by-term plan until graduation, checked by the degree audit before it is shown.
 - Timetable search: students with few courses could make the server hang; it is now immediate, and a term's
   recommendation stays within 18 SU instead of listing every open first-year course.
+- Planning runs in a worker thread and the developer trace is cached, so the hosted health check is always answered.
 - Free electives near the student's own field are suggested first.
 - A model may rephrase the opening sentence of a computed answer (`LEAD_WRITER_CHOICES`); measured and off by
   default, because it changed meanings.

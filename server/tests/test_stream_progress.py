@@ -311,7 +311,7 @@ def test_abstention_after_search_is_incomplete_and_retrieval_runs_off_the_event_
     assert usage.provider_requests == 1
 
 
-def test_cpu_bound_step_flushes_its_status_while_it_still_runs_and_ask_stays_inline():
+def test_cpu_bound_step_flushes_its_status_while_it_still_runs_and_ask_leaves_the_loop_too():
     seen: list[dict] = []
     release = threading.Event()
 
@@ -336,12 +336,13 @@ def test_cpu_bound_step_flushes_its_status_while_it_still_runs_and_ask_stays_inl
             assert not task.done()
             release.set()
             worker = await task
-        inline = await main_module._pipeline_blocking(threading.get_ident)  # /ask/: no reporter
-        return worker, inline
+        # /ask/ has no reporter; the hosted health check still has to be answered meanwhile.
+        plain = await main_module._pipeline_blocking(threading.get_ident)
+        return worker, plain
 
-    worker, inline = asyncio.run(scenario())
+    worker, plain = asyncio.run(scenario())
     assert worker != threading.get_ident()
-    assert inline == threading.get_ident()
+    assert plain != threading.get_ident()
 
 
 # ── Stop: a client disconnect cancels the work and settles the reservation

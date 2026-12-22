@@ -495,6 +495,7 @@ def _program_field(program: str, term: str) -> tuple[frozenset[str], str | None]
     return frozenset(s for s in subjects if subjects.count(s) >= 3), home
 
 
+@lru_cache(maxsize=16384)
 def elective_distance(program: str, term: str, code: str) -> int:
     """How far an elective lies from the student's program: 0 a subject of the program itself, 1 the same
     faculty, 2 another faculty, 3 a school outside the faculties (basic Turkish and other languages).

@@ -88,9 +88,9 @@ The order is load-bearing. In particular:
 - A question the student stops (`/ask/stream` client disconnect) cancels the pipeline; nothing is
   persisted, and it counts toward the allowance only if the provider had already been called
   (the conservative pre-call token estimate is charged). An answer already complete when the
-  student stops is kept and counted. CPU-bound steps (intent, retrieval, reranking) run in a
-  worker thread under `/ask/stream` behind one lock so status events flush live; `/ask/` keeps
-  the inline call. An unanswered question closes its last stage as `incomplete`, never `done`.
+  student stops is kept and counted. CPU-bound steps (intent, planners, retrieval, reranking) run in a
+  worker thread behind one lock, so status events flush live and the hosted health check is
+  answered. An unanswered question closes its last stage as `incomplete`, never `done`.
 
 ## 3. Architecture map
 
@@ -439,7 +439,7 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 1,007 Python tests passing (2026-12-22)
+- 1,008 Python tests passing (2026-12-22)
 - Frontend: 150 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases

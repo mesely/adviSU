@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import inspect
 from contextvars import ContextVar
-from functools import wraps
+from functools import lru_cache, wraps
 from pathlib import Path
 from typing import Any, Callable
 
@@ -21,6 +21,7 @@ def begin() -> None:
     _CURRENT.set([])
 
 
+@lru_cache(maxsize=256)  # an engine may run thousands of times for one answer
 def location(function: Callable) -> dict[str, Any]:
     """Repository path, function name and line of a function."""
     function = inspect.unwrap(function)

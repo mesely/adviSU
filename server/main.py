@@ -3014,18 +3014,16 @@ def _serialized_pipeline_call(function, /, *args, **kwargs):
 
 
 async def _pipeline_blocking(function, /, *args, **kwargs):
-    """Run a CPU-bound pipeline step so ``/ask/stream`` status events flush when they happen.
+    """Run a CPU-bound pipeline step in a worker thread, so the event loop stays free.
 
-    Under ``/ask/stream`` (a progress reporter is bound) the step runs in a worker thread, so the
-    event loop keeps writing status lines while retrieval or classification works; the copied
-    context carries the reporter into the thread. ``POST /ask/`` and scripts keep the previous
-    inline call. Both paths take the same lock, so steps never run concurrently with each other.
+    ``/ask/stream`` keeps writing status lines while the step works, and the health check is answered:
+    the hosted site was restarted when a long step on the loop kept it waiting for five seconds. The
+    copied context carries the progress reporter and the answer trace into the thread. All steps take
+    the same lock, so they never run concurrently with each other.
     The resource controller is untouched: admission and reconciliation stay on the loop and
     ``finish`` receives the explicit admission lease.
     """
-    if pipeline_progress.is_reporting():
-        return await asyncio.to_thread(_serialized_pipeline_call, function, *args, **kwargs)
-    return _serialized_pipeline_call(function, *args, **kwargs)
+    return await asyncio.to_thread(_serialized_pipeline_call, function, *args, **kwargs)
 
 
 #: Confidence states under which the student received no answer to the question (an abstention
@@ -4056,7 +4054,8 @@ async def ask_question(
                 set(_schedule_excluded_codes(original_question, wc)),
                 wc,
             ) | stored_preference_exclusions
-            plan = course_planner.build_plan(
+            plan = await _pipeline_blocking(
+                course_planner.build_plan,
                 program,
                 profile["curriculum_term"],
                 completed,
@@ -4336,7 +4335,8 @@ async def ask_question(
                         )
                         return sched_result
             target_courses, minimum_su, strict_count = _recommendation_preferences(question)
-            plan, timetable = schedule_planner.plan_term(
+            plan, timetable = await _pipeline_blocking(
+                schedule_planner.plan_term,
                 program,
                 profile["curriculum_term"],
                 completed,
@@ -4653,7 +4653,8 @@ async def ask_question(
                 # "What should I take next?" -> the balanced, prerequisite-eligible plan computed
                 # by the planner, NOT the raw missing-required list (which contains unreachable
                 # 3XX/4XX courses a lower-year student cannot take yet).
-                plan = course_planner.build_plan(
+                plan = await _pipeline_blocking(
+                    course_planner.build_plan,
                     program,
                     profile["curriculum_term"],
                     completed,
