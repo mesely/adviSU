@@ -310,7 +310,8 @@ def _build(
             )
             return (
                 n not in interest, -chain(code), -open_ects,
-                popular.index(n) if n in popular else len(popular), course_planner.course_level(n), n,
+                popular.index(n) if n in popular else len(popular),
+                course_planner.elective_distance(program, curriculum_term, n), course_planner.course_level(n), n,
             )
 
         while True:

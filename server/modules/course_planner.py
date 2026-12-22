@@ -481,6 +481,36 @@ def analyze(
 
 
 @traced("rule", "Önkoşula, döneme ve eksiklere göre ders seçer", "Picks courses by prerequisites, stage and open requirements")
+@lru_cache(maxsize=64)
+def _program_field(program: str, term: str) -> tuple[frozenset[str], str | None]:
+    """The subjects a program is made of, and the faculty most of its core courses belong to."""
+    pools = (_requirement_model(program, term) or {}).get("pools", {})
+    catalog = degree_audit._course_credit_catalog(str(DEGREE_DATA_DIR))
+    subjects = [c.split()[0] for name in pools for c in pools[name] if name.startswith(("required", "core", "area"))]
+    faculties = [
+        faculty for name in pools for c in pools[name]
+        if name.startswith("core") and (faculty := (catalog.get(c) or {}).get("faculty"))
+    ]
+    home = max(sorted(set(faculties)), key=faculties.count, default=None)
+    return frozenset(s for s in subjects if subjects.count(s) >= 3), home
+
+
+def elective_distance(program: str, term: str, code: str) -> int:
+    """How far an elective lies from the student's program: 0 a subject of the program itself, 1 the same
+    faculty, 2 another faculty, 3 a school outside the faculties (basic Turkish and other languages).
+
+    Every free elective counts the same for graduation; this only decides which one is suggested first.
+    """
+    subjects, home = _program_field(program, term)
+    code = display_code(code)
+    if code.split()[0] in subjects:
+        return 0
+    faculty = (degree_audit._course_credit_catalog(str(DEGREE_DATA_DIR)).get(code) or {}).get("faculty")
+    if faculty not in {"FENS", "FASS", "SBS"}:
+        return 3
+    return 1 if faculty == home else 2
+
+
 def build_plan(program: str, term: str | None, completed_codes: list[str],
                interest_codes: list[str] | None = None, target: int = 5,
                minimum_su_credits: int = 15, exact_course_count: bool = False,
@@ -598,7 +628,10 @@ def build_plan(program: str, term: str | None, completed_codes: list[str],
         ("area_electives", "area"),
         ("free_electives", "free"),
     ):
-        for raw_code in sorted(model_pools.get(pool_name, []), key=_pool_order):
+        ordered = sorted(model_pools.get(pool_name, []), key=_pool_order)
+        if category == "free":  # stable: the popular ones stay first
+            ordered.sort(key=lambda c: 0 if normalize_code(c) in POPULAR_LIGHT_ELECTIVES else elective_distance(program, term, c))
+        for raw_code in ordered:
             code = normalize_code(raw_code)
             if (
                 not code

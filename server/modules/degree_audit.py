@@ -40,6 +40,7 @@ def _course_credit_catalog(data_dir: str) -> dict:
                 "engineering_ects": row.get("engineering_ects"),
                 "basic_science_ects": row.get("basic_science_ects"),
                 "su_credits": row.get("su_credits"),
+                "faculty": row.get("faculty"),
             }
     return catalog
 

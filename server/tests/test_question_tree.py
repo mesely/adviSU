@@ -147,6 +147,14 @@ def test_four_courses_means_four_for_a_first_year_student_too():
     assert len(timetable.placed) == 4
 
 
+def test_free_electives_come_from_near_the_students_field():
+    from modules import course_planner  # an economics student was once offered BIO 335 and basic Turkish
+    near = [course_planner.elective_distance("ECON", "202301", c) for c in ("ECON 310", "PSY 201", "BIO 335", "TUR 101")]
+    assert near == [0, 1, 2, 3]
+    plan = graduation_roadmap.build("ECON", "202301", _FIRST_YEAR)
+    assert plan.closes and not {"BIO 335", "TUR 101"} & {c for t in plan.terms for c, _ in t.courses}
+
+
 def test_a_faithful_opening_sentence_is_shown_and_a_failure_is_not():
     better = "Bu dönem **3.50** ne yazık ki olmuyor; 15 SU'nun hepsinden A alsan bile GPA'n **2.76** olur."
     assert lead_writer.write(LEAD, "tr", lambda prompt: better).text == better
