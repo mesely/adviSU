@@ -290,6 +290,15 @@ def load_prerequisites(data_dir: str | None = None) -> dict[str, dict]:
     return out
 
 
+@lru_cache(maxsize=4)
+def latest_catalog_term(data_dir: str | None = None) -> str | None:
+    """Catalog term of the primary dataset; a record with another term came from a fallback file."""
+    latest = (Path(data_dir) if data_dir else _default_dir()) / "latest.json"
+    if not latest.exists():
+        return None
+    return str(json.loads(latest.read_text(encoding="utf-8")).get("catalog_term") or "") or None
+
+
 def verified_record(code: str, data_dir: str | None = None) -> dict | None:
     record = load_prerequisites(data_dir).get(_key(code))
     return record if record and record.get("status") == "verified" else None

@@ -61,7 +61,11 @@ COPY --chown=advisu:advisu server/docker-entrypoint.sh /usr/local/bin/advisu-ent
 
 RUN chmod 0755 /usr/local/bin/advisu-entrypoint \
     && mkdir -p /app/chroma_store /app/uploaded_documents /app/sources /app/.cache/huggingface /app/outputs/retrieval_cache \
+    && python -m modules.index_snapshot /app/index_snapshot/bm25f.pkl \
     && chown -R advisu:advisu /app
+
+# Prepared above; the server loads it at start-up instead of building the index in a question.
+ENV ADVISU_INDEX_SNAPSHOT=/app/index_snapshot/bm25f.pkl
 
 USER advisu
 

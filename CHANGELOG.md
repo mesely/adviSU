@@ -24,6 +24,11 @@ Versions are explained in `docs/project/BRANCHING.md`.
   `INTENT_BERT_ENABLED` and `APP_ENV=staging`; lexical intent classifier for small instances.
 - Fixed in the Docker image: minor requirements, suggested plans and syllabus facts looked for their data
   in the wrong folder and answered as if it did not exist.
+- Prerequisite questions are answered from the official SUIS catalog (alternatives, credit minimum and
+  corequisites included, with a link to the page) instead of the old hand-written table, and Turkish
+  wordings such as "önkoşulu" are recognised.
+- The Docker image prepares the search index and source links when it is built
+  (`modules/index_snapshot.py`), so the first question after a wake-up no longer builds them.
 - Sign-in page: campus photo, two-line headline and a typed sample question, taken from the previous
   live site. An empty week on the schedule page shows the grid instead of covering it.
 

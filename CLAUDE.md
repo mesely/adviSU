@@ -147,6 +147,8 @@ The order is load-bearing. In particular:
 - `server/modules/lab_retriever.py`: production adapter for the benchmarked first stage and the
   optional second stage (`ADVISU_LAB_*`, `ADVISU_RERANK`); degrades to BM25F, never cold-builds
   embeddings in the server
+- `server/modules/index_snapshot.py`: BM25F index and source links prepared at image build, loaded at
+  start-up (`ADVISU_INDEX_SNAPSHOT`, set in the Dockerfile); ignored when its data stamp differs
 - `server/retrieval_lab/pipeline.py`: the one first-stage implementation (query variants, BM25F
   + dense arms, RRF, source-aware metadata boost) shared by the benchmark and production
 - `server/retrieval_lab/rerank.py`: cross-encoder, RRF-fusion and source-gated rerankers
@@ -347,7 +349,8 @@ retrieval v2 study was scored on `1b27093912e7a481`.
 
 Official prerequisites: `data/prerequisites/202601.jsonl` (821 courses from the SUIS catalog; 621
 verified, 200 marked unverified and never guessed; `server/modules/catalog_prerequisites.py`).
-The planner uses the official clause first and the hand-written table only as fallback. Syllabus
+The planner and the chat's prerequisite answer (`official_lookup.prerequisite_lookup`) use the official
+clause first and the hand-written table only as fallback. Syllabus
 retrieval keeps one term per course (the asked term, else the newest) and labels an older-term
 chunk as not the current term's syllabus. `server/modules/source_links.py` resolves a cited
 source to its official sabanciuniv.edu page for the UI.
@@ -427,7 +430,7 @@ Current accepted baseline:
 
 Full scoreboard with CIs and protocols: `docs/evaluation_summary_202612.md`.
 
-- 938 Python tests passing (2026-12-22)
+- 969 Python tests passing (2026-12-22)
 - Frontend: 145 Vitest tests, the type check and the Next.js production build passing
 - Flutter: 110 tests passing, 14 opt-in screenshot tests skipped (`docs/mobile_design_202612.md`)
 - 52/52 deterministic security v2 cases

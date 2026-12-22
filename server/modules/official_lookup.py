@@ -17,7 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from modules import intents, pipeline_progress
+from modules import catalog_prerequisites, course_planner, intents, pipeline_progress
 from modules.config import DEGREE_DATA_DIR
 from modules.requirement_lookup import normalize_course_code
 
@@ -50,9 +50,20 @@ _COURSE_DETAIL_CUE_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+# Turkish stems take suffixes ("önkoşulu", "ön koşulları", "ne gerekiyor").
 _PREREQUISITE_CUE_RE = re.compile(
-    r"\b(prereq(?:uisite)?s?|pre-?reqs?|ön\s*koşul|onkosul|önkoşul|"
-    r"before\s+taking|almak\s+için\s+ne\s+gerek|almak\s+icin\s+ne\s+gerek)\b",
+    r"\b(?:prereq\w*|pre-reqs?|ön\s*(?:koşul|şart)\w*|on\s*(?:kosul|sart)\w*|before\s+taking|"
+    r"almak\s+(?:için|icin)\s+ne(?:ler)?\s+gerek\w*)",
+    re.IGNORECASE,
+)
+# "Which courses is CS 201 a prerequisite for?" asks the opposite question; the rule of CS 201
+# itself would be a wrong answer to it.
+_REVERSE_PREREQUISITE_RE = re.compile(
+    r"hangi\s+ders(?:in|lerin)\s+(?:ön\s*(?:koşul|şart)|on\s*(?:kosul|sart))[uıi]|"
+    r"hangi\s+ders(?:e|lere|\s+için|ler\s+için|\s+icin|ler\s+icin)\s+(?:ön|on)\s*(?:koşul|kosul|şart|sart)|"
+    r"\b(?:which|what)\s+(?:courses?|classes)\s+(?:require|need|have)\b|"
+    r"\bprereq\w*\s+(?:for|to|of)\s+(?:which|what|any|other)\b|"
+    r"\b(?:is|as)\s+a\s+prereq|^\s*is\s+(?!there\b).*\ba\s+prereq",
     re.IGNORECASE,
 )
 _OFFERING_CUE_RE = re.compile(
@@ -168,7 +179,13 @@ def is_instructor_profile_question(question: str) -> bool:
 
 
 def is_prerequisite_question(question: str) -> bool:
-    return bool(extract_course_code(question) and _PREREQUISITE_CUE_RE.search(question or ""))
+    text = unicodedata.normalize("NFC", question or "")
+    codes = _distinct_course_codes(text)
+    if not codes or not _PREREQUISITE_CUE_RE.search(text):
+        return False
+    # With two codes ("Is CS 412 a prerequisite for CS 455?") both rules are shown, which answers
+    # the question in either direction.
+    return len(codes) > 1 or not _REVERSE_PREREQUISITE_RE.search(text)
 
 
 def is_offering_question(question: str) -> bool:
@@ -261,28 +278,73 @@ def _requested_or_latest_term(question: str) -> str | None:
     return latest
 
 
-def _prerequisite_text(course_code: str) -> str | None:
-    """Return deterministic prerequisite text from the local academic rules layer."""
-    try:
-        from modules import course_planner
-    except Exception:
-        return None
-    code = normalize_course_code(course_code)
-    normalized = course_planner.normalize_code(code)
-    minimum = getattr(course_planner, "MINIMUM_CREDIT_PREREQS", {}).get(normalized)
-    if minimum is not None:
-        return f"minimum {minimum} completed SU credits"
-    alternatives = getattr(course_planner, "ALTERNATIVE_PREREQUISITE_PATHS", {}).get(normalized)
+def _curated_prerequisite_text(course_code: str) -> str | None:
+    """The hand-written rule, used only when the official catalog record is not verified."""
+    normalized = course_planner.normalize_code(course_code)
+    alternatives = course_planner.ALTERNATIVE_PREREQUISITE_PATHS.get(normalized)
     if alternatives:
-        paths = [
-            " + ".join(course_planner.display_code(item) for item in path)
-            for path in alternatives
-        ]
-        return " OR ".join(paths)
-    direct = getattr(course_planner, "PREREQS", {}).get(normalized)
-    if direct:
-        return " + ".join(course_planner.display_code(item) for item in direct)
-    return None
+        return " or ".join(
+            " and ".join(course_planner.display_code(item) for item in path) for path in alternatives
+        )
+    direct = course_planner.PREREQS.get(normalized)
+    return " and ".join(course_planner.display_code(item) for item in direct) if direct else None
+
+
+def _localized_expression(expression: str, language: str) -> str:
+    if language == "en":
+        return expression
+    return expression.replace(" and ", " ve ").replace(" or ", " veya ")
+
+
+def _prerequisite_line(code: str, language: str) -> tuple[str, str, str | None]:
+    """``(body line, summary, source)`` for one course; source is None when nothing is verified."""
+    english = language == "en"
+    title = str((_catalog_by_code(code) or {}).get("title") or "").strip()
+    record = catalog_prerequisites.verified_record(code)
+    if record is None:
+        rule = _curated_prerequisite_text(code)
+        display = f"{code} — {title}" if title else code
+        if rule is None:
+            text = (
+                f"I could not verify the prerequisites of **{display}** in the official course catalog."
+                if english
+                else f"**{display}** dersinin önkoşulunu resmî ders kataloğundan doğrulayamadım."
+            )
+            return text, text.replace("*", ""), None
+        source = "Deterministic prerequisite rules"
+    else:
+        title = title or str(record.get("course_title") or "").strip()
+        display = f"{code} — {title}" if title else code
+        rule = catalog_prerequisites.expression_string(record.get("prerequisite_tree"))
+        source = f"course_prerequisite:{code}"
+
+    parts = [f"**{_localized_expression(rule, language)}**"] if rule else []
+    minimum = (record or {}).get("min_completed_su_credits")
+    if minimum:
+        parts.append(
+            f"at least **{int(minimum)} completed SU credits**"
+            if english
+            else f"en az **{int(minimum)} tamamlanmış SU kredisi**"
+        )
+    if parts:
+        requirement = (", and " if english else " ve ayrıca ").join(parts)
+        line = f"**{display}** prerequisite: {requirement}." if english else f"**{display}** önkoşulu: {requirement}."
+    elif english:
+        line = f"**{display}** has no prerequisite in the official course catalog."
+    else:
+        line = f"**{display}** dersinin resmî ders kataloğunda önkoşulu yok."
+    corequisites = (record or {}).get("corequisites") or []
+    if corequisites:
+        line += (" Taken together with: " if english else " Birlikte alınır: ") + ", ".join(corequisites) + "."
+    term = str((record or {}).get("catalog_term") or "")
+    if term and term != catalog_prerequisites.latest_catalog_term():
+        label = str(record.get("catalog_term_label") or term)
+        line += (
+            f" This rule comes from the {label} catalog; the course is not in the newest one."
+            if english
+            else f" Bu kural {label} kataloğundan; ders en yeni katalogda yer almıyor."
+        )
+    return line, line.replace("*", ""), source
 
 
 def _latest_published_syllabus_row(course_code: str) -> dict[str, Any] | None:
@@ -474,43 +536,23 @@ def course_overview(question: str, *, language: str = "tr") -> OfficialAnswer | 
 
 
 def prerequisite_lookup(question: str, *, language: str = "tr") -> OfficialAnswer | None:
+    """Prerequisites from the official SUIS catalog; the curated table only fills its gaps."""
     if not is_prerequisite_question(question):
         return None
-    code = extract_course_code(question)
-    if not code:
-        return None
-    catalog = _catalog_by_code(code)
-    title = str((catalog or {}).get("title") or "").strip()
-    prereq = _prerequisite_text(code)
-    if not prereq:
-        body = (
-            f"I could not verify official prerequisite data for **{code}** in the local academic rules."
-            if language == "en"
-            else f"Yerel akademik kurallarda **{code}** için resmi önkoşul verisini doğrulayamadım."
-        )
-        return OfficialAnswer(
-            body=body,
-            summary=body,
-            sources=["Deterministic prerequisite rules"],
-            source_chunk_ids=[],
-            intent=intents.COURSE_PREREQUISITE_LOOKUP,
-            course_id=code,
-            confidence_status="cannot_verify",
-        )
-    display = f"{code} — {title}" if title else code
-    if language == "en":
-        body = f"**{display}** prerequisite: **{prereq}**.\n\nSource: Deterministic prerequisite rules"
-        summary = f"{code} requires {prereq}."
-    else:
-        body = f"**{display}** önkoşulu: **{prereq}**.\n\nKaynak: Deterministic prerequisite rules"
-        summary = f"{code} için önkoşul: {prereq}."
+    text = unicodedata.normalize("NFC", question)
+    codes = _unique(
+        [normalize_course_code("".join(m.groups())) for m in _COURSE_CODE_RE.finditer(text)]
+    )[:4]
+    lines, summaries, sources = zip(*(_prerequisite_line(code, language) for code in codes))
+    verified = _unique([source for source in sources if source])
     return OfficialAnswer(
-        body=body,
-        summary=summary,
-        sources=["Deterministic prerequisite rules", "course_catalog/current.jsonl"],
+        body="\n\n".join(lines),
+        summary=" ".join(summaries),
+        sources=verified or ["course_catalog/current.jsonl"],
         source_chunk_ids=[],
         intent=intents.COURSE_PREREQUISITE_LOOKUP,
-        course_id=code,
+        course_id=codes[0],
+        confidence_status="verified" if all(sources) else "cannot_verify",
     )
 
 

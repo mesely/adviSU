@@ -47,6 +47,9 @@ yayında:
 | `INTENT_BERT_ENABLED=0` ve `INTENT_V2_*` yolları | Encoder yerine hafif niyet sınıflandırıcısı çalışır: geliştirme setinde macro-F1 0,713; yereldeki model 0,860 |
 | `LOCAL_LLM_ENABLED=false` | Yerel Llama seçeneği gösterilmez; cevapları Groq üretir |
 
+Arama dizini ve kaynak bağlantıları imaj oluşturulurken hazırlanır (`modules/index_snapshot.py`) ve sunucu
+açılırken yüklenir. Eskiden ilk soruda kuruluyordu ve bu plan üzerinde yaklaşık 50 saniye sürüyordu.
+
 Yani yayındaki site, soruyu anlamada yereldeki sürümden biraz zayıftır. Tam davranış için daha yüksek
 bellekli bir plan gerekir.
 

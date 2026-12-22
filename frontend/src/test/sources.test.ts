@@ -12,7 +12,7 @@ describe("plain-language source names", () => {
   });
 
   it("never shows a file extension and removes duplicates", () => {
-    const labels = describeSources(["course_catalog/current.jsonl", "course_catalog/current.jsonl", "notes_2024.xlsx"], "tr");
+    const labels = describeSources(["course_catalog/current.jsonl", "course_prerequisite:CS 412", "notes_2024.xlsx"], "tr");
     expect(labels).toEqual(["Sabancı ders kataloğu", "Belge: notes 2024"]);
     expect(termLabel("202501", "tr")).toBe("2025-2026 Güz");
   });

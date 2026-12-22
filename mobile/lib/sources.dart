@@ -128,7 +128,7 @@ String describeSource(String source, String locale) {
   if (lower.contains('saved weekly schedule')) return labels.savedSchedule;
   if (lower.contains('course schedule') || lower.contains('suis')) return labels.scheduleAny;
   if (lower.contains('faculty_profiles')) return labels.faculty;
-  if (lower.contains('course_catalog')) return labels.catalog;
+  if (lower.contains('course_catalog') || lower.startsWith('course_prerequisite:')) return labels.catalog;
 
   var match = RegExp(r'schedule/(\d{6})').firstMatch(value);
   if (match != null) return labels.schedule(termLabel(match[1]!, locale));

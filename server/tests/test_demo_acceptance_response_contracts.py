@@ -372,6 +372,21 @@ def test_cs307_prerequisite_query_uses_deterministic_prerequisite_rules(monkeypa
     assert "cannot verify" not in body["response"].lower()
 
 
+def test_turkish_prerequisite_question_states_the_official_rule(monkeypatch):
+    _patch_common_memory(monkeypatch)
+    main_module.resource_controller.reset_for_tests()
+
+    response = TestClient(main_module.app).post(
+        "/ask/",
+        data={"question": "CS 412 dersinin önkoşulu nedir?", "mode": "hybrid_meta"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["intent"] == intents.COURSE_PREREQUISITE_LOOKUP
+    assert "(MATH 201 veya MATH 212) ve MATH 203" in body["response"]
+    assert body["source_links"][0]["url"].startswith("https://suis.sabanciuniv.edu/")
+
+
 def test_cs302_offering_query_uses_official_schedule(monkeypatch):
     _patch_common_memory(monkeypatch)
     main_module.resource_controller.reset_for_tests()

@@ -107,7 +107,7 @@ export function describeSource(source: string, locale: Locale): string {
   if (lower.includes("saved weekly schedule")) return labels.savedSchedule;
   if (lower.includes("course schedule") || lower.includes("suis")) return labels.scheduleAny;
   if (lower.includes("faculty_profiles")) return labels.faculty;
-  if (lower.includes("course_catalog")) return labels.catalog;
+  if (lower.includes("course_catalog") || lower.startsWith("course_prerequisite:")) return labels.catalog;
 
   let match = /schedule\/(\d{6})/.exec(value);
   if (match) return labels.schedule(termLabel(match[1], locale));

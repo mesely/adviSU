@@ -120,8 +120,10 @@ def _record_policy() -> str:
     return "source_aware"
 
 
-def _build() -> dict[str, Any]:
+def _build(prepared: tuple[Any, Any] | None = None) -> dict[str, Any]:
     """Build (once) the corpus, the BM25F index, the dense index and the metadata policy.
+
+    ``prepared`` is a ``(corpus, index)`` pair from ``modules.index_snapshot``.
 
     The dense half is optional. If the E5 model or its cached embedding matrix for the
     current corpus fingerprint is not available, the adapter degrades to BM25F + rewrite +
@@ -143,13 +145,13 @@ def _build() -> dict[str, Any]:
     from retrieval_lab.sparse import BM25FIndex
     from retrieval_lab.text import tokenize_v2
 
-    corpus = load_corpus()
+    corpus = prepared[0] if prepared else load_corpus()
     if not len(corpus):
         raise RuntimeError("retrieval_lab corpus is empty - is data/degree_requirements present?")
-    index = BM25FIndex(corpus, tokenizer=tokenize_v2)
+    index = prepared[1] if prepared else BM25FIndex(corpus, tokenizer=tokenize_v2)
     logger.info(
-        "lab_retriever: built BM25F index over %d chunks (corpus %s)",
-        len(corpus), corpus.fingerprint,
+        "lab_retriever: %s BM25F index over %d chunks (corpus %s)",
+        "loaded" if prepared else "built", len(corpus), corpus.fingerprint,
     )
 
     cfg = first_stage_config()
@@ -299,6 +301,13 @@ def get_state() -> dict[str, Any]:
             if "index" not in _STATE:
                 _STATE.update(_build())
     return _STATE
+
+
+def prime(corpus: Any, index: Any) -> None:
+    """Use a corpus and BM25F index prepared earlier instead of building them on first use."""
+    with _LOCK:
+        if "index" not in _STATE:
+            _STATE.update(_build((corpus, index)))
 
 
 # --- Chroma `where` -> in-memory predicate ------------------------------------------------

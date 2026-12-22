@@ -62,7 +62,7 @@ def _iter_rows(path: Path):
                     continue
 
 
-def _build(data_dir: Path) -> dict[str, str]:
+def build_index(data_dir: Path) -> dict[str, str]:
     index: dict[str, str] = {}
 
     def add(key: object, url: str | None) -> None:
@@ -123,6 +123,12 @@ def _build(data_dir: Path) -> dict[str, str]:
     return index
 
 
+def prime(index: dict[str, str]) -> None:
+    """Use a table prepared earlier (``modules.index_snapshot``) for the default data folder."""
+    with _LOCK:
+        _INDEX.setdefault(str(Path(_data_dir()).resolve()), index)
+
+
 def _index(data_dir: Path | None = None) -> dict[str, str]:
     root = Path(data_dir) if data_dir else _data_dir()
     key = str(root.resolve())
@@ -131,7 +137,7 @@ def _index(data_dir: Path | None = None) -> dict[str, str]:
         with _LOCK:
             cached = _INDEX.get(key)
             if cached is None:
-                cached = _INDEX[key] = _build(root)
+                cached = _INDEX[key] = build_index(root)
     return cached
 
 

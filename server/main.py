@@ -49,7 +49,7 @@ from modules.guardrails import (
     retrieved_content_is_safe,
     validate_output,
 )
-from modules import content_safety, intents, project_board
+from modules import content_safety, index_snapshot, intents, project_board
 from modules.language import analyze_language, detect_language_in_context, has_language_signal
 from modules.resource_controls import (
     CONVERSATION_CREATIONS_PER_MINUTE,
@@ -1965,6 +1965,10 @@ async def startup_event():
                 logger.info("indexed %d source material chunks", indexed)
         except Exception:
             logger.exception("source material indexing failed")
+
+    # Before the first request, so that no question pays for it. Without a snapshot (development)
+    # this does nothing and the index is built on first use.
+    await asyncio.to_thread(index_snapshot.preload)
 
 @app.middleware("http")
 async def catch_exception_middleware(request:Request,call_next):
