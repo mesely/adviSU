@@ -287,11 +287,11 @@
     {
       "id": "C-106",
       "title": "Colab notebook training/colab/bilge_sft.ipynb: Drive mount, HF_TOKEN secret, NF4 QLoRA, TRL SFTTrainer, checkpoints to Drive, resume",
-      "description": "",
+      "description": "Notebook, helpers and CPU tests in training/ (27 tests; trainer cells also run on CPU with a tiny Qwen3). Template = decision brief option 2.1, marked pending until D-03. Left: Selman runs it top to bottom on Colab A100 (S-107 or a 200-row toy set).",
       "done_when": "Notebook runs top to bottom on a 200-row toy set",
       "epic": "E2 Training",
       "type": "iteration",
-      "status": "todo",
+      "status": "review",
       "owners": [
         "claude"
       ],

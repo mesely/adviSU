@@ -4,6 +4,9 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- Training notebook for Bilge (C-106): `training/colab/bilge_sft.ipynb` with NF4 QLoRA, assistant-only loss,
+  checkpoints on Drive and resume; the chat template is checked on the real tokenizer before training. The
+  template is the decision brief's proposal and stays marked as pending until D-03 is recorded.
 - The test account `admin1` has no question limits; the other test accounts keep the daily quota.
 - The chat suggests the next questions of the tree as buttons, so all 28 can be reached by clicking.
 - Fixed: "Bu dönem hangi dersleri alayım?" asked after a graduation question got the answer about required courses.

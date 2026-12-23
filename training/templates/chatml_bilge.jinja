@@ -1,0 +1,15 @@
+{#- adviSU ChatML template for Bilge-9B-base (training AND serving).
+    STATUS: PENDING decision D-03 (Selman). This is option 2.1 of
+    docs/project/decision_brief_D01_D03.md, kept as the default until D-03 is recorded.
+    {% generation %} marks the tokens that count in the loss; <|im_end|> is inside it so the
+    model learns to stop. No default system message and no <think> block. -#}
+{%- for m in messages -%}
+{{- '<|im_start|>' + m['role'] + '\n' -}}
+{%- if m['role'] == 'assistant' -%}
+{% generation %}{{- m['content'] + '<|im_end|>' -}}{% endgeneration %}
+{%- else -%}
+{{- m['content'] + '<|im_end|>' -}}
+{%- endif -%}
+{{- '\n' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}{{- '<|im_start|>assistant\n' -}}{%- endif -%}
