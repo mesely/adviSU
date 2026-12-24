@@ -4,6 +4,8 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- Course notes for AI agents and RAG in `docs/handbook/rag/`: chapter map, 2,354 search chunks and a search script.
+- Fixed: the Word handbooks (LLM, ML, NLP) open without the "update the fields" question, with a filled contents page.
 - The test account `admin1` has no question limits; the other test accounts keep the daily quota.
 - The chat suggests the next questions of the tree as buttons, so all 28 can be reached by clicking.
 - Fixed: "Bu dönem hangi dersleri alayım?" asked after a graduation question got the answer about required courses.

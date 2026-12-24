@@ -1,0 +1,40 @@
+{"course": "LLM", "query": "LoRA neden daha az bellek kullanır?", "chapter": "11_", "answer_has": "LoRA"}
+{"course": "LLM", "query": "KV cache boyutu nasıl hesaplanır", "chapter": "(09|10)_", "answer_has": "KV cache"}
+{"course": "LLM", "query": "DPO ile RLHF arasındaki fark", "chapter": "11_", "answer_has": "DPO"}
+{"course": "LLM", "query": "cross-encoder ile bi-encoder farkı nedir", "chapter": "07_", "answer_has": "[Cc]ross-encoder"}
+{"course": "LLM", "query": "MCP nedir ve hangi problemi çözer", "chapter": "14_", "answer_has": "MCP"}
+{"course": "LLM", "query": "LLM as a judge biases", "chapter": "12_", "answer_has": "judge"}
+{"course": "NLP", "query": "minimum edit distance dynamic programming tablosu", "chapter": "05_", "answer_has": "D\\("}
+{"course": "NLP", "query": "Laplace smoothing formülü", "chapter": "08_", "answer_has": "[Ll]aplace"}
+{"course": "NLP", "query": "Viterbi algoritması adımları", "chapter": "23_", "answer_has": "Viterbi"}
+{"course": "NLP", "query": "TF-IDF nasıl hesaplanır", "chapter": "20_", "answer_has": "idf|IDF"}
+{"course": "NLP", "query": "CKY için CNF dönüşümü", "chapter": "25_", "answer_has": "CNF"}
+{"course": "NLP", "query": "Türkçe eklemeli dil morfoloji", "chapter": "21_", "answer_has": "Türkçe|agglutinative"}
+{"course": "ML", "query": "information gain ve entropy", "chapter": "03_", "answer_has": "[Ee]ntropy"}
+{"course": "ML", "query": "SVM soft margin C parametresi", "chapter": "07_", "answer_has": "C"}
+{"course": "ML", "query": "kNN'de k değeri büyürse ne olur", "chapter": "04_", "answer_has": "k"}
+{"course": "ML", "query": "ridge regression neden kullanılır", "chapter": "05_", "answer_has": "[Rr]idge"}
+{"course": "ML", "query": "naive bayes koşullu bağımsızlık varsayımı", "chapter": "06_", "answer_has": "bağımsız|independen"}
+{"course": "ML", "query": "XOR problemi perceptron ile neden çözülemez", "chapter": "08_", "answer_has": "XOR"}
+{"course": "DB", "query": "weak entity tabloya nasıl çevrilir", "chapter": "(03|06)_", "answer_has": "[Ww]eak"}
+{"course": "DB", "query": "B+ tree insert leaf split", "chapter": "21_", "answer_has": "split"}
+{"course": "DB", "query": "two phase locking 2PL", "chapter": "24_", "answer_has": "2PL"}
+{"course": "DB", "query": "extendible hashing directory doubling", "chapter": "22_", "answer_has": "doubling"}
+{"course": "DB", "query": "relational algebra division operatörü", "chapter": "0[78]_", "answer_has": "[Dd]ivision"}
+{"course": "DB", "query": "ACID özellikleri", "chapter": "24_", "answer_has": "ACID"}
+{"course": "DL", "query": "vanishing gradient LSTM nasıl çözer", "chapter": "08_", "answer_has": "LSTM"}
+{"course": "DL", "query": "Adam optimizer momentum", "chapter": "02_", "answer_has": "Adam"}
+{"course": "DL", "query": "masked autoencoder MAE", "chapter": "10_", "answer_has": "MAE"}
+{"course": "DL", "query": "backpropagation chain rule örneği", "chapter": "0[24]_", "answer_has": "[Bb]ackprop|chain"}
+{"course": "DL", "query": "ReLU ölü nöron problemi", "chapter": "04_", "answer_has": "ReLU"}
+{"course": "NetSci", "query": "preferential attachment Barabasi Albert", "chapter": "06_", "answer_has": "[Pp]referential"}
+{"course": "NetSci", "query": "betweenness centrality", "chapter": "03_", "answer_has": "[Bb]etweenness"}
+{"course": "NetSci", "query": "modularity community detection", "chapter": "09_", "answer_has": "[Mm]odularity"}
+{"course": "NetSci", "query": "percolation critical threshold", "chapter": "07_", "answer_has": "p_c|threshold"}
+{"course": "NetSci", "query": "clustering coefficient nasıl hesaplanır", "chapter": "09_", "answer_has": "komşuları arasındaki"}
+{"course": "SE", "query": "observer pattern ne zaman kullanılır", "chapter": "07_", "answer_has": "[Oo]bserver"}
+{"course": "SE", "query": "functional ve non-functional requirement farkı", "chapter": "04_", "answer_has": "non-functional|Non-functional"}
+{"course": "SE", "query": "sprint retrospective scrum toplantıları", "chapter": "03_", "answer_has": "[Rr]etrospective"}
+{"course": "SE", "query": "include ve extend farkı use case", "chapter": "05_", "answer_has": "extend"}
+{"course": "SE", "query": "container ile virtual machine farkı", "chapter": "08_", "answer_has": "[Cc]ontainer"}
+{"course": "SE", "query": "waterfall modelinin dezavantajları", "chapter": "02_", "answer_has": "[Ww]aterfall"}

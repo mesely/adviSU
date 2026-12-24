@@ -8,6 +8,9 @@ v1.1 plan's scoring criteria come from the LLM notes (`docs/project/bilge_plan_2
 - `_duzeltmeler*.md` list corrections made to the original notes; `_erisilemeyen*.md` list sources
   that could not be accessed openly. `ML/_ALL.md` is the whole ML handbook in one file.
 - `_docx/` holds the built Word handbooks that exist so far (LLM, ML, NLP).
+- `rag/` holds the same notes for AI agents and RAG: a chapter map, chapters with metadata, 2,354 search
+  chunks (JSONL) and a search script. Start at [`rag/README.md`](rag/README.md). It is generated: after
+  editing a chapter run `python scripts/build_rag.py` in this folder.
 - The original course materials and cited papers are not in Git (other people's copyright); they
   are in Drive `adviSU-bilge/handbook/inputs` and `papers` (`docs/project/DRIVE.md`).
 - Known gap: `DL/10_unsupervised_self_supervised.md` references `fig/l10_p051_1.png`, which was
