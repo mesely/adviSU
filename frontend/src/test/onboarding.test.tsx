@@ -4,6 +4,7 @@ import LoginPage from "@/screens/LoginPage";
 import Onboarding from "@/components/chat/Onboarding";
 import ChatInput from "@/components/chat/ChatInput";
 import { renderApp } from "./render";
+import { fetchWhileApiWakes } from "@/lib/api";
 
 type Handler = (url: string, init?: RequestInit) => { status?: number; body: unknown };
 
@@ -45,7 +46,7 @@ describe("continue screen (one step for sign-in and sign-up)", () => {
     const alerts = screen.getAllByRole("alert").map((node) => node.textContent);
     expect(alerts).toEqual(["E-posta adresin eksik.", "Şifren eksik."]);
     expect(screen.getByLabelText("Sabancı e-postası")).toHaveAttribute("aria-invalid", "true");
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((call) => call.url.endsWith("/auth/continue"))).toHaveLength(0);
   });
 
   it("creates or signs in through /auth/continue and remembers the address", async () => {
@@ -64,8 +65,9 @@ describe("continue screen (one step for sign-in and sign-up)", () => {
     fireEvent.change(screen.getByLabelText("Şifre"), { target: { value: "maple-river-lantern" } });
     fireEvent.click(screen.getByRole("button", { name: /Devam et/ }));
     await waitFor(() => expect(localStorage.getItem("advisu-last-identifier")).toBe("ada@sabanciuniv.edu"));
-    expect(calls[0].url).toMatch(/\/auth\/continue$/);
-    expect(JSON.parse(String(calls[0].init?.body))).toEqual({
+    const continueCalls = calls.filter((call) => call.url.endsWith("/auth/continue"));
+    expect(continueCalls).toHaveLength(1);
+    expect(JSON.parse(String(continueCalls[0].init?.body))).toEqual({
       identifier: "Ada@SabanciUniv.edu",
       password: "maple-river-lantern",
       language: "tr",
@@ -169,5 +171,85 @@ describe("chat composer", () => {
     renderApp(<ChatInput onSend={() => {}} />);
     const note = screen.getByText("adviSU hata yapabilir. Önemli kararlardan önce akademik danışmanınla teyit et.");
     expect(note.className).not.toContain("hidden");
+  });
+});
+
+describe("sign-in while the hosted API wakes up", () => {
+  const fast = { attemptMs: 50, totalMs: 1_000, pauseMs: 5 };
+
+  it("sends the request again after a network failure or a host 503", async () => {
+    let n = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        n += 1;
+        if (n === 1) throw new TypeError("Failed to fetch");
+        if (n === 2) return new Response("", { status: 503 });
+        return new Response("{}", { status: 200 });
+      }),
+    );
+    const res = await fetchWhileApiWakes("https://api.test/auth/continue", { method: "POST" }, fast);
+    expect(res.status).toBe(200);
+    expect(n).toBe(3);
+  });
+
+  it("cuts off a request that hangs and tries again", async () => {
+    let n = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) => {
+        n += 1;
+        if (n === 1) {
+          return new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+          });
+        }
+        return Promise.resolve(new Response("{}", { status: 200 }));
+      }),
+    );
+    const res = await fetchWhileApiWakes("https://api.test/auth/continue", { method: "POST" }, fast);
+    expect(res.status).toBe(200);
+    expect(n).toBe(2);
+  });
+
+  it("returns a refusal at once and gives up after the time limit", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+    expect((await fetchWhileApiWakes("https://api.test/x", {}, fast)).status).toBe(401);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(fetchWhileApiWakes("https://api.test/x", {}, { attemptMs: 20, totalMs: 60, pauseMs: 5 })).rejects.toThrow("Failed to fetch");
+  });
+
+  it("tells the student the server is waking when sign-in takes a while, then finishes", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let release: (value: Response) => void = () => {};
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((url: string) => {
+          if (String(url).endsWith("/test")) return Promise.resolve(new Response("{}", { status: 200 }));
+          return new Promise<Response>((resolve) => {
+            release = resolve;
+          });
+        }),
+      );
+      renderApp(<LoginPage />, { route: "/login" });
+      fireEvent.change(screen.getByLabelText("Sabancı e-postası"), { target: { value: "ada@sabanciuniv.edu" } });
+      fireEvent.change(screen.getByLabelText("Şifre"), { target: { value: "maple-river-lantern" } });
+      fireEvent.click(screen.getByRole("button", { name: /Devam et/ }));
+      expect(screen.queryByText(/Sunucu uyanıyor/)).toBeNull();
+      await vi.advanceTimersByTimeAsync(5_500);
+      expect(screen.getByRole("status")).toHaveTextContent("Sunucu uyanıyor");
+      release(
+        new Response(
+          JSON.stringify({ username: "ada@sabanciuniv.edu", role: "student", access_token: "tok", expires_at: Date.now() / 1000 + 3600, created: false }),
+          { status: 200 },
+        ),
+      );
+      await waitFor(() => expect(localStorage.getItem("advisu-last-identifier")).toBe("ada@sabanciuniv.edu"));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

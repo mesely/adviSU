@@ -679,10 +679,12 @@ export async function continueWithEmail(
   password: string,
   language: "tr" | "en",
 ): Promise<ContinueResponse> {
-  const res = await fetch(`${API_URL}/auth/continue`, {
+  const res = await fetchWhileApiWakes(`${API_URL}/auth/continue`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ identifier, password, language }),
+  }).catch(() => {
+    throw new AccountError("auth.unreachable", translate(language, "login.unreachable"), 0);
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: unknown } | null;
@@ -826,6 +828,47 @@ export async function fetchQuestionTree(): Promise<QuestionNode[]> {
 export async function fetchTreeQuestions(): Promise<TreeQuestion[]> {
   const res = await fetch(`${API_URL}/question-tree/questions`, { headers: authHeaders() });
   return (await parseJsonOrThrow<{ nodes?: TreeQuestion[] }>(res)).nodes ?? [];
+}
+
+/**
+ * The hosted API sleeps after 15 idle minutes and needs about a minute to wake. Starting the
+ * wake-up when the sign-in page opens means it is usually awake by the time "Continue" is pressed.
+ * One request per page load is enough; failures are ignored (the sign-in request reports them).
+ */
+let apiWarmUp: Promise<unknown> | null = null;
+export function warmUpApi(): void {
+  if (apiWarmUp) return;
+  apiWarmUp = fetch(`${API_URL}/test`, { cache: "no-store" }).catch(() => undefined);
+}
+
+/** How long one request may wait, and how long the whole sign-in may keep trying. */
+export const API_WAKE_LIMITS = { attemptMs: 45_000, totalMs: 150_000, pauseMs: 3_000 };
+
+/**
+ * fetch for a request that may reach the API while it wakes: a request that hangs is cut off
+ * after `attemptMs` and sent again, a network failure or a 502/503/504 from the host is retried
+ * after a short pause, until `totalMs` has passed. Any other answer is returned as it is. Only for
+ * requests that are safe to send twice (the sign-in step signs in an account it just created).
+ */
+export async function fetchWhileApiWakes(url: string, init: RequestInit, limits = API_WAKE_LIMITS): Promise<Response> {
+  const deadline = Date.now() + limits.totalMs;
+  let lastError: unknown = new Error("API unreachable");
+  while (Date.now() < deadline) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.min(limits.attemptMs, Math.max(deadline - Date.now(), 1)));
+    try {
+      const res = await fetch(url, { ...init, signal: controller.signal });
+      if (![502, 503, 504].includes(res.status)) return res;
+      lastError = new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      lastError = err;
+    } finally {
+      clearTimeout(timer);
+    }
+    const pause = Math.min(limits.pauseMs, deadline - Date.now());
+    if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
+  }
+  throw lastError;
 }
 
 export async function healthCheck(): Promise<{ message: string }> {

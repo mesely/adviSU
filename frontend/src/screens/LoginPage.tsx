@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ import {
   IconMail,
   IconSpinner,
 } from "@/components/icons";
-import { AccountError } from "@/lib/api";
+import { AccountError, warmUpApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /** An e-mail, or a bare username (the server appends the university domain). */
@@ -63,8 +63,24 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // True once a sign-in has waited a few seconds: the hosted API is most likely waking up.
+  const [slow, setSlow] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const ids = { identifier: useId(), password: useId(), hint: useId() };
+
+  // Wake the hosted API while the student types, so "Continue" rarely waits for it.
+  useEffect(() => {
+    warmUpApi();
+  }, []);
+
+  useEffect(() => {
+    if (!submitting) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [submitting]);
 
   // A returning address on this device gets the saved password; anything else is probably a
   // first visit, where a password manager should offer to generate one.
@@ -261,6 +277,11 @@ export default function LoginPage() {
                 </>
               )}
             </Button>
+            {submitting && slow && (
+              <p role="status" className="text-center text-caption text-muted-foreground">
+                {t("login.waking")}
+              </p>
+            )}
 
             <p className="text-center text-caption text-muted-foreground">
               {t("login.consentBefore")}

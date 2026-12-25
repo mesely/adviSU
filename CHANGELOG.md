@@ -4,6 +4,9 @@ Versions are explained in `docs/project/BRANCHING.md`.
 
 ## Unreleased
 
+- Fixed: signing in on the hosted site stayed on "Devam ediliyor…" while the sleeping API woke up. The sign-in
+  page now wakes the API as soon as it opens, says after a few seconds that the server is waking, and sends the
+  request again if the host drops or holds it, for up to two and a half minutes, before showing an error.
 - Training notebook for Bilge (C-106): `training/colab/bilge_sft.ipynb` with NF4 QLoRA, assistant-only loss,
   checkpoints on Drive and resume; the chat template is checked on the real tokenizer before training. The
   template is the decision brief's proposal and stays marked as pending until D-03 is recorded.
